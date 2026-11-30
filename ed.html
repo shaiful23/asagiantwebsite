@@ -146,10 +146,12 @@ const ambil = (k, l) => { try { const v = localStorage.getItem(k); return v ? JS
 const q = new URLSearchParams(location.search);
 const KOD = (q.get('k') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
 const DAFTAR = (/[#&]daftar=([a-f0-9]{40})/.exec(location.hash) || [])[1] || '';
-try { history.replaceState(null, '', location.pathname); } catch (e) {}   // buang kod dari bar alamat (elak rekod berganda bila muat semula)
-
 let P = ambil(KP, null);
 if (P && (!P.d || (P.tamat && Date.now() > P.tamat))) { P = null; simpan(KP, null); }
+// Buang kod dari bar alamat (elak rekod berganda bila muat semula). Jika pelayar ini belum berdaftar,
+// ?k= dikekalkan supaya "Buka dalam Safari" (ikon kompas) masih membawa kod murid.
+const bersihUrl = () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} };
+if (DAFTAR || P) bersihUrl(); else { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
 let MOD = ambil(KM, 'PILIH');
 const MODS = [['PILIH', 'touch_app', 'Pilih tindakan'], ['KEHADIRAN', 'how_to_reg', 'Pintu pagar'], ['REKOD', 'gavel', 'Kesalahan']];
 
@@ -237,14 +239,32 @@ async function daftar() {
 
 /* ---------------- 2. Belum berdaftar */
 function belumDaftar(adaKod) {
+  const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document);
   isi('<div class="card center"><span class="ms big" style="color:var(--blue)">' + (adaKod ? 'badge' : 'smartphone') + '</span>' +
     '<h2 style="margin:6px 0;font-size:18px">' + (adaKod ? 'Kod QR murid e-Disiplin SMK Asajaya' : 'e-Disiplin · Imbas Terus') + '</h2>' +
-    '<p class="muted" style="margin:0 0 4px">' + (adaKod ? 'Hanya telefon guru yang berdaftar boleh merekod kehadiran atau kesalahan melalui kod ini.' : 'Telefon ini belum didaftarkan sebagai peranti guru.') + '</p></div>' +
-    '<div class="card"><h2 style="margin:0 0 10px;font-size:16px">Guru: daftar telefon ini (sekali sahaja)</h2><div class="langkah">' +
-    '<div><i>1</i><span>Buka <b>e-Disiplin</b> (di komputer atau telefon) dan tekan <b>Kamera telefon</b> di Papan Pemuka.</span></div>' +
-    '<div><i>2</i><span>Imbas kod QR pendaftaran yang dipaparkan dengan <b>kamera telefon ini</b>.</span></div>' +
-    '<div><i>3</i><span>Selepas itu, imbas sahaja kad QR murid dengan kamera.</span></div></div>' +
-    '<a class="btn primary" href="/e-disiplin"><span class="ms">qr_code_scanner</span>Buka e-Disiplin</a></div>');
+    '<p class="muted" style="margin:0 0 4px">' + (adaKod ? 'Hanya telefon guru yang berdaftar boleh merekod kehadiran atau kesalahan melalui kod ini.' : 'Pelayar ini belum didaftarkan sebagai peranti guru.') + '</p></div>' +
+    '<div class="card"><h2 style="margin:0 0 4px;font-size:16px">Guru: daftar dengan kod 6 digit</h2>' +
+    '<p class="sm muted" style="margin:0 0 12px">Buka e-Disiplin › <b>Kamera telefon</b> (di komputer atau telefon) untuk melihat kod. Sekali sahaja untuk pengimbas ini.</p>' +
+    '<div class="row"><input class="input" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" style="flex:1;min-width:0;font-size:20px;letter-spacing:.12em;text-align:center"><button class="btn primary" type="button" id="pinGo" style="width:auto;flex:none"><span class="ms">verified_user</span>Daftar</button></div>' +
+    '<p class="sm" id="pinMsg" style="margin:8px 0 0;color:var(--red)"></p></div>' +
+    (iOS && adaKod ? '<div class="tip"><span class="ms">info</span><div><b>Sudah daftar dalam Safari?</b> Halaman ini mungkin dibuka dalam paparan pengimbas yang menyimpan data berasingan. Tekan ikon <b>kompas</b> di bawah untuk buka dalam Safari — atau daftar paparan ini sekali dengan kod 6 digit supaya imbasan seterusnya terus berfungsi.</div></div>' : '') +
+    '<a class="btn" href="/e-disiplin"><span class="ms">qr_code_scanner</span>Buka e-Disiplin</a>');
+  const go = async () => {
+    const pin = $('#pin').value.replace(/\D/g, ''), b = $('#pinGo'), msg = $('#pinMsg');
+    if (b.disabled) return;
+    if (pin.length !== 6) { msg.textContent = 'Sila masukkan 6 digit.'; return; }
+    b.disabled = true; msg.textContent = '';
+    try {
+      const r = await jsonp(EXEC + '?apiAction=daftarPeranti&pin=' + pin + '&label=' + encodeURIComponent(labelPeranti()), 20000);
+      if (!r.success) throw new Error(r.message);
+      P = { d: r.peranti, nama: r.nama, tamat: r.tamat }; simpan(KP, P); kepala(); bersihUrl();
+      if (KOD) { KOD_AKTIF = KOD; MOD === 'KEHADIRAN' ? hadir(KOD) : cari(KOD); }        // teruskan imbasan tadi
+      else { bip(true); utama(); }
+    } catch (e) { b.disabled = false; bip(false); msg.textContent = e.message || 'Gagal sambung ke pelayan.'; }
+  };
+  $('#pinGo').onclick = go;
+  $('#pin').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  $('#pin').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); e.target.value = v.length > 3 ? v.slice(0, 3) + ' ' + v.slice(3) : v; if (v.length === 6) go(); });
 }
 
 /* ---------------- 3. Murid diimbas */
