@@ -85,6 +85,10 @@
   .tunggu .ic{background:var(--amber-soft);color:var(--amber)} .tunggu .st{background:var(--amber-soft);color:var(--amber)}
   .count{font-size:12.5px;color:var(--muted);margin:2px 0 10px;display:flex;justify-content:space-between}
 
+  .hd .tutup{all:unset;cursor:pointer;flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff}
+  .hd .pill+.tutup,.hd .pill[hidden]+.tutup{margin-left:0}
+  .hd .pill[hidden]+.tutup{margin-left:auto}
+  .hd .tutup .ms{font-size:22px}
   .mods{display:flex;background:var(--line-2);border-radius:12px;padding:3px;gap:2px;margin-bottom:14px}
   .mods button{all:unset;flex:1;cursor:pointer;text-align:center;padding:8px 4px;border-radius:9px;font-size:12.5px;font-weight:500;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
   .mods button .ms{font-size:19px}
@@ -119,6 +123,7 @@
     <img src="/icons/icon-192.png" alt="Logo SMK Asajaya">
     <div style="min-width:0"><b id="tajuk">e-Disiplin · Imbas Terus</b><span id="siapa">SMK Asajaya</span></div>
     <span class="pill" id="modPill" hidden></span>
+    <button class="tutup" type="button" id="tutup" aria-label="Tutup dan kembali ke e-Disiplin" title="Tutup"><span class="ms">close</span></button>
   </header>
   <main class="wrap" id="isi">
     <div class="card center"><span class="ms big spin" style="color:var(--blue)">progress_activity</span><p class="muted">Memuatkan…</p></div>
@@ -171,7 +176,7 @@ const labelPeranti = () => { const u = navigator.userAgent; const os = /iPad/.te
 const pilihMod = (sel) => '<div class="modlbl">Mod imbasan (diingati untuk imbasan seterusnya)</div><div class="mods" id="mods">' + MODS.map(m => '<button type="button" data-m="' + m[0] + '" aria-pressed="' + (MOD === m[0]) + '"><span class="ms">' + m[1] + '</span>' + m[2] + '</button>').join('') + '</div>';
 function ikatMod(selepas) { $$('#mods button').forEach(b => { b.onclick = () => { MOD = b.dataset.m; simpan(KM, MOD); $$('#mods button').forEach(z => z.setAttribute('aria-pressed', z === b)); kepala(); if (selepas) selepas(); }; }); }
 const terangMod = () => ({ PILIH: 'Kad murid dipaparkan — pilih <b>Catat kehadiran</b> atau <b>Rekod kesalahan</b>.', KEHADIRAN: 'Kehadiran direkod <b>serta-merta</b> sebaik kod QR diimbas — sesuai semasa bertugas di pintu pagar.', REKOD: 'Terus ke borang <b>rekod kesalahan</b> murid.' })[MOD];
-const bawah = () => '<div class="tip"><span class="ms">photo_camera</span><div>Untuk murid seterusnya, imbas kod QR dengan <b>kamera telefon</b> sekali lagi. Ramai murid? Guna <a href="/e-disiplinqrscanner.html?mod=' + (MOD === 'REKOD' ? 'REKOD' : 'KEHADIRAN') + '">imbas berterusan</a> — kamera kekal terbuka.</div></div>';
+const bawah = () => '<div class="tip"><span class="ms">photo_camera</span><div>Untuk murid seterusnya, imbas kod QR dengan <b>kamera telefon</b> sekali lagi. Ramai murid? Guna <a href="/e-disiplinqrscanner.html?mod=' + (MOD === 'REKOD' ? 'REKOD' : 'KEHADIRAN') + '">imbas berterusan</a> — kamera kekal terbuka.</div></div>' + butangSelesai();
 
 /* ---- Baris gilir luar talian (dikongsi dengan pengimbas berterusan — kunci yang sama) */
 const LQ = (() => {
@@ -211,7 +216,7 @@ async function daftar() {
       '<div><i>1</i><span>Buka aplikasi <b>Kamera</b> telefon (atau pengimbas QR terbina) dan halakan ke kad QR murid.</span></div>' +
       '<div><i>2</i><span>Tekan pautan <b>smkasajaya.my</b> yang muncul.</span></div>' +
       '<div><i>3</i><span>Rekod dibuat terus — tak perlu log masuk e-Disiplin.</span></div></div>' + pilihMod() + '<p class="sm muted" id="modTerang" style="margin:0">' + terangMod() + '</p></div>' +
-      '<div class="tip warn"><span class="ms">lock</span><div>Jangan kongsi telefon ini dengan murid semasa ia didaftarkan. Jika hilang, batalkan peranti di e-Disiplin › <b>Kamera telefon</b>.</div></div>');
+      '<div class="tip warn"><span class="ms">lock</span><div>Jangan kongsi telefon ini dengan murid semasa ia didaftarkan. Jika hilang, batalkan peranti di e-Disiplin › <b>Kamera telefon</b>.</div></div>' + butangSelesai());
     ikatMod(() => { $('#modTerang').innerHTML = terangMod(); });
   } catch (e) {
     bip(false);
@@ -344,7 +349,7 @@ function utama() {
     '<p class="sm" style="margin:0 0 12px">Imbas kad QR murid dengan <b>aplikasi kamera</b> telefon — halaman ini akan terbuka dan merekod terus.</p>' + pilihMod() + '<p class="sm muted" id="modTerang" style="margin:0">' + terangMod() + '</p></div>' +
     (n ? '<div class="tip warn" id="tq"><span class="ms">cloud_off</span><div>' + n + ' imbasan luar talian sedang dihantar…</div></div>' : '') +
     '<div class="card stack"><a class="btn primary" href="/e-disiplinqrscanner.html?mod=KEHADIRAN"><span class="ms">how_to_reg</span>Imbas berterusan — kehadiran</a><a class="btn" href="/e-disiplinqrscanner.html?mod=REKOD"><span class="ms">gavel</span>Imbas berterusan — kesalahan</a>' +
-    '<button class="btn" type="button" id="nyah" style="color:var(--red)"><span class="ms">link_off</span>Nyahdaftar telefon ini</button></div>');
+    butangSelesai() + '<button class="btn" type="button" id="nyah" style="color:var(--red)"><span class="ms">link_off</span>Nyahdaftar telefon ini</button></div>');
   ikatMod(() => { $('#modTerang').innerHTML = terangMod(); });
   $('#nyah').onclick = () => {
     if (!confirm('Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui e-Disiplin untuk merekod lagi.')) return;
@@ -355,6 +360,15 @@ function utama() {
   if (n) segerak().then(k => { const t = $('#tq'); if (t) t.innerHTML = '<span class="ms">cloud_done</span><div>' + k + ' imbasan luar talian dihantar.' + (LQ.baris().length ? ' Baki ' + LQ.baris().length + ' akan dicuba lagi.' : '') + '</div>'; });
   api('statusPeranti', {}, 15000).then(r => { if (!r.success && perantiMati(r.message)) gagal(r.message); }).catch(() => {});
 }
+
+/* ---------------- Tutup: tutup tab (jika dibuka dari e-Disiplin) atau kembali ke e-Disiplin */
+function tutup() {
+  try { window.close(); } catch (e) {}
+  setTimeout(() => { if (!window.closed) location.href = '/e-disiplin'; }, 250);
+}
+document.getElementById('tutup').onclick = tutup;
+const butangSelesai = () => '<button class="btn primary" type="button" data-selesai><span class="ms">check_circle</span>Selesai — kembali ke e-Disiplin</button>';
+document.addEventListener('click', e => { if (e.target.closest('[data-selesai]')) tutup(); });
 
 /* ---------------- Mula */
 window.addEventListener('hashchange', () => { if (/daftar=/.test(location.hash)) location.reload(); });   // pautan daftar dibuka dalam tab sama
