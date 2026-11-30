@@ -2,313 +2,258 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Imbas QR — Sistem E-Disiplin SMK Asajaya</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#13213F">
+<title>Imbas QR — e-Disiplin SMK Asajaya</title>
+<link rel="icon" href="/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,450,0..1,0&icon_names=arrow_back,check_circle,close,error,gavel,how_to_reg,info,location_on,photo_camera,progress_activity,qr_code_scanner,save,schedule,trending_up,warning&display=block" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 <style>
-  body{background:
-    radial-gradient(circle at 12% 0%, rgba(99,102,241,.14), transparent 42%),
-    radial-gradient(circle at 88% 6%, rgba(16,185,129,.08), transparent 38%),
-    #0b1120;
-    min-height:100vh; color:#f1f5f9; font-family:'Inter',Roboto,-apple-system,sans-serif;}
-  .glass{background:rgba(30,41,59,.6);backdrop-filter:blur(10px);}
-  #qr-reader{border-radius:14px; overflow:hidden; background:#000;}
-  #qr-reader video{border-radius:14px;}
-  .spinner{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
-  @keyframes spin{to{transform:rotate(360deg);}}
-  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
-  .fade-in{animation:fadeIn .3s ease both;}
+  :root{--ink:#13213F;--ink-2:#1C2E57;--blue:#2344B8;--blue-soft:#E7ECFB;--red:#C62828;--red-soft:#FBE9E9;--gold:#F4C430;--gold-soft:#FFF6D6;--green:#1E8E5A;--green-soft:#E3F4EC;--amber:#B87900;--amber-soft:#FFF1D6;--paper:#F3F5F9;--line:#DCE2EC;--line-2:#EBEFF5;--text:#18223A;--muted:#5B6479}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:'Lexend',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--paper);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.45}
+  button,input,select,textarea{font:inherit;color:inherit}
+  [hidden]{display:none!important}
+  .ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;vertical-align:middle;font-variation-settings:'FILL' 0,'wght' 450,'GRAD' 0,'opsz' 24}
+  .hd{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+  .hd img{width:40px;height:40px;border-radius:10px;background:#fff}
+  .hd b{display:block;font-weight:600;font-size:15.5px;line-height:1.2}
+  .hd span{display:block;font-size:12px;color:#C9D3EC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hd .pill{margin-left:auto;flex:none;background:var(--gold);color:var(--ink);font-weight:600;font-size:12px;border-radius:99px;padding:4px 10px;white-space:nowrap}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px calc(30px + env(safe-area-inset-bottom))}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  #qr-reader{border-radius:14px;overflow:hidden;background:#000;border:0!important}
+  #qr-reader video{border-radius:14px}
+  #qr-reader img[alt="Info icon"],#qr-reader__dashboard_section_csr span{display:none!important}
+  .status{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;color:var(--muted);margin-top:12px;text-align:center}
+  .status .ms{font-size:18px}
+  .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+  .res{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;animation:pop .22s ease-out}
+  @keyframes pop{from{transform:translateY(6px);opacity:0}}
+  .res .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+  .res .ic .ms{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24}
+  .res b{display:block;font-weight:500;font-size:14px}
+  .res small{display:block;color:var(--muted);font-size:12px}
+  .res .st{margin-left:auto;font-weight:600;font-size:12.5px;padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .ok .ic{background:var(--green-soft);color:var(--green)} .ok .st{background:var(--green-soft);color:var(--green)}
+  .lewat .ic{background:var(--amber-soft);color:var(--amber)} .lewat .st{background:var(--amber-soft);color:var(--amber)}
+  .sedia .ic{background:var(--line-2);color:var(--muted)} .sedia .st{background:var(--line-2);color:var(--muted)}
+  .ralat .ic{background:var(--red-soft);color:var(--red)}
+  .nota{font-size:11.5px;color:var(--red);margin-top:3px}
+  .murid{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .av{width:44px;height:44px;border-radius:12px;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-weight:600;flex:none}
+  .murid small{color:rgba(255,255,255,.75);font-size:12.5px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .field label,.flabel{font-size:13px;font-weight:500;color:var(--muted)}
+  .input{height:46px;border:1px solid var(--line);border-radius:11px;padding:0 13px;background:#fff;width:100%;font-size:16px}
+  textarea.input{height:auto;min-height:80px;padding:10px 13px;resize:vertical}
+  .input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  .up{text-transform:uppercase}.up::placeholder{text-transform:none}
+  select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235B6479' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+  .seg{display:flex;background:var(--line-2);border-radius:11px;padding:3px;gap:2px}
+  .seg button{all:unset;flex:1;cursor:pointer;text-align:center;padding:9px 6px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--muted)}
+  .seg button[aria-pressed="true"][data-v="RINGAN"]{background:var(--gold);color:var(--ink)}
+  .seg button[aria-pressed="true"][data-v="SEDERHANA"]{background:#E2661F;color:#fff}
+  .seg button[aria-pressed="true"][data-v="BERAT"]{background:var(--red);color:#fff}
+  .tahap{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600}
+  .tahap::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .tahap.RINGAN{background:#FFF6D6;color:#8A6500}.tahap.SEDERHANA{background:#FFE9DB;color:#B04A0C}.tahap.BERAT{background:var(--red-soft);color:var(--red)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500;font-size:15px;width:100%}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+  .btn[disabled]{opacity:.55}
+  .row{display:flex;gap:10px}
+  .tip{display:flex;gap:10px;background:var(--blue-soft);color:var(--ink-2);border-radius:12px;padding:11px 13px;font-size:13px;margin-bottom:12px}
+  .tip .ms{color:var(--blue)}
+  .tip.warn{background:var(--amber-soft);color:#6d4800}.tip.warn .ms{color:var(--amber)}
+  .center{text-align:center}
+  .big{font-size:44px}
+  .count{font-size:12.5px;color:var(--muted);margin:2px 0 10px;display:flex;justify-content:space-between}
 </style>
 </head>
-<body class="p-4 md:p-8">
-  <div class="max-w-lg mx-auto space-y-4">
-    <div class="glass p-5 rounded-2xl border border-white/10 text-center">
-      <h1 id="tajukHalaman" class="text-lg font-bold flex items-center justify-center gap-2"><i class="fas fa-qrcode text-indigo-400"></i> Imbas Kod QR</h1>
-      <p id="modeInfo" class="text-xs text-slate-400 mt-1"></p>
+<body>
+  <header class="hd">
+    <img src="/icons/icon-192.png" alt="Logo SMK Asajaya">
+    <div style="min-width:0"><b id="tajuk">Imbas Kod QR</b><span id="siapa">e-Disiplin SMK Asajaya</span></div>
+    <span class="pill" id="modPill" hidden></span>
+  </header>
+
+  <main class="wrap">
+    <div id="tidakSah" class="card center" hidden>
+      <span class="ms big" style="color:var(--red)">error</span>
+      <h2 style="margin:6px 0;font-size:18px">Akses tidak sah</h2>
+      <p style="color:var(--muted);margin:0">Sila buka pengimbas ini melalui butang <b>Imbas QR murid</b> atau <b>Mula imbas</b> dalam e-Disiplin (panel staf).</p>
     </div>
 
-    <div id="akesTidakSah" class="hidden glass p-6 rounded-2xl border border-rose-500/30 text-center">
-      <i class="fas fa-triangle-exclamation text-3xl text-rose-400 mb-2"></i>
-      <h2 class="font-bold text-rose-300">Akses Tidak Sah</h2>
-      <p class="text-sm text-slate-400 mt-2">Sila buka pengimbas ini melalui butang "Imbas QR Murid" / "Mula Imbas Kehadiran" dalam Sistem E-Disiplin (Panel Staf).</p>
-    </div>
-
-    <div id="kawasanImbas" class="glass p-4 rounded-2xl border border-white/10">
+    <div id="kawasanImbas" class="card">
       <div id="qr-reader"></div>
-      <p id="statusTeks" class="text-xs text-slate-400 mt-3 text-center">Sedia untuk imbas...</p>
+      <div class="status" id="status"><span class="ms">qr_code_scanner</span>Halakan kamera ke kod QR murid</div>
     </div>
 
-    <div id="kadHasil" class="hidden glass p-5 rounded-2xl border border-white/10 fade-in"></div>
-
-    <div id="senaraiTerkini" class="space-y-1.5"></div>
-  </div>
+    <div id="kad" class="card" hidden></div>
+    <div id="ringkasan" class="count" hidden><span id="cH"></span><span id="cL"></span></div>
+    <div id="senarai"></div>
+  </main>
 
 <script>
 /* =========================================================================
-   Laman ini SENGAJA dihoskan di LUAR Apps Script (GitHub Pages / domain
-   sekolah) — Apps Script HtmlService menyekat getUserMedia() (akses kamera)
-   secara RASMI & KEKAL (dokumentasi rasmi Google), tak kira iframe atau
-   akses terus. Di sini (halaman biasa, bukan Apps Script), kamera berfungsi
-   normal sepenuhnya. Hasil imbasan dihantar balik ke Sistem E-Disiplin
-   melalui endpoint JSONP (elak sepenuhnya isu CORS merentasi domain).
+   Pengimbas QR e-Disiplin — dihoskan di LUAR Apps Script kerana HtmlService
+   menyekat akses kamera (getUserMedia). Hasil imbasan dihantar ke e-Disiplin
+   melalui JSONP menggunakan TIKET terhad (#t=…) yang dijana oleh panel staf.
+   Mod: KEHADIRAN (imbas berterusan) · REKOD (rekod kesalahan murid)
    ========================================================================= */
-const params = new URLSearchParams(window.location.search);
-const MOD = (params.get('mod') || '').toUpperCase();       // 'KEHADIRAN' atau 'REKOD'
-// Keselamatan: TIKET pengimbas (#t=…) dijana oleh Panel Staf dan hanya sah untuk tindakan
-// pengimbas; ia dibaca dari hash (tidak dihantar ke pelayan web) lalu dibuang dari bar alamat.
-const TIKET = (/[#&]t=([a-f0-9]{64})/.exec(window.location.hash) || [])[1] || '';
+const params = new URLSearchParams(location.search);
+const MOD = (params.get('mod') || '').toUpperCase();
+const TIKET = (/[#&]t=([a-f0-9]{64})/.exec(location.hash) || [])[1] || '';
 try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 const NAMA = params.get('nama') || '';
 const EXEC_MENTAH = params.get('exec') || '';
 const EXEC = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(EXEC_MENTAH) ? EXEC_MENTAH : '';
-const PREFIX_QR_MURID = 'EDISIPLIN-MURID:';
+const PREFIX = 'EDISIPLIN-MURID:';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inisial = n => { const w = String(n || '').toUpperCase().split(/\s+/).filter(x => x && !/^(BIN|BINTI|ANAK|AK|A\/L|A\/P)$/.test(x)); return ((w[0] || '?')[0] + ((w[1] || '')[0] || '')).replace(/[^A-Z0-9]/g, '') || '?'; };
+const TL = { RINGAN: 'Ringan', SEDERHANA: 'Sederhana', BERAT: 'Berat' };
 
 if (!TIKET || !EXEC || (MOD !== 'KEHADIRAN' && MOD !== 'REKOD')) {
-  document.getElementById('akesTidakSah').classList.remove('hidden');
-  document.getElementById('kawasanImbas').classList.add('hidden');
-  throw new Error('Parameter tidak lengkap/tidak sah dalam URL.');
+  $('#tidakSah').hidden = false; $('#kawasanImbas').hidden = true;
+  throw new Error('Parameter tidak sah.');
 }
+$('#tajuk').textContent = MOD === 'KEHADIRAN' ? 'Imbas Kehadiran Murid' : 'Rekod Kesalahan';
+$('#siapa').textContent = NAMA ? 'Log masuk: ' + NAMA : 'e-Disiplin SMK Asajaya';
+$('#modPill').textContent = MOD === 'KEHADIRAN' ? 'KEHADIRAN' : 'KESALAHAN'; $('#modPill').hidden = false;
 
-document.getElementById('tajukHalaman').innerHTML = MOD === 'KEHADIRAN'
-  ? '<i class="fas fa-qrcode text-indigo-400"></i> Imbas Kehadiran Murid'
-  : '<i class="fas fa-qrcode text-indigo-400"></i> Imbas QR Untuk Rekod Merit/Demerit';
-document.getElementById('modeInfo').innerText = 'Log masuk sebagai: ' + NAMA;
-
-// -- JSONP: muatkan respons pelayan melalui tag <script> (bukan fetch()),
-//    supaya sekatan CORS merentasi domain langsung tidak relevan. --------
-function jsonp(url, timeoutMs){
-  return new Promise((resolve, reject) => {
-    const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-    const script = document.createElement('script');
-    let selesai = false;
-    const bersih = () => { delete window[cbName]; script.remove(); clearTimeout(timer); };
-    window[cbName] = (data) => { if (selesai) return; selesai = true; bersih(); resolve(data); };
-    script.onerror = () => { if (selesai) return; selesai = true; bersih(); reject(new Error('Gagal sambung ke pelayan.')); };
-    const timer = setTimeout(() => { if (selesai) return; selesai = true; bersih(); reject(new Error('Tamat masa menunggu respons pelayan.')); }, timeoutMs || 15000);
-    script.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + cbName;
-    document.body.appendChild(script);
+function jsonp(url, ms) {
+  return new Promise((ok, no) => {
+    const cb = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e5);
+    const s = document.createElement('script'); let siap = false;
+    const bersih = () => { delete window[cb]; s.remove(); clearTimeout(t); };
+    window[cb] = d => { if (siap) return; siap = true; bersih(); ok(d); };
+    s.onerror = () => { if (siap) return; siap = true; bersih(); no(new Error('Gagal sambung ke pelayan.')); };
+    const t = setTimeout(() => { if (siap) return; siap = true; bersih(); no(new Error('Tamat masa menunggu pelayan.')); }, ms || 20000);
+    s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'callback=' + cb;
+    document.body.appendChild(s);
   });
 }
-function apiUrl(action, extraParams){
-  let u = EXEC + '?apiAction=' + encodeURIComponent(action) + '&t=' + TIKET;
-  Object.keys(extraParams || {}).forEach(k => { u += '&' + k + '=' + encodeURIComponent(extraParams[k]); });
-  return u;
-}
-function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+const api = (aksi, p) => jsonp(EXEC + '?apiAction=' + encodeURIComponent(aksi) + '&t=' + TIKET + Object.keys(p || {}).map(k => '&' + k + '=' + encodeURIComponent(p[k])).join(''));
+const status = (ikon, teks, putar) => { $('#status').innerHTML = '<span class="ms' + (putar ? ' spin' : '') + '">' + ikon + '</span>' + esc(teks); };
+function bip(ok) { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = ok ? 880 : 300; o.connect(g); g.connect(c.destination); g.gain.value = .08; o.start(); o.stop(c.currentTime + .12); } catch (e) {} if (navigator.vibrate) navigator.vibrate(ok ? 60 : [80, 60, 80]); }
 
-// -- Kamera -----------------------------------------------------------
-let qrScanner = null;
-let lastScanTime = 0;
-let sedangProses = false;
-
-function mulaScan(){
-  document.getElementById('statusTeks').innerText = 'Sedia untuk imbas...';
-  qrScanner = new Html5Qrcode('qr-reader');
-  qrScanner.start(
-    { facingMode: 'environment' },
-    { fps: 10, qrbox: 250 },
-    decodedText => onScan(decodedText.trim()),
-    () => {}
-  ).catch(() => {
-    document.getElementById('statusTeks').innerHTML = '<span class="text-rose-400"><i class="fas fa-triangle-exclamation mr-1"></i>Tidak dapat mengakses kamera. Sila benarkan akses kamera pada pelayar/peranti anda.</span>';
-  });
+/* ---------------- Kamera */
+let pengimbas = null, akhir = 0, sibuk = false;
+function mula() {
+  status('qr_code_scanner', 'Halakan kamera ke kod QR murid');
+  pengimbas = new Html5Qrcode('qr-reader');
+  pengimbas.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 } }, t => onScan(t.trim()), () => {})
+    .catch(() => status('photo_camera', 'Tidak dapat mengakses kamera. Benarkan akses kamera pada pelayar anda.'));
 }
-function hentikanScan(){
-  if (qrScanner){
-    const inst = qrScanner; qrScanner = null;
-    inst.stop().then(() => inst.clear()).catch(() => {});
-  }
-}
-
-function onScan(decodedText){
+function henti() { if (pengimbas) { const p = pengimbas; pengimbas = null; p.stop().then(() => p.clear()).catch(() => {}); } }
+function onScan(t) {
   const now = Date.now();
-  if (now - lastScanTime < 2000 || sedangProses) return;
-  if (decodedText.indexOf(PREFIX_QR_MURID) !== 0){
-    document.getElementById('statusTeks').innerText = 'Kod QR tidak dikenali sistem. Cuba lagi.';
-    return;
+  if (now - akhir < 2200 || sibuk) return;
+  if (t.indexOf(PREFIX) !== 0) { status('error', 'Kod QR tidak dikenali. Cuba lagi.'); return; }
+  akhir = now;
+  const kod = t.slice(PREFIX.length);
+  MOD === 'KEHADIRAN' ? kehadiran(kod) : rekod(kod);
+}
+
+/* ---------------- Mod KEHADIRAN */
+let nH = 0, nL = 0;
+function kehadiran(kod) {
+  sibuk = true; status('progress_activity', 'Memproses…', true);
+  api('catatKehadiran', { kod }).then(r => {
+    sibuk = false; status('qr_code_scanner', 'Sedia untuk murid seterusnya');
+    if (!r.success) { bip(false); return tambah({ ralat: r.message }); }
+    bip(true);
+    if (!r.sudahDicatat) { if (r.status === 'LEWAT') nL++; else nH++; }
+    tambah(r);
+  }).catch(e => { sibuk = false; bip(false); status('qr_code_scanner', 'Sedia untuk murid seterusnya'); tambah({ ralat: e.message }); });
+}
+function tambah(r) {
+  const d = document.createElement('div');
+  if (r.ralat) { d.className = 'res ralat'; d.innerHTML = '<span class="ic"><span class="ms">error</span></span><div><b>' + esc(r.ralat) + '</b></div>'; }
+  else {
+    const cls = r.sudahDicatat ? 'sedia' : r.status === 'LEWAT' ? 'lewat' : 'ok';
+    d.className = 'res ' + cls;
+    d.innerHTML = '<span class="ic"><span class="ms">' + (r.status === 'LEWAT' ? 'schedule' : 'how_to_reg') + '</span></span><div style="min-width:0"><b>' + esc(r.nama) + '</b><small>' + esc(r.tingkatan + ' ' + r.kelas) + ' · ' + esc(r.masa) + '</small>' +
+      (r.lewatKe > 1 ? '<div class="nota" style="color:var(--amber)">Lewat kali ke-' + r.lewatKe + ' bulan ini</div>' : '') +
+      ((r.rekodKesalahanDicipta || r.rekodDemeritDicipta) ? '<div class="nota">⚠ Kesalahan "lewat" direkod secara automatik</div>' : '') + '</div>' +
+      '<span class="st">' + (r.sudahDicatat ? 'Sudah dicatat' : r.status === 'LEWAT' ? 'Lewat' : 'Hadir') + '</span>';
   }
-  lastScanTime = now;
-  const kod = decodedText.substring(PREFIX_QR_MURID.length);
-  if (MOD === 'KEHADIRAN') kendalikanKehadiran(kod);
-  else kendalikanRekod(kod);
+  $('#senarai').prepend(d);
+  $('#ringkasan').hidden = false; $('#cH').textContent = 'Hadir: ' + nH; $('#cL').textContent = 'Lewat: ' + nL;
 }
 
-/* ==================== MOD: KEHADIRAN ==================== */
-function kendalikanKehadiran(kod){
-  sedangProses = true;
-  document.getElementById('statusTeks').innerHTML = '<span class="spinner"></span> Memproses...';
-  jsonp(apiUrl('catatKehadiran', { kod })).then(res => {
-    sedangProses = false;
-    document.getElementById('statusTeks').innerText = 'Sedia untuk imbas murid seterusnya...';
-    if (!res.success){ tambahKeputusanSenarai({ ralat: true, mesej: res.message }); return; }
-    tambahKeputusanSenarai(res);
-  }).catch(err => {
-    sedangProses = false;
-    document.getElementById('statusTeks').innerText = 'Sedia untuk imbas murid seterusnya...';
-    tambahKeputusanSenarai({ ralat: true, mesej: err.message });
-  });
+/* ---------------- Mod REKOD KESALAHAN */
+let katalog = null, muridQR = null;
+function rekod(kod) {
+  sibuk = true; henti(); status('progress_activity', 'Mengesahkan murid…', true);
+  api('cariMuridQR', { kod }).then(r => {
+    if (!r.ditemui) { sibuk = false; bip(false); return ralatKad(r.message); }
+    bip(true); muridQR = r;
+    if (katalog) return borang();
+    return api('getKatalogKesalahan', {}).then(k => { katalog = (k && k.katalog) || []; borang(); }).catch(() => { katalog = []; borang(); });
+  }).catch(e => { sibuk = false; ralatKad(e.message); });
 }
+function ralatKad(m) {
+  $('#kawasanImbas').hidden = true;
+  const k = $('#kad'); k.hidden = false;
+  k.innerHTML = '<div class="center"><span class="ms big" style="color:var(--red)">error</span><p style="font-weight:500">' + esc(m) + '</p><button class="btn primary" type="button" id="semula"><span class="ms">photo_camera</span>Imbas semula</button></div>';
+  $('#semula').onclick = imbasSemula;
+}
+function borang() {
+  sibuk = false;
+  $('#kawasanImbas').hidden = true;
+  const m = muridQR, k = $('#kad'); k.hidden = false;
+  const grp = {}; katalog.forEach(x => { (grp[x.kategori || 'LAIN-LAIN'] = grp[x.kategori || 'LAIN-LAIN'] || []).push(x); });
+  k.innerHTML = '<div class="murid"><span class="av">' + esc(inisial(m.nama)) + '</span><div style="min-width:0"><b style="display:block;font-weight:500">' + esc(m.nama) + '</b><small>' + esc(m.tingkatan + ' ' + m.kelas) + '</small></div></div>' +
+    '<div class="field"><label for="fK">Kesalahan</label><select class="input" id="fK"><option value="">— Pilih kesalahan —</option>' +
+      Object.keys(grp).sort().map(g => '<optgroup label="' + esc(g) + '">' + grp[g].map(x => '<option value="' + esc(x.kod) + '">' + esc(x.keterangan) + (x.tahap ? ' · ' + TL[x.tahap] : '') + '</option>').join('') + '</optgroup>').join('') +
+      '<option value="__LAIN__">Lain-lain (nyatakan sendiri)</option></select></div>' +
+    '<div class="field" id="fLW" hidden><label for="fL">Nyatakan kesalahan</label><input class="input up" id="fL" maxlength="150"></div>' +
+    '<div class="field"><span class="flabel">Tahap kesalahan</span><div id="fTW"><span style="color:var(--muted);font-size:13px">Pilih kesalahan dahulu</span></div></div>' +
+    '<div class="field"><label for="fP">Tempat kejadian</label><input class="input up" id="fP" maxlength="120" placeholder="Contoh: Kantin"></div>' +
+    '<div class="field"><label for="fC">Catatan (pilihan)</label><textarea class="input up" id="fC" maxlength="1000"></textarea></div>' +
+    '<div class="tip"><span class="ms">gavel</span><div>Hukuman akan direkodkan oleh Guru Disiplin / Pentadbir HEM dalam e-Disiplin.</div></div>' +
+    '<div class="row"><button class="btn" type="button" id="batal"><span class="ms">arrow_back</span>Batal</button><button class="btn primary" type="button" id="simpan"><span class="ms">save</span>Simpan</button></div>';
+  let tahap = '';
+  $('#fK').onchange = () => {
+    const v = $('#fK').value, x = katalog.find(z => z.kod === v);
+    $('#fLW').hidden = v !== '__LAIN__';
+    tahap = '';
+    if (x && x.tahap) { tahap = x.tahap; $('#fTW').innerHTML = '<span class="tahap ' + x.tahap + '">' + TL[x.tahap] + '</span> <span style="color:var(--muted);font-size:12px">ikut katalog</span>'; }
+    else if (v) {
+      $('#fTW').innerHTML = '<div class="seg">' + ['RINGAN', 'SEDERHANA', 'BERAT'].map(t => '<button type="button" data-v="' + t + '" aria-pressed="false">' + TL[t] + '</button>').join('') + '</div>';
+      document.querySelectorAll('#fTW button').forEach(b => { b.onclick = () => { document.querySelectorAll('#fTW button').forEach(z => z.setAttribute('aria-pressed', z === b)); tahap = b.dataset.v; }; });
+    } else $('#fTW').innerHTML = '<span style="color:var(--muted);font-size:13px">Pilih kesalahan dahulu</span>';
+  };
+  $('#batal').onclick = imbasSemula;
+  $('#simpan').onclick = () => {
+    const v = $('#fK').value;
+    if (!v) return alert('Sila pilih kesalahan.');
+    const lain = v === '__LAIN__';
+    if (lain && !$('#fL').value.trim()) return alert('Sila nyatakan kesalahan.');
+    const b = $('#simpan'); b.disabled = true; b.innerHTML = '<span class="ms spin">progress_activity</span>Menyimpan…';
+    api('rekodKesalahan', { nokp: m.nokp, kodKatalog: lain ? '' : v, kategori: lain ? $('#fL').value.trim() : '', tahap: tahap, tempat: $('#fP').value.trim(), catatan: $('#fC').value.trim() }).then(r => {
+      if (!r.success) { b.disabled = false; b.innerHTML = '<span class="ms">save</span>Simpan'; return alert(r.message); }
+      selesai(m, r);
+    }).catch(e => { b.disabled = false; b.innerHTML = '<span class="ms">save</span>Simpan'; alert(e.message); });
+  };
+}
+function selesai(m, r) {
+  bip(true);
+  $('#kad').innerHTML = '<div class="center"><span class="ms big" style="color:var(--green)">check_circle</span><p style="font-weight:600;margin:6px 0">Kesalahan ' + esc(m.nama) + ' direkod</p>' +
+    (r.eskalasi ? '<div class="tip warn" style="text-align:left"><span class="ms">trending_up</span><div>Kesalahan sama kali ke-' + r.ulangan + ' tahun ini — tahap dinaikkan ke <b>' + esc(TL[r.tahap] || r.tahap) + '</b>.</div></div>' : (r.ulangan > 1 ? '<p style="color:var(--muted);font-size:13px">Kesalahan sama kali ke-' + r.ulangan + ' tahun ini.</p>' : '')) +
+    '<button class="btn gold" type="button" id="semula"><span class="ms">photo_camera</span>Imbas murid seterusnya</button></div>';
+  $('#semula').onclick = imbasSemula;
+}
+function imbasSemula() { $('#kad').hidden = true; $('#kad').innerHTML = ''; $('#kawasanImbas').hidden = false; muridQR = null; mula(); }
 
-function tambahKeputusanSenarai(res){
-  const wrap = document.getElementById('senaraiTerkini');
-  const div = document.createElement('div');
-  div.className = 'glass p-3 rounded-xl border text-sm fade-in flex justify-between items-center ' + (res.ralat ? 'border-rose-500/30' : (res.status==='LEWAT' ? 'border-amber-500/30' : 'border-emerald-500/30'));
-  if (res.ralat){
-    div.innerHTML = `<span class="text-rose-400"><i class="fas fa-circle-xmark mr-1.5"></i>${esc(res.mesej)}</span>`;
-  } else {
-    const warna = res.status==='LEWAT' ? 'text-amber-400' : 'text-emerald-400';
-    const ikon = res.sudahDicatat ? 'fa-circle-info text-slate-400' : (res.status==='LEWAT' ? 'fa-clock text-amber-400' : 'fa-circle-check text-emerald-400');
-    div.innerHTML = `<span><i class="fas ${ikon} mr-1.5"></i><b>${esc(res.nama)}</b> <span class="text-slate-500">(${esc(res.tingkatan)} ${esc(res.kelas)})</span></span><span class="font-bold ${warna}">${esc(res.status)}${res.sudahDicatat ? ' - SEDIA ADA' : ''}</span>`;
-    if (res.rekodDemeritDicipta){
-      const notaDemerit = document.createElement('div');
-      notaDemerit.className = 'text-[11px] text-rose-400 -mt-1 mb-1 pl-1';
-      notaDemerit.innerText = '⚠ Demerit automatik dicatat kerana lewat.';
-      wrap.insertBefore(notaDemerit, wrap.firstChild);
-    }
-  }
-  wrap.insertBefore(div, wrap.firstChild);
-}
-
-/* ==================== MOD: REKOD ==================== */
-let senaraiKatalog = null;
-function kendalikanRekod(kod){
-  sedangProses = true;
-  hentikanScan();
-  document.getElementById('statusTeks').innerHTML = '<span class="spinner"></span> Mengesahkan murid...';
-  jsonp(apiUrl('cariMuridQR', { kod })).then(res => {
-    sedangProses = false;
-    if (!res.ditemui){
-      paparRalatRekod(res.message);
-      return;
-    }
-    if (senaraiKatalog) { paparFormRekod(res); return; }
-    jsonp(apiUrl('getKatalog', {})).then(kat => {
-      senaraiKatalog = kat || [];
-      paparFormRekod(res);
-    }).catch(() => { senaraiKatalog = []; paparFormRekod(res); });
-  }).catch(err => {
-    sedangProses = false;
-    paparRalatRekod(err.message);
-  });
-}
-
-function paparRalatRekod(mesej){
-  document.getElementById('statusTeks').innerText = '';
-  const kad = document.getElementById('kadHasil');
-  kad.classList.remove('hidden');
-  kad.innerHTML = `
-    <div class="text-center">
-      <i class="fas fa-circle-xmark text-3xl text-rose-400 mb-2"></i>
-      <p class="text-rose-300 font-bold">${esc(mesej)}</p>
-      <button onclick="cubaImbasSemula()" class="mt-4 bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl font-bold text-sm"><i class="fas fa-camera mr-1.5"></i>Cuba Imbas Semula</button>
-    </div>`;
-}
-
-function paparFormRekod(murid){
-  document.getElementById('statusTeks').innerText = '';
-  const kad = document.getElementById('kadHasil');
-  kad.classList.remove('hidden');
-  kad.innerHTML = `
-    <div class="flex items-center gap-3 mb-4 pb-4 border-b border-white/10">
-      <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i class="fas fa-user"></i></div>
-      <div><h3 class="font-bold">${esc(murid.nama)}</h3><p class="text-xs text-slate-400">${esc(murid.tingkatan)} ${esc(murid.kelas)}</p></div>
-    </div>
-    <form id="formRekodQR" class="space-y-3">
-      <div>
-        <label class="block text-xs uppercase text-slate-400 mb-1">Jenis</label>
-        <select id="rqJenis" onchange="kemaskiniKategoriRekodQR()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white">
-          <option value="MERIT">MERIT</option><option value="DEMERIT">DEMERIT</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-xs uppercase text-slate-400 mb-1">Kategori</label>
-        <select id="rqKategori" onchange="pilihKategoriRekodQR()" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white"></select>
-      </div>
-      <div id="rqManualWrap" class="hidden">
-        <label class="block text-xs uppercase text-slate-400 mb-1">Nyatakan Kategori</label>
-        <input id="rqKategoriManual" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white uppercase">
-      </div>
-      <div>
-        <label class="block text-xs uppercase text-slate-400 mb-1">Mata</label>
-        <input type="number" id="rqMata" required min="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white">
-      </div>
-      <div>
-        <label class="block text-xs uppercase text-slate-400 mb-1">Catatan (pilihan)</label>
-        <textarea id="rqCatatan" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white uppercase"></textarea>
-      </div>
-      <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2"><i class="fas fa-floppy-disk"></i> Simpan Rekod</button>
-    </form>`;
-  window._muridSemasaQR = murid;
-  kemaskiniKategoriRekodQR();
-  document.getElementById('formRekodQR').addEventListener('submit', hantarRekodQR);
-}
-
-function kemaskiniKategoriRekodQR(){
-  const jenis = document.getElementById('rqJenis').value;
-  const select = document.getElementById('rqKategori');
-  const senarai = (senaraiKatalog || []).filter(k => String(k.jenis).toUpperCase() === jenis);
-  let html = '';
-  senarai.forEach(k => { html += `<option value="${esc(k.kod)}" data-mata="${k.mata}" data-ket="${esc(k.keterangan)}">${esc(k.keterangan)} (${k.mata} mata)</option>`; });
-  html += `<option value="__LAIN__">LAIN-LAIN / KATEGORI KHAS</option>`;
-  select.innerHTML = html;
-  pilihKategoriRekodQR();
-}
-function pilihKategoriRekodQR(){
-  const select = document.getElementById('rqKategori');
-  const manual = select.value === '__LAIN__';
-  document.getElementById('rqManualWrap').classList.toggle('hidden', !manual);
-  const mataInput = document.getElementById('rqMata');
-  if (!manual){
-    const opt = select.options[select.selectedIndex];
-    mataInput.value = opt ? (opt.getAttribute('data-mata') || '') : '';
-  } else {
-    mataInput.value = '';
-  }
-}
-
-function hantarRekodQR(e){
-  e.preventDefault();
-  const select = document.getElementById('rqKategori');
-  const manual = select.value === '__LAIN__';
-  const kategoriFinal = manual ? document.getElementById('rqKategoriManual').value : (select.options[select.selectedIndex] ? select.options[select.selectedIndex].getAttribute('data-ket') : '');
-  const kodKatalog = manual ? '' : select.value;
-  const mata = document.getElementById('rqMata').value;
-  if (!kategoriFinal || !mata) { alert('Sila lengkapkan kategori dan mata.'); return; }
-  const btn = e.target.querySelector('button[type="submit"]');
-  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Menyimpan...';
-  const m = window._muridSemasaQR;
-  jsonp(apiUrl('tambahRekod', {
-    nokp: m.nokp, nama: m.nama, tingkatan: m.tingkatan, kelas: m.kelas,
-    jenis: document.getElementById('rqJenis').value, kategori: kategoriFinal, mata: mata,
-    kodKatalog: kodKatalog, catatan: document.getElementById('rqCatatan').value
-  })).then(res => {
-    if (!res.success){ btn.disabled = false; btn.innerHTML = '<i class="fas fa-floppy-disk"></i> Simpan Rekod'; alert(res.message); return; }
-    paparSelesaiRekod(m);
-  }).catch(err => {
-    btn.disabled = false; btn.innerHTML = '<i class="fas fa-floppy-disk"></i> Simpan Rekod';
-    alert(err.message || 'Ralat sambungan.');
-  });
-}
-
-function paparSelesaiRekod(m){
-  const kad = document.getElementById('kadHasil');
-  kad.innerHTML = `
-    <div class="text-center">
-      <i class="fas fa-circle-check text-3xl text-emerald-400 mb-2"></i>
-      <p class="text-emerald-300 font-bold">Rekod ${esc(m.nama)} berjaya disimpan!</p>
-      <button onclick="cubaImbasSemula()" class="mt-4 bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl font-bold text-sm"><i class="fas fa-camera mr-1.5"></i>Imbas Murid Seterusnya</button>
-    </div>`;
-}
-
-function cubaImbasSemula(){
-  document.getElementById('kadHasil').classList.add('hidden');
-  document.getElementById('kadHasil').innerHTML = '';
-  mulaScan();
-}
-
-mulaScan();
+mula();
 </script>
 </body>
 </html>
