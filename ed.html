@@ -220,6 +220,7 @@ async function daftar() {
     if (!r.success) { const e = new Error(r.message); e.digunakan = r.digunakan; throw e; }
     if (lama && lama.d) jsonp(EXEC + '?apiAction=nyahdaftarPeranti&d=' + lama.d, 10000).catch(() => {});   // gantikan pendaftaran lama
     P = { d: r.peranti, nama: r.nama, tamat: r.tamat }; simpan(KP, P); kepala(); bip(true);
+    if (!ambil(KP, null)) { isi('<div class="hasil bad"><span class="ms">error</span><b>Pelayar ini tidak boleh menyimpan pendaftaran</b><small>Mod Peribadi (Private) atau tetapan "Sekat Semua Kuki" sedang aktif.</small></div><div class="tip"><span class="ms">info</span><div>Buka pautan ini dalam tab Safari biasa (bukan Peribadi), atau matikan Tetapan › Safari › <b>Sekat Semua Kuki</b>, kemudian jana kod baharu.</div></div>' + butangSelesai()); return; }
     isi('<div class="hasil ok"><span class="ms">verified_user</span><b>Telefon ini telah didaftarkan</b><small>' + esc(r.nama) + '</small><span class="st">Sah sehingga ' + esc(new Date(r.tamat).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })) + '</span></div>' +
       '<div class="card"><h2 style="margin:0 0 10px;font-size:16px">Cara guna</h2><div class="langkah">' +
       '<div><i>1</i><span>Buka aplikasi <b>Kamera</b> telefon (atau pengimbas QR terbina) dan halakan ke kad QR murid.</span></div>' +
@@ -259,6 +260,7 @@ function belumDaftar(adaKod) {
       const r = await jsonp(EXEC + '?apiAction=daftarPeranti&pin=' + pin + '&label=' + encodeURIComponent(labelPeranti()), 20000);
       if (!r.success) throw new Error(r.message);
       P = { d: r.peranti, nama: r.nama, tamat: r.tamat }; simpan(KP, P); kepala(); bersihUrl();
+      if (!ambil(KP, null)) { b.disabled = false; msg.innerHTML = 'Pelayar ini tidak boleh menyimpan pendaftaran — mod <b>Peribadi</b> atau <b>Sekat Semua Kuki</b> aktif. Guna tab Safari biasa.'; return; }
       if (KOD) { KOD_AKTIF = KOD; MOD === 'KEHADIRAN' ? hadir(KOD) : cari(KOD); }        // teruskan imbasan tadi
       else { bip(true); utama(); }
     } catch (e) { b.disabled = false; bip(false); msg.textContent = e.message || 'Gagal sambung ke pelayan.'; }
@@ -405,13 +407,17 @@ document.addEventListener('click', e => { if (e.target.closest('[data-selesai]')
 /* ---------------- Mula */
 window.addEventListener('hashchange', () => { if (/daftar=/.test(location.hash)) location.reload(); });   // pautan daftar dibuka dalam tab sama
 kepala();
-if (DAFTAR) daftar();
+const keSafari = (url, lagi) => {                                   // iPhone: pindah dari paparan pengimbas Kamera ke Safari
+  muat('Membuka dalam Safari…');
+  location.href = 'x-safari-' + url;
+  setTimeout(() => { if (document.visibilityState === 'visible') lagi(); }, 1800);   // gagal pindah → teruskan di sini
+};
+if (DAFTAR && IOS && q.get('s') !== '1') keSafari('https://' + location.host + '/ed?s=1#daftar=' + DAFTAR, daftar);
+else if (DAFTAR) daftar();
 else if (!P && KOD && IOS && q.get('s') !== '1') {
   // iPhone: Kamera membuka pautan dalam paparan pengimbas yang MELUPAKAN semua data bila ditutup.
   // Hantar terus ke Safari (yang sudah berdaftar) — s=1 elak ulangan jika Safari juga belum berdaftar.
-  muat('Membuka dalam Safari…');
-  location.href = 'x-safari-https://' + location.host + '/ed?k=' + encodeURIComponent(KOD) + '&s=1';
-  setTimeout(() => belumDaftar(true), 1500);                         // jika tidak berjaya, papar pilihan
+  keSafari('https://' + location.host + '/ed?k=' + encodeURIComponent(KOD) + '&s=1', () => belumDaftar(true));
 }
 else if (!P) belumDaftar(!!KOD);
 else if (KOD) {
