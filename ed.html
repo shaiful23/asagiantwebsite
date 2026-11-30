@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,450,0..1,0&icon_names=arrow_back,badge,check_circle,close,cloud_done,cloud_off,error,gavel,how_to_reg,info,link_off,lock,photo_camera,progress_activity,qr_code_scanner,save,schedule,smartphone,touch_app,trending_up,verified_user,warning&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,450,0..1,0&icon_names=arrow_back,badge,check_circle,close,cloud_done,cloud_off,error,gavel,how_to_reg,info,link_off,lock,open_in_new,photo_camera,progress_activity,qr_code_scanner,save,schedule,smartphone,touch_app,trending_up,verified_user,warning&display=block" rel="stylesheet">
 <style>
   :root{--ink:#13213F;--ink-2:#1C2E57;--blue:#2344B8;--blue-soft:#E7ECFB;--red:#C62828;--red-soft:#FBE9E9;--gold:#F4C430;--gold-soft:#FFF6D6;--green:#1E8E5A;--green-soft:#E3F4EC;--amber:#B87900;--amber-soft:#FFF1D6;--paper:#F3F5F9;--line:#DCE2EC;--line-2:#EBEFF5;--text:#18223A;--muted:#5B6479}
   *{box-sizing:border-box}
@@ -144,6 +144,7 @@ const simpan = (k, v) => { try { v == null ? localStorage.removeItem(k) : localS
 const ambil = (k, l) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : l; } catch (e) { return l; } };
 
 const q = new URLSearchParams(location.search);
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document);
 const KOD = (q.get('k') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
 const DAFTAR = (/[#&]daftar=([a-f0-9]{40})/.exec(location.hash) || [])[1] || '';
 let P = ambil(KP, null);
@@ -247,7 +248,7 @@ function belumDaftar(adaKod) {
     '<p class="sm muted" style="margin:0 0 12px">Buka e-Disiplin › <b>Kamera telefon</b> (di komputer atau telefon) untuk melihat kod. Sekali sahaja untuk pengimbas ini.</p>' +
     '<div class="row"><input class="input" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" style="flex:1;min-width:0;font-size:20px;letter-spacing:.12em;text-align:center"><button class="btn primary" type="button" id="pinGo" style="width:auto;flex:none"><span class="ms">verified_user</span>Daftar</button></div>' +
     '<p class="sm" id="pinMsg" style="margin:8px 0 0;color:var(--red)"></p></div>' +
-    (iOS && adaKod ? '<div class="tip"><span class="ms">info</span><div><b>Sudah daftar dalam Safari?</b> Halaman ini mungkin dibuka dalam paparan pengimbas yang menyimpan data berasingan. Tekan ikon <b>kompas</b> di bawah untuk buka dalam Safari — atau daftar paparan ini sekali dengan kod 6 digit supaya imbasan seterusnya terus berfungsi.</div></div>' : '') +
+    (iOS && adaKod ? '<div class="tip"><span class="ms">info</span><div><b>Sudah daftar dalam Safari?</b> Halaman ini mungkin dibuka dalam paparan pengimbas yang menyimpan data berasingan. Paparan ini melupakan pendaftaran setiap kali ditutup — buka dalam Safari yang sudah berdaftar.<a class="btn primary" style="margin-top:10px" href="x-safari-https://' + location.host + '/ed?k=' + encodeURIComponent(KOD) + '&s=1"><span class="ms">open_in_new</span>Buka dalam Safari</a></div></div>' : '') +
     '<a class="btn" href="/e-disiplin"><span class="ms">qr_code_scanner</span>Buka e-Disiplin</a>');
   const go = async () => {
     const pin = $('#pin').value.replace(/\D/g, ''), b = $('#pinGo'), msg = $('#pinMsg');
@@ -405,6 +406,13 @@ document.addEventListener('click', e => { if (e.target.closest('[data-selesai]')
 window.addEventListener('hashchange', () => { if (/daftar=/.test(location.hash)) location.reload(); });   // pautan daftar dibuka dalam tab sama
 kepala();
 if (DAFTAR) daftar();
+else if (!P && KOD && IOS && q.get('s') !== '1') {
+  // iPhone: Kamera membuka pautan dalam paparan pengimbas yang MELUPAKAN semua data bila ditutup.
+  // Hantar terus ke Safari (yang sudah berdaftar) — s=1 elak ulangan jika Safari juga belum berdaftar.
+  muat('Membuka dalam Safari…');
+  location.href = 'x-safari-https://' + location.host + '/ed?k=' + encodeURIComponent(KOD) + '&s=1';
+  setTimeout(() => belumDaftar(true), 1500);                         // jika tidak berjaya, papar pilihan
+}
 else if (!P) belumDaftar(!!KOD);
 else if (KOD) {
   KOD_AKTIF = KOD;
