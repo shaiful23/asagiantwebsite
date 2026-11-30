@@ -95,7 +95,7 @@
     <div id="tidakSah" class="card center" hidden>
       <span class="ms big" style="color:var(--red)">error</span>
       <h2 style="margin:6px 0;font-size:18px">Akses tidak sah</h2>
-      <p style="color:var(--muted);margin:0">Sila buka pengimbas ini melalui butang <b>Imbas QR murid</b> atau <b>Mula imbas</b> dalam e-Disiplin (panel staf).</p>
+      <p style="color:var(--muted);margin:0">Sila buka pengimbas ini melalui butang <b>Imbas QR murid</b> atau <b>Mula imbas</b> dalam e-Disiplin (panel staf), atau daftar telefon ini melalui <b>Kamera telefon</b> dalam e-Disiplin.</p>
     </div>
 
     <div id="kawasanImbas" class="card">
@@ -120,16 +120,24 @@ const params = new URLSearchParams(location.search);
 const MOD = (params.get('mod') || '').toUpperCase();
 const TIKET = (/[#&]t=([a-f0-9]{64})/.exec(location.hash) || [])[1] || '';
 try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-const NAMA = params.get('nama') || '';
-const EXEC_MENTAH = params.get('exec') || '';
+// Tanpa tiket: guna peranti imbas terus yang didaftarkan dalam pelayar ini (smkasajaya.my/ed)
+const PERANTI = (() => { if (TIKET) return null; try { const p = JSON.parse(localStorage.getItem('ed_peranti') || 'null'); return p && /^[a-f0-9]{64}$/.test(p.d) && !(p.tamat && Date.now() > p.tamat) ? p : null; } catch (e) { return null; } })();
+const NAMA = params.get('nama') || (PERANTI ? PERANTI.nama : '');
+const EXEC_LALAI = 'https://script.google.com/macros/s/AKfycbxAMgSlK4IWlA4jB0DAZOtjfmv4uNkPz2eQXYS3T15vigQyvB0qFBXL2i-YXj5MBZK5/exec';
+const EXEC_MENTAH = params.get('exec') || EXEC_LALAI;
 const EXEC = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(EXEC_MENTAH) ? EXEC_MENTAH : '';
-const PREFIX = 'EDISIPLIN-MURID:';
+const PREFIX = 'EDISIPLIN-MURID:';                                     // format kad lama
+const kodDariQR = t => {                                                // format baharu: https://smkasajaya.my/ed?k=KOD
+  if (t.indexOf(PREFIX) === 0) return t.slice(PREFIX.length);
+  const m = /^https:\/\/(www\.)?smkasajaya\.my\/ed(\.html)?\?(?:.*&)?k=([A-Za-z0-9]{4,20})/.exec(t);
+  return m ? m[3].toUpperCase() : '';
+};
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const inisial = n => { const w = String(n || '').toUpperCase().split(/\s+/).filter(x => x && !/^(BIN|BINTI|ANAK|AK|A\/L|A\/P)$/.test(x)); return ((w[0] || '?')[0] + ((w[1] || '')[0] || '')).replace(/[^A-Z0-9]/g, '') || '?'; };
 const TL = { RINGAN: 'Ringan', SEDERHANA: 'Sederhana', BERAT: 'Berat' };
 
-if (!TIKET || !EXEC || (MOD !== 'KEHADIRAN' && MOD !== 'REKOD')) {
+if ((!TIKET && !PERANTI) || !EXEC || (MOD !== 'KEHADIRAN' && MOD !== 'REKOD')) {
   $('#tidakSah').hidden = false; $('#kawasanImbas').hidden = true;
   throw new Error('Parameter tidak sah.');
 }
@@ -149,7 +157,7 @@ function jsonp(url, ms) {
     document.body.appendChild(s);
   });
 }
-const api = (aksi, p, ms) => jsonp(EXEC + '?apiAction=' + encodeURIComponent(aksi) + '&t=' + TIKET + Object.keys(p || {}).map(k => '&' + k + '=' + encodeURIComponent(p[k])).join(''), ms);
+const api = (aksi, p, ms) => jsonp(EXEC + '?apiAction=' + encodeURIComponent(aksi) + (TIKET ? '&t=' + TIKET : '&d=' + PERANTI.d) + Object.keys(p || {}).map(k => '&' + k + '=' + encodeURIComponent(p[k])).join(''), ms);
 const notif = r => { if (r && r.notif) api('hantarNotif', { kunci: r.notif }).catch(() => {}); };   // dihantar di latar
 const status = (ikon, teks, putar) => { $('#status').innerHTML = '<span class="ms' + (putar ? ' spin' : '') + '">' + ikon + '</span>' + esc(teks); };
 function bip(ok) { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = ok ? 880 : 300; o.connect(g); g.connect(c.destination); g.gain.value = .08; o.start(); o.stop(c.currentTime + .12); } catch (e) {} if (navigator.vibrate) navigator.vibrate(ok ? 60 : [80, 60, 80]); }
@@ -166,9 +174,9 @@ function henti() { if (pengimbas) { const p = pengimbas; pengimbas = null; p.sto
 function onScan(t) {
   const now = Date.now();
   if (now - akhir < 2200 || sibuk) return;
-  if (t.indexOf(PREFIX) !== 0) { status('error', 'Kod QR tidak dikenali. Cuba lagi.'); return; }
+  const kod = kodDariQR(t);
+  if (!kod) { status('error', 'Kod QR tidak dikenali. Cuba lagi.'); return; }
   akhir = now;
-  const kod = t.slice(PREFIX.length);
   MOD === 'KEHADIRAN' ? kehadiran(kod) : rekod(kod);
 }
 
@@ -241,7 +249,7 @@ function paparLuar(mesej) {
   el.hidden = false;
   if (tiketMati) {
     el.className = 'luar bad';
-    el.innerHTML = '<span class="ms">lock_clock</span><div class="grow"><b>' + n + ' imbasan belum dihantar</b>Tiket pengimbas telah tamat. Tutup halaman ini dan buka semula <b style="display:inline">Mula imbas</b> dari e-Disiplin — imbasan tertangguh akan dihantar secara automatik.</div>';
+    el.innerHTML = '<span class="ms">lock_clock</span><div class="grow"><b>' + n + ' imbasan belum dihantar</b>' + (PERANTI ? 'Peranti ini tidak lagi berdaftar. Daftar semula melalui e-Disiplin › <b style="display:inline">Kamera telefon</b>' : 'Tiket pengimbas telah tamat. Tutup halaman ini dan buka semula <b style="display:inline">Mula imbas</b> dari e-Disiplin') + ' — imbasan tertangguh akan dihantar secara automatik.</div>';
     return;
   }
   el.className = 'luar';
@@ -264,7 +272,7 @@ async function segerak() {
     try { r = await api('catatKehadiran', { kod: x.kod, masa: x.masa }); }
     catch (e) { break; }                                                // masih tiada talian — cuba lagi kemudian
     if (!r.success) {
-      if (/TIKET|SESI|LOG MASUK/i.test(r.message || '')) { tiketMati = true; break; }
+      if (/TIKET|SESI|LOG MASUK|PERANTI/i.test(r.message || '')) { tiketMati = true; break; }
       LQ.buang(x.id); nQ = Math.max(0, nQ - 1);                         // ralat kekal (cth. kod tidak sah) — buang
       const e = { ralat: r.message, sub: 'Imbasan luar talian ' + jam(new Date(x.masa)) };
       elTunggu[x.id] ? tambah(e, elTunggu[x.id]) : tambah(e);

@@ -4,7 +4,7 @@
  * dari Google Apps Script (tidak dicache) supaya maklumat sentiasa terkini.
  * Naikkan nombor versi bila fail di folder ini diubah.
  */
-const CACHE = 'smka-shell-v1';
+const CACHE = 'smka-shell-v2';
 const SHELL = [
   './',
   './index.html',
@@ -36,9 +36,13 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     // Rangkaian dahulu; jika luar talian, papar halaman offline
     e.respondWith(
+      // Simpan setiap halaman di bawah laluannya sendiri (tanpa ?query) — sebelum ini setiap halaman
+      // ditulis ganti ke index.html. Halaman Imbas Terus (/ed) kini boleh dibuka walaupun luar talian.
       fetch(req)
-        .then((res) => { caches.open(CACHE).then((c) => c.put('./index.html', res.clone())); return res; })
-        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./offline.html')))
+        .then((res) => { if (res.ok) { const k = url.pathname === '/' ? './index.html' : url.pathname, salin = res.clone(); caches.open(CACHE).then((c) => c.put(k, salin)); } return res; })
+        .catch(() => caches.match(url.pathname === '/' ? './index.html' : url.pathname)
+          .then((r) => r || caches.match('./index.html'))
+          .then((r) => r || caches.match('./offline.html')))
     );
     return;
   }
