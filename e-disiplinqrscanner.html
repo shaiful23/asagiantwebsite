@@ -140,6 +140,7 @@ function jsonp(url, ms) {
   });
 }
 const api = (aksi, p) => jsonp(EXEC + '?apiAction=' + encodeURIComponent(aksi) + '&t=' + TIKET + Object.keys(p || {}).map(k => '&' + k + '=' + encodeURIComponent(p[k])).join(''));
+const notif = r => { if (r && r.notif) api('hantarNotif', { kunci: r.notif }).catch(() => {}); };   // dihantar di latar
 const status = (ikon, teks, putar) => { $('#status').innerHTML = '<span class="ms' + (putar ? ' spin' : '') + '">' + ikon + '</span>' + esc(teks); };
 function bip(ok) { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = ok ? 880 : 300; o.connect(g); g.connect(c.destination); g.gain.value = .08; o.start(); o.stop(c.currentTime + .12); } catch (e) {} if (navigator.vibrate) navigator.vibrate(ok ? 60 : [80, 60, 80]); }
 
@@ -168,7 +169,7 @@ function kehadiran(kod) {
   api('catatKehadiran', { kod }).then(r => {
     sibuk = false; status('qr_code_scanner', 'Sedia untuk murid seterusnya');
     if (!r.success) { bip(false); return tambah({ ralat: r.message }); }
-    bip(true);
+    bip(true); notif(r);
     if (!r.sudahDicatat) { if (r.status === 'LEWAT') nL++; else nH++; }
     tambah(r);
   }).catch(e => { sibuk = false; bip(false); status('qr_code_scanner', 'Sedia untuk murid seterusnya'); tambah({ ralat: e.message }); });
@@ -189,14 +190,15 @@ function tambah(r) {
 }
 
 /* ---------------- Mod REKOD KESALAHAN */
-let katalog = null, muridQR = null;
+let katalog = null, muridQR = null, katalogJanji = null;
+const muatKatalog = () => katalogJanji || (katalogJanji = api('getKatalogKesalahan', {}).then(k => { katalog = (k && k.katalog) || []; }).catch(() => { katalogJanji = null; }));
 function rekod(kod) {
   sibuk = true; henti(); status('progress_activity', 'Mengesahkan murid…', true);
   api('cariMuridQR', { kod }).then(r => {
     if (!r.ditemui) { sibuk = false; bip(false); return ralatKad(r.message); }
     bip(true); muridQR = r;
     if (katalog) return borang();
-    return api('getKatalogKesalahan', {}).then(k => { katalog = (k && k.katalog) || []; borang(); }).catch(() => { katalog = []; borang(); });
+    return muatKatalog().then(() => { if (!katalog) katalog = []; borang(); });
   }).catch(e => { sibuk = false; ralatKad(e.message); });
 }
 function ralatKad(m) {
@@ -240,7 +242,7 @@ function borang() {
     const b = $('#simpan'); b.disabled = true; b.innerHTML = '<span class="ms spin">progress_activity</span>Menyimpan…';
     api('rekodKesalahan', { nokp: m.nokp, kodKatalog: lain ? '' : v, kategori: lain ? $('#fL').value.trim() : '', tahap: tahap, tempat: $('#fP').value.trim(), catatan: $('#fC').value.trim() }).then(r => {
       if (!r.success) { b.disabled = false; b.innerHTML = '<span class="ms">save</span>Simpan'; return alert(r.message); }
-      selesai(m, r);
+      notif(r); selesai(m, r);
     }).catch(e => { b.disabled = false; b.innerHTML = '<span class="ms">save</span>Simpan'; alert(e.message); });
   };
 }
@@ -254,6 +256,7 @@ function selesai(m, r) {
 function imbasSemula() { $('#kad').hidden = true; $('#kad').innerHTML = ''; $('#kawasanImbas').hidden = false; muridQR = null; mula(); }
 
 mula();
+if (MOD === 'REKOD') muatKatalog();                                   // pra-muat katalog semasa kamera dibuka
 </script>
 </body>
 </html>
