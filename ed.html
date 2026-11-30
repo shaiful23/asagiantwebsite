@@ -208,7 +208,13 @@ async function daftar() {
   const lama = P;
   try {
     const r = await jsonp(EXEC + '?apiAction=daftarPeranti&kod=' + DAFTAR + '&label=' + encodeURIComponent(labelPeranti()), 20000);
-    if (!r.success) throw new Error(r.message);
+    if (!r.success && r.digunakan && lama) {                           // kod sudah digunakan, tetapi pelayar ini memang berdaftar
+      bip(true); kepala();
+      isi('<div class="hasil ok"><span class="ms">verified_user</span><b>Telefon ini sudah berdaftar</b><small>' + esc(lama.nama) + '</small><span class="st">Kod tadi telah digunakan pada ' + esc(r.masa) + '</span></div>' +
+        '<div class="tip"><span class="ms">photo_camera</span><div>Tiada apa perlu dibuat lagi. Imbas kad QR murid dengan <b>Kamera</b> telefon untuk mula merekod.</div></div>' + butangSelesai());
+      return;
+    }
+    if (!r.success) { const e = new Error(r.message); e.digunakan = r.digunakan; throw e; }
     if (lama && lama.d) jsonp(EXEC + '?apiAction=nyahdaftarPeranti&d=' + lama.d, 10000).catch(() => {});   // gantikan pendaftaran lama
     P = { d: r.peranti, nama: r.nama, tamat: r.tamat }; simpan(KP, P); kepala(); bip(true);
     isi('<div class="hasil ok"><span class="ms">verified_user</span><b>Telefon ini telah didaftarkan</b><small>' + esc(r.nama) + '</small><span class="st">Sah sehingga ' + esc(new Date(r.tamat).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })) + '</span></div>' +
@@ -220,7 +226,12 @@ async function daftar() {
     ikatMod(() => { $('#modTerang').innerHTML = terangMod(); });
   } catch (e) {
     bip(false);
-    isi('<div class="hasil bad"><span class="ms">error</span><b>Pendaftaran gagal</b><small>' + esc(e.message) + '</small></div><div class="tip"><span class="ms">info</span><div>Buka e-Disiplin › <b>Kamera telefon</b> dan imbas kod pendaftaran yang baharu (kod sah 10 minit, sekali guna).</div></div>');
+    const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document);
+    isi('<div class="hasil bad"><span class="ms">' + (e.digunakan ? 'info' : 'error') + '</span><b>' + (e.digunakan ? 'Kod sudah digunakan' : 'Pendaftaran gagal') + '</b><small>' + esc(e.message) + '</small></div>' +
+      '<div class="tip"><span class="ms">info</span><div>' + (e.digunakan
+        ? 'Peranti yang disebut di atas <b>sudah berdaftar</b> — tiada tindakan diperlukan untuknya. Hanya jika anda mahu mendaftar <b>pelayar ini juga</b>, tekan <b>Kod baharu</b> dalam e-Disiplin › Kamera telefon.'
+        : 'Buka e-Disiplin › <b>Kamera telefon</b> dan imbas kod pendaftaran yang baharu.') + '</div></div>' +
+      (iOS ? '<div class="tip warn"><span class="ms">smartphone</span><div><b>iPhone:</b> Kamera sentiasa membuka kad murid dalam <b>Safari</b>. Halaman yang dibuka dari ikon skrin utama atau aplikasi lain (ada butang ✕ di atas kiri) menyimpan data berasingan — jadi daftar dalam Safari sahaja.</div></div>' : '') + butangSelesai());
   }
 }
 
