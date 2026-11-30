@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#17358A">
+<meta name="robots" content="noindex">
+<title>Imbas Terus — e-Asrama SMK Asajaya</title>
+<link rel="icon" href="/icons/favicon-32.png">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<style>
+  :root{--biru:#17358A;--biru2:#0F2766;--biruS:#EDF1FA;--kuning:#F5CF00;--kuningS:#FFF4DB;--merah:#D21F2C;--ok:#1E7F4F;--okS:#E6F4EC;--bad:#C62828;--badS:#FCEBEB;--warn:#8A5A00;
+    --ink:#141B2E;--muted:#5B6478;--line:#E3E6EE;--line2:#EEF0F5;--bg:#F5F6F9;--jalur:linear-gradient(90deg,var(--biru) 0 40%,var(--kuning) 40% 70%,var(--merah) 70% 100%)}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.45}
+  button,input{font:inherit;color:inherit}
+  svg.i{width:20px;height:20px;flex:none;vertical-align:-4px}
+  .hd{position:sticky;top:0;z-index:5;background:var(--biru);color:#fff;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+  .hd:after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--jalur)}
+  .hd img{width:40px;height:40px;border-radius:10px;background:#fff;flex:none}
+  .hd .t{min-width:0;flex:1}
+  .hd b{display:block;font-weight:600;font-size:15.5px;line-height:1.2}
+  .hd span{display:block;font-size:12px;color:#C9D3EC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tutup{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 14px calc(30px + env(safe-area-inset-bottom))}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .center{text-align:center}
+  .muted{color:var(--muted)} .sm{font-size:13px}
+  h2{margin:0 0 6px;font-size:17px;font-weight:600}
+  .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+  .big{width:44px;height:44px;color:var(--biru)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500;font-size:15px;width:100%;text-decoration:none;color:var(--ink);-webkit-tap-highlight-color:transparent}
+  .btn.primary{background:var(--biru);border-color:var(--biru);color:#fff}
+  .btn[disabled]{opacity:.55}
+  .stack>*+*{margin-top:10px}
+  .row{display:flex;gap:10px}
+  .input{height:50px;border:1px solid #D6DAE3;border-radius:12px;padding:0 13px;background:#fff;width:100%;font-size:20px;letter-spacing:.12em;text-align:center}
+  .input:focus{outline:none;border-color:var(--biru);box-shadow:0 0 0 3px rgba(23,53,138,.15)}
+  .tip{display:flex;gap:10px;background:var(--biruS);color:#1F2F5C;border-radius:12px;padding:11px 13px;font-size:13px;margin-bottom:12px}
+  .tip svg{color:var(--biru);margin-top:1px}
+  .tip.warn{background:var(--kuningS);color:#5E4300}.tip.warn svg{color:var(--warn)}
+  .tip.bad{background:var(--badS);color:#7A1C1C}.tip.bad svg{color:var(--bad)}
+  .murid{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--biruS);color:var(--biru);display:grid;place-items:center;font-weight:600;font-size:20px;flex:none;border:1px solid var(--line)}
+  .murid b{display:block;font-weight:600;font-size:16.5px;line-height:1.25}
+  .murid small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600}
+  .chip.asrama{background:var(--biruS);color:var(--biru)} .chip.rumah{background:var(--kuningS);color:#7A4F00} .chip.lewat{background:var(--badS);color:var(--bad)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .aksi{display:grid;gap:10px}
+  .aksi button{all:unset;box-sizing:border-box;cursor:pointer;border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;-webkit-tap-highlight-color:transparent;border:2px solid transparent}
+  .aksi button small{display:block;font-weight:400;font-size:12.5px;opacity:.85}
+  .aksi button svg{width:30px;height:30px}
+  .aksi .pulang{background:var(--kuningS);color:#6B4700;border-color:#E0B000}
+  .aksi .kembali{background:var(--okS);color:#0f5132;border-color:var(--ok)}
+  .aksi .sekunder{background:#fff !important;border:1px solid var(--line) !important;color:var(--muted) !important;font-size:14px;padding:11px 14px}
+  .aksi .sekunder svg{width:22px;height:22px}
+  .aksi button[disabled]{opacity:.5}
+  .hasil{border-radius:18px;padding:22px 18px;text-align:center;color:#fff;margin-bottom:14px;animation:pop .22s ease-out}
+  @keyframes pop{from{transform:translateY(6px);opacity:0}}
+  .hasil svg{width:52px;height:52px}
+  .hasil b{display:block;font-size:19px;font-weight:600;margin:6px 0 2px}
+  .hasil small{display:block;opacity:.9;font-size:13.5px}
+  .hasil .st{display:inline-block;margin-top:10px;background:rgba(255,255,255,.22);border-radius:99px;padding:4px 12px;font-weight:600;font-size:13px}
+  .hasil.ok{background:var(--ok)} .hasil.pulang{background:#B07A00} .hasil.lewat{background:var(--bad)} .hasil.bad{background:var(--bad)} .hasil.sedia{background:#5B6478}
+  .mods{display:flex;background:var(--line2);border-radius:12px;padding:3px;gap:2px;margin-bottom:8px}
+  .mods button{all:unset;flex:1;cursor:pointer;text-align:center;padding:9px 4px;border-radius:9px;font-size:13px;font-weight:500;color:var(--muted)}
+  .mods button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,27,46,.12)}
+  .langkah{display:flex;flex-direction:column;gap:12px;margin:4px 0 14px}
+  .langkah div{display:flex;gap:12px;align-items:flex-start;font-size:14px}
+  .langkah i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:var(--biru);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:600}
+</style>
+</head>
+<body>
+  <header class="hd">
+    <img src="/icons/icon-192.png" alt="Logo SMK Asajaya">
+    <div class="t"><b>e-Asrama · Imbas Terus</b><span id="siapa">SMK Asajaya</span></div>
+    <button class="tutup" type="button" id="tutup" aria-label="Tutup dan kembali ke e-Asrama"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Tutup</button>
+  </header>
+  <main class="wrap" id="isi"></main>
+<script>
+/* =========================================================================
+   Imbas Terus e-Asrama — dibuka oleh KAMERA ASAL telefon warden apabila kod QR
+   penghuni (https://smkasajaya.my/ea?k=KOD) diimbas. Warden dikenal pasti melalui
+   token peranti dalam pelayar (didaftar sekali melalui e-Asrama › Imbas QR).
+   Corak & pembetulan iPhone diambil daripada Imbas Terus e-Disiplin (/ed):
+    • Kamera iPhone membuka pautan dalam paparan pengimbas yang MELUPAKAN data
+      bila ditutup -> halaman dipindah ke Safari (x-safari-), ?s=1 elak ulangan.
+    • Pendaftaran terus dengan kod 6 digit di mana-mana paparan.
+    • Semak storan pelayar (mod Peribadi / sekat kuki).
+   MAKSUD: CheckOut = PULANG ke rumah; CheckIn = KEMBALI ke asrama.
+   ========================================================================= */
+const EXEC = 'https://script.google.com/macros/s/AKfycbykYksuDRd_3YpY-jXO6LF8uL5cb05mnjU198t6_SEvEpkZdUQOurR7p2Gej2ZCUmvKXg/exec';
+const KP = 'ea_peranti', KM = 'ea_mod', KEMBALI_KE = '/e-asramawarden';
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inisial = n => { const w = String(n || '').toUpperCase().split(/\s+/).filter(x => x && !/^(BIN|BINTI|ANAK|AK|A\/L|A\/P)$/.test(x)); return ((w[0] || '?')[0] + ((w[1] || '')[0] || '')).replace(/[^A-Z0-9]/g, '') || '?'; };
+const simpan = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const ambil = (k, l) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : l; } catch (e) { return l; } };
+const SVG = {
+  muat: '<path d="M21 12a9 9 0 1 1-6.2-8.56"/>',
+  rumah: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  asrama: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
+  ok: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  amaran: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+  telefon: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  perisai: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  kamera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  jam: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  putus: '<path d="M9 17H7a5 5 0 0 1 0-10h2M15 7h2a5 5 0 0 1 4 8M8 12h3M2 2l20 20"/>',
+  kunci: '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>'
+};
+const ik = (n, cls) => '<svg class="i ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG[n] + '</svg>';
+
+const q = new URLSearchParams(location.search);
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document);
+const KOD = (q.get('k') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+const DAFTAR = (/[#&]daftar=([a-f0-9]{40})/.exec(location.hash) || [])[1] || '';
+let P = ambil(KP, null);
+if (P && (!P.d || (P.tamat && Date.now() > P.tamat))) { P = null; simpan(KP, null); }
+// Buang kod dari bar alamat (elak rekod berganda bila muat semula). Jika pelayar ini belum berdaftar,
+// ?k= dikekalkan supaya "Buka dalam Safari" masih membawa kod penghuni.
+const bersihUrl = () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} };
+if (DAFTAR || P) bersihUrl();
+let MOD = ambil(KM, 'SAHKAN');                                       // SAHKAN: tekan butang | TERUS: rekod ikut status semasa
+
+function jsonp(url, ms) {
+  return new Promise((ok, no) => {
+    const cb = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e5);
+    const s = document.createElement('script'); let siap = false;
+    const bersih = () => { delete window[cb]; s.remove(); clearTimeout(t); };
+    window[cb] = d => { if (siap) return; siap = true; bersih(); ok(d); };
+    s.onerror = () => { if (siap) return; siap = true; bersih(); no(new Error('Gagal sambung ke pelayan.')); };
+    const t = setTimeout(() => { if (siap) return; siap = true; bersih(); no(new Error('Tamat masa menunggu pelayan.')); }, ms || 20000);
+    s.src = url + '&callback=' + cb;
+    document.body.appendChild(s);
+  });
+}
+const api = (aksi, p, ms) => jsonp(EXEC + '?apiAction=' + encodeURIComponent(aksi) + (P ? '&d=' + P.d : '') + Object.keys(p || {}).map(k => '&' + k + '=' + encodeURIComponent(p[k])).join(''), ms);
+function bip(ok) { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = ok ? 880 : 300; o.connect(g); g.connect(c.destination); g.gain.value = .08; o.start(); o.stop(c.currentTime + (ok ? .12 : .3)); } catch (e) {} try { navigator.vibrate && navigator.vibrate(ok ? 60 : [160, 80, 160]); } catch (e) {} }
+const isi = h => { $('#isi').innerHTML = h; window.scrollTo(0, 0); };
+const muat = t => isi('<div class="card center">' + ik('muat', 'big spin') + '<p class="muted">' + esc(t) + '</p></div>');
+const kepala = () => { $('#siapa').textContent = P ? P.nama : 'SMK Asajaya'; };
+const labelPeranti = () => { const u = navigator.userAgent; const os = /iPad/.test(u) || (/Macintosh/.test(u) && 'ontouchend' in document) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Android' : 'Tablet Android') : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Peranti'; const br = /CriOS|Chrome/.test(u) ? 'Chrome' : /FxiOS|Firefox/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'Pelayar'; return os + ' · ' + br; };
+const pilihMod = () => '<div class="sm muted" style="margin:0 2px 6px">Cara merekod (diingati untuk imbasan seterusnya)</div><div class="mods" id="mods">' +
+  [['SAHKAN', 'Sahkan dahulu'], ['TERUS', 'Rekod terus']].map(m => '<button type="button" data-m="' + m[0] + '" aria-pressed="' + (MOD === m[0]) + '">' + m[1] + '</button>').join('') + '</div>' +
+  '<p class="sm muted" id="modTerang" style="margin:0">' + terangMod() + '</p>';
+const terangMod = () => MOD === 'TERUS'
+  ? '<b>Rekod terus:</b> sebaik kod diimbas, sistem merekod ikut status semasa — di asrama → <b>pulang</b>, di rumah → <b>kembali</b>. Sesuai di pintu asrama semasa hari pulang/kembali.'
+  : '<b>Sahkan dahulu:</b> kad penghuni dan status semasa dipaparkan, kemudian tekan <b>Pulang</b> atau <b>Kembali</b>.';
+function ikatMod() { $$('#mods button').forEach(b => { b.onclick = () => { MOD = b.dataset.m; simpan(KM, MOD); $$('#mods button').forEach(z => z.setAttribute('aria-pressed', z === b)); const t = $('#modTerang'); if (t) t.innerHTML = terangMod(); }; }); }
+const bawah = () => '<div class="tip">' + ik('kamera') + '<div>Untuk penghuni seterusnya, imbas kad QR dengan <b>Kamera telefon</b> sekali lagi.</div></div>' + butangSelesai();
+const butangSelesai = () => '<button class="btn primary" type="button" data-selesai>' + ik('ok') + 'Selesai</button>';
+const perantiMati = r => !!(r && (r.perantiMati || /PERANTI TIDAK BERDAFTAR|DIBATALKAN/i.test(r.message || '')));
+
+/* ---------------- 1. Pendaftaran peranti (pautan dari e-Asrama) */
+async function daftar() {
+  muat('Mendaftarkan telefon ini…');
+  const lama = P;
+  try {
+    const r = await jsonp(EXEC + '?apiAction=daftarPeranti&kod=' + DAFTAR + '&label=' + encodeURIComponent(labelPeranti()), 20000);
+    if (!r.success && r.digunakan && lama) {
+      bip(true); kepala();
+      return isi('<div class="hasil ok">' + ik('perisai') + '<b>Telefon ini sudah berdaftar</b><small>' + esc(lama.nama) + '</small><span class="st">Kod tadi telah digunakan pada ' + esc(r.masa) + '</span></div>' +
+        '<div class="tip">' + ik('kamera') + '<div>Tiada apa perlu dibuat lagi. Imbas kad QR penghuni dengan <b>Kamera</b> telefon untuk mula merekod.</div></div>' + butangSelesai());
+    }
+    if (!r.success) { const e = new Error(r.message); e.digunakan = r.digunakan; throw e; }
+    berjayaDaftar(r, lama);
+  } catch (e) {
+    bip(false);
+    isi('<div class="hasil bad">' + ik(e.digunakan ? 'info' : 'amaran') + '<b>' + (e.digunakan ? 'Kod sudah digunakan' : 'Pendaftaran gagal') + '</b><small>' + esc(e.message) + '</small></div>' +
+      '<div class="tip">' + ik('info') + '<div>' + (e.digunakan ? 'Peranti yang disebut di atas <b>sudah berdaftar</b>. Hanya jika anda mahu mendaftar <b>pelayar ini juga</b>, tekan <b>Kod baharu</b> dalam e-Asrama › Imbas QR › Daftar telefon.' : 'Buka e-Asrama › <b>Imbas QR</b> › <b>Daftar telefon / tablet</b> dan cuba dengan kod baharu.') + '</div></div>' +
+      (IOS ? '<div class="tip warn">' + ik('telefon') + '<div><b>iPhone:</b> Kamera membuka kad penghuni dalam <b>Safari</b>. Halaman yang dibuka dari ikon skrin utama atau aplikasi lain menyimpan data berasingan — daftar dalam Safari biasa (bukan mod Peribadi).</div></div>' : '') + butangSelesai());
+  }
+}
+function berjayaDaftar(r, lama) {
+  if (lama && lama.d && lama.d !== r.peranti) jsonp(EXEC + '?apiAction=nyahdaftarPeranti&d=' + lama.d, 10000).catch(() => {});   // gantikan pendaftaran lama
+  P = { d: r.peranti, nama: r.nama, tamat: r.tamat }; simpan(KP, P); kepala(); bip(true);
+  if (!ambil(KP, null)) {
+    P = null;
+    return isi('<div class="hasil bad">' + ik('amaran') + '<b>Pelayar ini tidak boleh menyimpan pendaftaran</b><small>Mod Peribadi (Private) atau tetapan "Sekat Semua Kuki" sedang aktif.</small></div>' +
+      '<div class="tip">' + ik('info') + '<div>Buka pautan ini dalam tab <b>Safari / Chrome biasa</b>, kemudian daftar semula dengan kod baharu.</div></div>' + butangSelesai());
+  }
+  isi('<div class="hasil ok">' + ik('perisai') + '<b>Telefon ini telah didaftarkan</b><small>' + esc(r.nama) + '</small><span class="st">Sah sehingga ' + esc(new Date(r.tamat).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })) + '</span></div>' +
+    '<div class="card"><h2>Cara guna</h2><div class="langkah">' +
+    '<div><i>1</i><span>Buka aplikasi <b>Kamera</b> telefon (atau pengimbas QR terbina) dan halakan ke kad QR penghuni.</span></div>' +
+    '<div><i>2</i><span>Tekan pautan <b>smkasajaya.my</b> yang muncul.</span></div>' +
+    '<div><i>3</i><span>Status semasa dipaparkan — rekod <b>pulang ke rumah</b> atau <b>kembali ke asrama</b>. Tak perlu log masuk e-Asrama.</span></div></div>' + pilihMod() + '</div>' +
+    '<div class="tip warn">' + ik('kunci') + '<div>Jangan serahkan telefon ini kepada pelajar semasa ia didaftarkan. Jika hilang, batalkan peranti di e-Asrama › <b>Imbas QR</b>.</div></div>' + butangSelesai());
+  ikatMod();
+}
+
+/* ---------------- 2. Belum berdaftar — kod 6 digit */
+function belumDaftar(adaKod) {
+  isi('<div class="card center">' + ik(adaKod ? 'qr' : 'telefon', 'big') +
+    '<h2 style="margin-top:6px">' + (adaKod ? 'Kod QR penghuni asrama SMK Asajaya' : 'e-Asrama · Imbas Terus') + '</h2>' +
+    '<p class="muted sm" style="margin:0">' + (adaKod ? 'Hanya telefon warden yang berdaftar boleh merekod pulang / kembali melalui kod ini.' : 'Pelayar ini belum didaftarkan sebagai peranti warden.') + '</p></div>' +
+    '<div class="card"><h2>Warden: daftar dengan kod 6 digit</h2>' +
+    '<p class="sm muted" style="margin:0 0 12px">Buka e-Asrama › <b>Imbas QR</b> › <b>Daftar telefon / tablet</b> (di komputer atau telefon) untuk melihat kod. Sekali sahaja untuk pengimbas ini.</p>' +
+    '<div class="row"><input class="input" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" style="flex:1;min-width:0"><button class="btn primary" type="button" id="pinGo" style="width:auto;flex:none">Daftar</button></div>' +
+    '<p class="sm" id="pinMsg" style="margin:8px 0 0;color:var(--bad)"></p></div>' +
+    (IOS && adaKod ? '<div class="tip">' + ik('info') + '<div><b>Sudah daftar dalam Safari?</b> Halaman ini mungkin dibuka dalam paparan pengimbas yang menyimpan data berasingan dan melupakan pendaftaran setiap kali ditutup. Tekan ikon <b>Safari</b> (kompas) untuk buka dalam Safari, atau daftar terus di sini dengan kod 6 digit.</div></div>' : '') +
+    (adaKod ? '' : '<a class="btn" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka e-Asrama</a>'));
+  const go = async () => {
+    const pin = $('#pin').value.replace(/\D/g, ''), b = $('#pinGo'), msg = $('#pinMsg');
+    if (b.disabled) return;
+    if (pin.length !== 6) { msg.textContent = 'Sila masukkan 6 digit.'; return; }
+    b.disabled = true; msg.textContent = '';
+    try {
+      const r = await jsonp(EXEC + '?apiAction=daftarPeranti&pin=' + pin + '&label=' + encodeURIComponent(labelPeranti()), 20000);
+      if (!r.success) throw new Error(r.message);
+      P = { d: r.peranti, nama: r.nama, tamat: r.tamat }; simpan(KP, P); kepala(); bersihUrl();
+      if (!ambil(KP, null)) { P = null; b.disabled = false; msg.innerHTML = 'Pelayar ini tidak boleh menyimpan pendaftaran — mod <b>Peribadi</b> atau <b>Sekat Semua Kuki</b> aktif. Guna tab Safari / Chrome biasa.'; return; }
+      bip(true);
+      if (KOD) cari(KOD); else utama();                              // teruskan imbasan tadi
+    } catch (e) { b.disabled = false; bip(false); msg.textContent = e.message || 'Gagal sambung ke pelayan.'; }
+  };
+  $('#pinGo').onclick = go;
+  $('#pin').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  $('#pin').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); e.target.value = v.length > 3 ? v.slice(0, 3) + ' ' + v.slice(3) : v; if (v.length === 6) go(); });
+}
+
+/* ---------------- 3. Penghuni diimbas */
+let penghuni = null;
+function gagal(r) {
+  bip(false);
+  const m = (r && r.message) || String(r || 'Ralat tidak diketahui.');
+  if (perantiMati(r)) {
+    P = null; simpan(KP, null); kepala();
+    return isi('<div class="hasil bad">' + ik('putus') + '<b>Peranti tidak lagi berdaftar</b><small>' + esc(m) + '</small></div><a class="btn primary" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka e-Asrama untuk daftar semula</a>');
+  }
+  isi('<div class="hasil bad">' + ik('amaran') + '<b>Tidak berjaya</b><small>' + esc(m) + '</small></div>' + bawah());
+}
+const avatar = p => p.gambar ? '<img class="av" src="' + esc(p.gambar) + '" referrerpolicy="no-referrer" alt="" onerror="this.outerHTML=\'<span class=&quot;av&quot;>' + esc(inisial(p.nama)) + '</span>\'">' : '<span class="av">' + esc(inisial(p.nama)) + '</span>';
+async function cari(kod) {
+  muat('Mengesahkan penghuni…');
+  let r;
+  try { r = await api('cariPenghuniQR', { k: kod }, 15000); }
+  catch (e) { return gagal(navigator.onLine ? e.message : 'Tiada sambungan internet. Cuba lagi bila talian pulih.'); }
+  if (r.success === false && perantiMati(r)) return gagal(r);
+  if (!r.ditemui) return gagal(r);
+  penghuni = Object.assign(r, { kod: kod });
+  if (MOD === 'TERUS') return rekod(r.cadangan);
+  kadPenghuni();
+}
+function kadPenghuni() {
+  const p = penghuni, dirumah = p.status === 'RUMAH';
+  bip(true);
+  const btnPulang = '<button type="button" class="pulang' + (dirumah ? ' sekunder' : '') + '" data-j="CheckOut">' + ik('rumah') + '<span>Pulang ke rumah<small>Rekod keluar asrama (bermalam / cuti)</small></span></button>';
+  const btnKembali = '<button type="button" class="kembali' + (dirumah ? '' : ' sekunder') + '" data-j="CheckIn">' + ik('asrama') + '<span>Kembali ke asrama<small>' + (p.lewatJikaKembali ? 'Akan direkod LEWAT (selepas ' + esc(p.wajibKembali) + ')' : 'Rekod tiba di asrama') + '</small></span></button>';
+  isi('<div class="card"><div class="murid">' + avatar(p) + '<div style="min-width:0"><b>' + esc(p.nama) + '</b><small>' + esc(p.kelas) + ' · ' + esc(p.blok) + (p.bilik ? ', Bilik ' + esc(p.bilik) : '') + '</small></div></div>' +
+    '<div class="chips">' + (dirumah
+      ? '<span class="chip rumah">' + ik('rumah') + 'Di rumah sejak ' + esc(p.sejak) + (p.tempoh ? ' · ' + esc(p.tempoh) : '') + '</span>'
+      : '<span class="chip asrama">' + ik('asrama') + 'Di asrama' + (p.sejak ? ' (kembali ' + esc(p.sejak) + ')' : '') + '</span>') +
+      (p.lewatJikaKembali ? '<span class="chip lewat">' + ik('jam') + 'Melepasi tarikh wajib kembali</span>' : '') + '</div>' +
+    '<div class="aksi">' + (dirumah ? btnKembali + btnPulang : btnPulang + btnKembali) + '</div></div>' +
+    '<div class="card">' + pilihMod() + '</div>');
+  ikatMod();
+  $$('.aksi button').forEach(b => b.onclick = () => rekod(b.dataset.j));
+}
+async function rekod(jenis) {
+  $$('.aksi button').forEach(b => b.disabled = true);
+  muat(jenis === 'CheckIn' ? 'Merekod kembali ke asrama…' : 'Merekod pulang ke rumah…');
+  let r;
+  try { r = await api('rekodTerus', { k: penghuni.kod, jenis: jenis }, 15000); }
+  catch (e) { return gagal(navigator.onLine ? e.message : 'Tiada sambungan internet. Rekod belum dibuat — cuba lagi bila talian pulih.'); }
+  if (!r.success) return gagal(r);
+  const kembali = r.jenis === 'CheckIn', lewat = r.status === 'Lewat';
+  bip(!lewat);
+  isi('<div class="hasil ' + (kembali ? (lewat ? 'lewat' : 'ok') : 'pulang') + '">' + ik(kembali ? (lewat ? 'jam' : 'asrama') : 'rumah') +
+    '<b>' + esc(r.nama) + '</b><small>' + esc(kembali ? 'Kembali ke asrama' : 'Pulang ke rumah') + ' · ' + esc(r.tarikh || '') + ' ' + esc(String(r.masa || '').slice(0, 5)) + '</small>' +
+    (kembali ? '<span class="st">' + (lewat ? 'KEMBALI LEWAT' : 'Tepat masa') + (r.tempoh ? ' · di rumah ' + esc(r.tempoh) : '') + '</span>' : '<span class="st">Direkod keluar asrama</span>') + '</div>' +
+    (r.amaran ? '<div class="tip warn">' + ik('amaran') + '<div>' + esc(r.amaran) + '</div></div>' : '') + bawah());
+}
+
+/* ---------------- 4. Laman utama peranti (tiada kod) */
+function utama() {
+  isi('<div class="card"><div class="murid"><span class="av" style="background:var(--okS);color:var(--ok)">' + ik('perisai') + '</span><div style="min-width:0"><b>Telefon ini berdaftar</b><small>' + esc(P.nama) + (P.tamat ? ' · sah hingga ' + esc(new Date(P.tamat).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' })) : '') + '</small></div></div>' +
+    '<p class="sm" style="margin:0 0 12px">Imbas kad QR penghuni dengan <b>aplikasi Kamera</b> telefon — halaman ini akan terbuka dan memaparkan status penghuni.</p>' + pilihMod() + '</div>' +
+    '<div class="card stack">' + butangSelesai() + '<button class="btn" type="button" id="nyah" style="color:var(--bad)">' + ik('putus') + 'Nyahdaftar telefon ini</button></div>');
+  ikatMod();
+  $('#nyah').onclick = () => {
+    if (!confirm('Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui e-Asrama untuk merekod lagi.')) return;
+    const d = P.d; P = null; simpan(KP, null); kepala();
+    jsonp(EXEC + '?apiAction=nyahdaftarPeranti&d=' + d, 10000).catch(() => {});
+    belumDaftar(false);
+  };
+  api('statusPeranti', {}, 15000).then(r => { if (!r.success && perantiMati(r)) gagal(r); }).catch(() => {});
+}
+
+/* ---------------- Tutup: tutup tab (jika dibuka dari e-Asrama) atau kembali ke Portal Warden */
+function tutup() {
+  try { window.close(); } catch (e) {}
+  setTimeout(() => { if (!window.closed) location.href = KEMBALI_KE; }, 250);
+}
+$('#tutup').onclick = tutup;
+document.addEventListener('click', e => { if (e.target.closest('[data-selesai]')) tutup(); });
+
+/* ---------------- Mula */
+window.addEventListener('hashchange', () => { if (/daftar=/.test(location.hash)) location.reload(); });   // pautan daftar dibuka dalam tab sama
+kepala();
+const keSafari = (url, lagi) => {                                    // iPhone: pindah dari paparan pengimbas Kamera ke Safari
+  muat('Membuka dalam Safari…');
+  location.href = 'x-safari-' + url;
+  setTimeout(() => { if (document.visibilityState === 'visible') lagi(); }, 1800);   // gagal pindah -> teruskan di sini
+};
+if (DAFTAR && IOS && q.get('s') !== '1') keSafari('https://' + location.host + '/ea?s=1#daftar=' + DAFTAR, daftar);
+else if (DAFTAR) daftar();
+else if (!P && KOD && IOS && q.get('s') !== '1') {
+  // iPhone: Kamera membuka pautan dalam paparan pengimbas yang MELUPAKAN data bila ditutup.
+  // Hantar terus ke Safari (yang sudah berdaftar) — s=1 elak ulangan jika Safari juga belum berdaftar.
+  keSafari('https://' + location.host + '/ea?k=' + encodeURIComponent(KOD) + '&s=1', () => belumDaftar(true));
+}
+else if (!P) belumDaftar(!!KOD);
+else if (KOD) cari(KOD);
+else utama();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>
