@@ -56,12 +56,16 @@
    ========================================================================= */
 const params = new URLSearchParams(window.location.search);
 const MOD = (params.get('mod') || '').toUpperCase();       // 'KEHADIRAN' atau 'REKOD'
-const TOKEN = params.get('token') || '';
+// Keselamatan: TIKET pengimbas (#t=…) dijana oleh Panel Staf dan hanya sah untuk tindakan
+// pengimbas; ia dibaca dari hash (tidak dihantar ke pelayan web) lalu dibuang dari bar alamat.
+const TIKET = (/[#&]t=([a-f0-9]{64})/.exec(window.location.hash) || [])[1] || '';
+try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 const NAMA = params.get('nama') || '';
-const EXEC = params.get('exec') || '';
+const EXEC_MENTAH = params.get('exec') || '';
+const EXEC = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(EXEC_MENTAH) ? EXEC_MENTAH : '';
 const PREFIX_QR_MURID = 'EDISIPLIN-MURID:';
 
-if (!TOKEN || !EXEC || (MOD !== 'KEHADIRAN' && MOD !== 'REKOD')) {
+if (!TIKET || !EXEC || (MOD !== 'KEHADIRAN' && MOD !== 'REKOD')) {
   document.getElementById('akesTidakSah').classList.remove('hidden');
   document.getElementById('kawasanImbas').classList.add('hidden');
   throw new Error('Parameter tidak lengkap/tidak sah dalam URL.');
@@ -88,7 +92,7 @@ function jsonp(url, timeoutMs){
   });
 }
 function apiUrl(action, extraParams){
-  let u = EXEC + '?apiAction=' + encodeURIComponent(action) + '&token=' + encodeURIComponent(TOKEN);
+  let u = EXEC + '?apiAction=' + encodeURIComponent(action) + '&t=' + TIKET;
   Object.keys(extraParams || {}).forEach(k => { u += '&' + k + '=' + encodeURIComponent(extraParams[k]); });
   return u;
 }
