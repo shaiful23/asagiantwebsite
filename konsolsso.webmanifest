@@ -1,0 +1,20 @@
+{
+  "name": "Konsol Pentadbir SSO · SMK Asajaya",
+  "short_name": "Konsol SSO",
+  "description": "Konsol Pentadbir SSO SMK Asajaya — urus akaun staf, akses sistem dan peranan.",
+  "id": "/konsolsso",
+  "start_url": "/konsolsso?source=app",
+  "scope": "/konsolsso",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1f3a",
+  "theme_color": "#0b1f3a",
+  "lang": "ms",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/icons/konsol-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/konsol-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/konsol-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/konsol-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

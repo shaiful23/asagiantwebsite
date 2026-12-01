@@ -6,6 +6,14 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <title>Konsol Pentadbir SSO | SMK Asajaya</title>
+    <link rel="manifest" href="/konsolsso.webmanifest">
+    <meta name="theme-color" content="#0b1f3a">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/konsol-192.png">
+    <link rel="apple-touch-icon" href="/icons/konsol-apple.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Konsol SSO">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <style>
         html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1f3a; }
         iframe { border: none; width: 100%; height: 100%; display: block; }
@@ -14,12 +22,18 @@
                   text-align: center; padding: 24px; transition: opacity .35s ease; }
         #pemuat a { color: #f2b705; }
         @keyframes pusing { to { transform: rotate(360deg) } }
+        #pasang { position: fixed; left: 12px; bottom: 12px; z-index: 10; display: none; align-items: center; gap: 8px; max-width: calc(100% - 24px);
+                  background: #0b1f3a; color: #fff; border: 1px solid #f2b705; border-radius: 999px; padding: 8px 10px 8px 14px;
+                  font: 600 13px system-ui, -apple-system, Segoe UI, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+        #pasang button { font: inherit; border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+        #pasangYa { background: #f2b705; color: #0b1f3a; } #pasangTutup { background: transparent; color: #cbd5e1; padding: 6px 8px !important; }
         .roda { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255,255,255,.22); border-top-color: #f2b705; animation: pusing .9s linear infinite; }
     </style>
 </head>
 <body>
     <div id="pemuat"><div class="roda"></div><div id="pemuatTeks">Memuatkan Konsol Pentadbir SSO…</div></div>
     <iframe id="konsol" title="Konsol Pentadbir SSO" allow="clipboard-write"></iframe>
+    <div id="pasang" role="dialog" aria-label="Pasang aplikasi"><span id="pasangTeks">📲 Pasang Konsol SSO sebagai aplikasi</span><button id="pasangYa" type="button">Pasang</button><button id="pasangTutup" type="button" aria-label="Tutup">✕</button></div>
     <script>
     /* Konsol Pentadbir SSO dibenamkan dari Pusat SSO (?mod=konsol&bingkai=1).
      * Keselamatan (anti-clickjacking):
@@ -52,6 +66,28 @@
       f.addEventListener('load', tutup);
       setTimeout(tutup, 12000);
       f.src = KONSOL;
+
+      // ---- Aplikasi boleh dipasang (PWA) ----
+      if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () { }); });
+      var kotak = document.getElementById('pasang'), ya = document.getElementById('pasangYa'), KUNCI = 'konsolPasangDitutup';
+      var dipasang = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      var ditutup = false; try { ditutup = localStorage.getItem(KUNCI) === '1'; } catch (e) { }
+      var tunjuk = function () { if (!dipasang && !ditutup) kotak.style.display = 'flex'; };
+      document.getElementById('pasangTutup').onclick = function () { kotak.style.display = 'none'; try { localStorage.setItem(KUNCI, '1'); } catch (e) { } };
+      var tunda = null;
+      window.addEventListener('beforeinstallprompt', function (e) {          // Chrome / Edge / Android
+        e.preventDefault(); tunda = e;
+        ya.onclick = function () { kotak.style.display = 'none'; tunda.prompt(); tunda.userChoice.finally(function () { tunda = null; }); };
+        setTimeout(tunjuk, 1500);
+      });
+      window.addEventListener('appinstalled', function () { kotak.style.display = 'none'; dipasang = true; });
+      // iPhone / iPad (Safari): tiada butang pasang automatik — tunjuk cara.
+      var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios && !dipasang) {
+        document.getElementById('pasangTeks').textContent = '📲 Pasang: tekan Kongsi ⬆️ → "Tambah ke Skrin Utama"';
+        ya.style.display = 'none';
+        setTimeout(tunjuk, 1500);
+      }
     })();
     </script>
 </body>
