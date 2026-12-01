@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Konsol Pentadbir SSO | SMK Asajaya</title>
+    <style>
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1f3a; }
+        iframe { border: none; width: 100%; height: 100%; display: block; }
+        #pemuat { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+                  background: linear-gradient(160deg, #0b1f3a, #12306b); color: #fff; font: 600 15px system-ui, -apple-system, Segoe UI, sans-serif;
+                  text-align: center; padding: 24px; transition: opacity .35s ease; }
+        #pemuat a { color: #f2b705; }
+        @keyframes pusing { to { transform: rotate(360deg) } }
+        .roda { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255,255,255,.22); border-top-color: #f2b705; animation: pusing .9s linear infinite; }
+    </style>
+</head>
+<body>
+    <div id="pemuat"><div class="roda"></div><div id="pemuatTeks">Memuatkan Konsol Pentadbir SSO…</div></div>
+    <iframe id="konsol" title="Konsol Pentadbir SSO" allow="clipboard-write"></iframe>
+    <script>
+    /* Konsol Pentadbir SSO dibenamkan dari Pusat SSO (?mod=konsol&bingkai=1).
+     * Keselamatan (anti-clickjacking):
+     *  1. Halaman ini enggan dibenamkan dalam laman lain (frame-busting) — iframe konsol tidak dimuatkan.
+     *  2. Konsol kekal bertutup sehingga ia menerima jabat tangan "konsol-ok" daripada tetingkap teratas
+     *     yang beralamat https://smkasajaya.my. Halaman ini hanya menjawab kotak pasir Apps Script. */
+    (function () {
+      var KONSOL = 'https://script.google.com/macros/s/AKfycbwh8yDxGU0nHaGX8G-Mdn6kMfgMzXEtfVV73qAdp4Keg3FHwAxAlk1aQ31UJvbAvuxgVg/exec?mod=konsol&bingkai=1';
+      var ASAL_SAH = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+      var pemuat = document.getElementById('pemuat'), f = document.getElementById('konsol');
+
+      if (window.top !== window.self) {            // dibenamkan oleh laman lain -> enggan
+        document.getElementById('pemuatTeks').textContent = 'Halaman ini tidak boleh dibuka di dalam laman lain.';
+        pemuat.querySelector('.roda').remove();
+        var a = document.createElement('a'); a.href = 'https://smkasajaya.my/konsolsso'; a.target = '_top'; a.textContent = 'Buka terus';
+        pemuat.appendChild(a);
+        return;
+      }
+
+      window.addEventListener('message', function (ev) {
+        try {
+          var d = ev.data;
+          if (!d || typeof d !== 'object' || d.smka !== 'konsol-hai' || !ASAL_SAH.test(ev.origin) || !ev.source) return;
+          if (!/^[a-z0-9]{8,40}$/.test(String(d.n || ''))) return;
+          ev.source.postMessage({ smka: 'konsol-ok', n: d.n }, ev.origin);
+        } catch (e) { }
+      });
+
+      var tutup = function () { if (!pemuat.parentNode) return; pemuat.style.opacity = '0'; setTimeout(function () { pemuat.remove(); }, 380); };
+      f.addEventListener('load', tutup);
+      setTimeout(tutup, 12000);
+      f.src = KONSOL;
+    })();
+    </script>
+</body>
+</html>
