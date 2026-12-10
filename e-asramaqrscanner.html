@@ -70,7 +70,7 @@ const params = new URLSearchParams(window.location.search);
 const NAMA_WARDEN = params.get('nama') || '';
 const TIKET = (/[#&]t=([a-f0-9]{64})/.exec(window.location.hash) || [])[1] || '';
 try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbykYksuDRd_3YpY-jXO6LF8uL5cb05mnjU198t6_SEvEpkZdUQOurR7p2Gej2ZCUmvKXg/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyF390k8Vk29iccnGEb6DZyob6eQDCM8qm_lwnH2Wo234cpLS4xqHfELTg5j9V1IjlX9w/exec';
 const KEMBALI_KE = 'https://smkasajaya.my/e-asramawarden';
 let qr = null;
 
