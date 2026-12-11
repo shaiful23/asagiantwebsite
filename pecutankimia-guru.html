@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Dashboard Guru · Pecutan Akhir Kimia</title>
+    <meta name="theme-color" content="#13213F">
+    <style>
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #13213F; }
+        iframe { border: none; width: 100%; height: 100%; display: block; }
+        /* Sistem ini guna log masuk DELIMa. Sesetengah pelayar (cth. Safari iPhone) menyekat log masuk
+           Google di dalam iframe — pautan ini membuka sistem terus jika halaman kosong / minta log masuk. */
+        #bukaTerus { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+            z-index: 2147483001; display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 16px; border-radius: 999px;
+            background: rgba(19,33,63,.94); color: #fff; font: 600 13px system-ui,-apple-system,Segoe UI,sans-serif;
+            box-shadow: 0 6px 22px rgba(0,0,0,.28); transition: opacity .4s ease; max-width: calc(100% - 28px); }
+        #bukaTerus a { color: #F4C430; text-decoration: none; white-space: nowrap; }
+        #bukaTerus button { border: 0; background: rgba(255,255,255,.14); color: #fff; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 15px; line-height: 1; }
+    </style>
+</head>
+<body>
+    <iframe data-src="https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbyOp9xHO-uYuiKmQXXF1iWDPyZfa-Ne0CrVyjuVg0totye5Uz4ykuz92yrsfmhwE7Cq3Q/exec?page=guru" allow="clipboard-write"></iframe>
+    <div id="bukaTerus" role="note">
+        <span>Halaman kosong atau diminta log masuk?</span>
+        <a href="https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbyOp9xHO-uYuiKmQXXF1iWDPyZfa-Ne0CrVyjuVg0totye5Uz4ykuz92yrsfmhwE7Cq3Q/exec?page=guru" target="_top">Buka terus ↗</a>
+        <button type="button" aria-label="Tutup" onclick="this.parentNode.remove()">×</button>
+    </div>
+    <script>
+        setTimeout(function () { var b = document.getElementById('bukaTerus'); if (b) { b.style.opacity = '0'; setTimeout(function () { b.remove(); }, 450); } }, 20000);
+    </script>
+    <script src="/sso-wrap.js?v=2"></script>
+</body>
+</html>
