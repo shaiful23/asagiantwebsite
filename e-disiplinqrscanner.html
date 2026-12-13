@@ -123,7 +123,7 @@ try { history.replaceState(null, '', location.pathname + location.search); } cat
 // Tanpa tiket: guna peranti imbas terus yang didaftarkan dalam pelayar ini (smkasajaya.my/ed)
 const PERANTI = (() => { if (TIKET) return null; try { const p = JSON.parse(localStorage.getItem('ed_peranti') || 'null'); return p && /^[a-f0-9]{64}$/.test(p.d) && !(p.tamat && Date.now() > p.tamat) ? p : null; } catch (e) { return null; } })();
 const NAMA = params.get('nama') || (PERANTI ? PERANTI.nama : '');
-const EXEC_LALAI = 'https://script.google.com/macros/s/AKfycbxAMgSlK4IWlA4jB0DAZOtjfmv4uNkPz2eQXYS3T15vigQyvB0qFBXL2i-YXj5MBZK5/exec';
+const EXEC_LALAI = 'https://script.google.com/macros/s/AKfycbyq4Xz2V_J9HRlXJjOOkM_c5LARh1deihup0c7S9XuNrScvTOAIqCH4uHLSsvHdtGfsjg/exec';
 const EXEC_MENTAH = params.get('exec') || EXEC_LALAI;
 const EXEC = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(EXEC_MENTAH) ? EXEC_MENTAH : '';
 const PREFIX = 'EDISIPLIN-MURID:';                                     // format kad lama
