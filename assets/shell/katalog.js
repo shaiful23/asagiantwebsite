@@ -73,21 +73,16 @@ window.SMKA_KATALOG = [
   { p: '/ed', n: 'Imbas Terus e-Disiplin', d: 'Peranti berdaftar · boleh luar talian', i: 'lightning', k: 'imbas', w: 'merah' },
   { p: '/ea', n: 'Imbas Terus e-Asrama', d: 'Peranti berdaftar · boleh luar talian', i: 'lightning', k: 'imbas', w: 'hijau' },
   { p: '/pengimbasomr', n: 'Pengimbas OMR', d: 'Diproses dalam peranti ini', i: 'scan', k: 'imbas', w: 'ungu' },
-  // Pengimbas QR yang perlu tiket sesi: dibuka dari dalam sistem selepas log masuk SSO, jadi kad membuka sistem itu.
-  { p: '/ehadirpelajar', n: 'Imbas QR Kelas', d: 'Log masuk e-Hadir, kemudian Imbas QR', i: 'qr-code', k: 'imbas-sistem', w: 'biru' },
-  { p: '/e-disiplin', n: 'Imbas QR e-Disiplin', d: 'Log masuk e-Disiplin, kemudian Kamera', i: 'shield-check', k: 'imbas-sistem', w: 'merah' },
-  { p: '/e-asramawarden', n: 'Imbas QR Asrama', d: 'Log masuk Portal Warden, kemudian Imbas QR', i: 'bed', k: 'imbas-sistem', w: 'hijau' },
-
   // ---- Pentadbir (tab Lagi) ----
   { p: '/konsolsso', n: 'Konsol Pentadbir SSO', d: 'Akaun, akses & audit', i: 'shield-star', k: 'pentadbir', w: 'biru', atas: true },
   { p: '/adminsmart', n: 'Portal Admin SMART', d: 'Pentadbir Sistem SMART', i: 'user-circle-gear', k: 'pentadbir', w: 'ungu' },
   { p: '/dashboardpejabat-admin', n: 'Admin Keberadaan Pengurusan', d: 'Kemas kini keberadaan', i: 'user-circle-gear', k: 'pentadbir', w: 'kuning' }
 ];
 
+// Kategori yang dipaparkan dalam tab Aplikasi. Sistem guru/staf, portal dan dashboard SENGAJA tidak
+// dipaparkan (keputusan cikgu, 21 Dis 2026): guru & staf membuka sistem melalui Portal Guru di tab Utama,
+// yang menapis kad mengikut akses Pusat SSO. Entri di atas kekal untuk tajuk lapisan bila sistem dibuka
+// selepas log masuk SSO. Langkah seterusnya: tapis ikut akaun SSO.
 window.SMKA_KATEGORI = [
-  { k: 'semua', n: 'Semua', i: 'squares-four' },
-  { k: 'guru', n: 'Guru & Staf', i: 'chalkboard-teacher' },
-  { k: 'portal', n: 'Portal', i: 'buildings' },
-  { k: 'murid', n: 'Murid', i: 'student' },
-  { k: 'dashboard', n: 'Dashboard', i: 'chart-bar' }
+  { k: 'murid', n: 'Murid', i: 'student' }
 ];

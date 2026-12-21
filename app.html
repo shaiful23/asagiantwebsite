@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/assets/phosphor/regular.css">
   <link rel="stylesheet" href="/assets/phosphor/fill.css">
   <link rel="stylesheet" href="/assets/shell/kit-ui.css?v=1">
-  <link rel="stylesheet" href="/assets/shell/shell.css?v=2">
+  <link rel="stylesheet" href="/assets/shell/shell.css?v=3">
 </head>
 <body class="ma-apl shell di-utama">
 
@@ -55,10 +55,17 @@
 
     <!-- ===== Aplikasi ===== -->
     <section class="ma-skrin" id="skrin-aplikasi">
-      <div class="ma-tajuk-skrin"><div><h1>Aplikasi</h1><p>Semua sistem digital SMK Asajaya</p></div></div>
+      <div class="ma-tajuk-skrin"><div><h1>Aplikasi</h1><p>Sistem digital SMK Asajaya</p></div></div>
+
+      <button class="ma-kad-hero kad-guru" type="button" data-ke="skrin-utama">
+        <span class="ma-eyebrow"><i class="ph-fill ph-chalkboard-teacher"></i>Guru &amp; staf</span>
+        <b>Log masuk Portal Guru</b>
+        <span>Sistem guru dan staf dipaparkan di Portal Guru mengikut akses akaun anda di Pusat SSO. Log masuk sekali, buka semua.</span>
+        <span class="kad-guru-btn">Ke Portal Guru <i class="ph ph-arrow-right"></i></span>
+      </button>
 
       <div class="ma-cari"><i class="ph ph-magnifying-glass"></i>
-        <input id="cari" type="search" placeholder="Cari sistem… (cth. RPH, asrama)" autocomplete="off" aria-label="Cari sistem"></div>
+        <input id="cari" type="search" placeholder="Cari sistem murid…" autocomplete="off" aria-label="Cari sistem"></div>
 
       <div class="ma-cip-baris" id="cipKategori" role="tablist" style="margin-top:12px"></div>
 
@@ -70,11 +77,6 @@
       <div id="senaraiAplikasi"></div>
       <div class="ma-kosong" id="kosongCari" hidden><i class="ph ph-magnifying-glass"></i><b>Tiada sistem dijumpai</b><p>Cuba perkataan lain.</p></div>
 
-      <div class="ma-kad nota-sso">
-        <i class="ph-fill ph-shield-check"></i>
-        <p><b>Log masuk sekali sahaja.</b> Guru dan staf boleh log masuk di <a href="#" data-ke="skrin-utama">Portal Guru (Utama)</a>
-          untuk membuka sistem tanpa log masuk semula. Data murid dan staf hanya dipaparkan selepas log masuk SSO.</p>
-      </div>
     </section>
 
     <!-- ===== Imbas ===== -->
@@ -83,10 +85,13 @@
       <div class="ma-seksyen-kepala"><h2><i class="ph ph-lightning"></i>Imbas terus</h2><p>Untuk telefon yang didaftarkan oleh staf bertugas</p></div>
       <div class="grid-imbas" id="senaraiImbas"></div>
       <div class="ma-seksyen">
-        <div class="ma-seksyen-kepala"><h2><i class="ph ph-lock-key"></i>Imbas melalui sistem</h2><p>Perlu log masuk SSO dan akses kepada sistem</p></div>
-        <div class="grid-imbas" id="senaraiImbasSistem"></div>
+        <div class="ma-seksyen-kepala"><h2><i class="ph ph-lock-key"></i>Imbas melalui sistem</h2><p>Imbas QR kelas, e-Disiplin dan asrama</p></div>
+        <button class="ma-kad nota-sso" type="button" data-ke="skrin-utama">
+          <i class="ph-fill ph-shield-check"></i>
+          <p><b>Log masuk Portal Guru di Utama</b>, buka e-Hadir, e-Disiplin atau Portal Warden, kemudian tekan butang imbas dalam sistem itu. Butang hanya ada jika akaun anda diberi akses di Pusat SSO.</p>
+        </button>
       </div>
-      <p class="nota-kecil"><i class="ph ph-shield-check"></i><span>Semua pengimbas dikawal akses. <b>Imbas Terus</b> hanya berfungsi pada telefon yang didaftarkan sekali dari dalam e-Disiplin atau e-Asrama (dengan PIN), dan rekod dihantar bila talian pulih. Pengimbas QR kelas, e-Disiplin dan asrama dibuka dari dalam sistem selepas log masuk, mengikut akses di Pusat SSO. Benarkan kamera bila diminta.</span></p>
+      <p class="nota-kecil"><i class="ph ph-shield-check"></i><span>Semua pengimbas dikawal akses. <b>Imbas Terus</b> hanya berfungsi pada telefon yang didaftarkan sekali dari dalam e-Disiplin atau e-Asrama (dengan PIN), dan rekod dihantar bila talian pulih. Benarkan kamera bila diminta.</span></p>
     </section>
 
     <!-- ===== Lagi ===== -->
@@ -160,8 +165,8 @@
   </div>
 
   <script src="/assets/shell/kit-ui.js?v=1"></script>
-  <script src="/assets/shell/katalog.js?v=2"></script>
-  <script src="/assets/shell/shell.js?v=2"></script>
+  <script src="/assets/shell/katalog.js?v=3"></script>
+  <script src="/assets/shell/shell.js?v=3"></script>
   <!-- Kod log masuk SSO (?code=) untuk laman web + storan "ingat peranti" untuk semua sistem dalam aplikasi -->
   <script src="/sso-wrap.js?v=4"></script>
 </body>

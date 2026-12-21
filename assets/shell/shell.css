@@ -116,3 +116,11 @@ body.di-utama .ma-isi{display:none}
   .baris-terkini{margin:0;padding-left:2px;padding-right:2px}
 }
 @media (prefers-reduced-motion:reduce){.lapisan,#splash img{animation:none!important}}
+
+/* Kad guru (tab Aplikasi) */
+.kad-guru{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;text-align:left;border:0;margin-bottom:18px;font:inherit}
+.kad-guru b{font-family:var(--ma-f-display);font-size:20px;font-weight:800;letter-spacing:-.3px}
+.kad-guru > span:not(.ma-eyebrow):not(.kad-guru-btn){font-size:13px;color:rgba(255,255,255,.78);line-height:1.5;max-width:460px}
+.kad-guru-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;height:42px;padding:0 16px;border-radius:12px;background:var(--ma-kuning);color:var(--ma-biru-malam);font-weight:800;font-size:14px}
+.kad-guru:active{transform:scale(.99)}
+button.nota-sso{width:100%;text-align:left;font:inherit;margin-top:0}

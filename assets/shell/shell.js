@@ -51,7 +51,8 @@
   });
 
   /* ================= Aplikasi ================= */
-  var kategoriAktif = 'semua';
+  var kategoriAktif = (KATEGORI[0] || {}).k || 'murid';
+  var KAT_PAPAR = KATEGORI.map(function (c) { return c.k; }).concat(['imbas']);
   function kadApl(it, kelasTambahan) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'kad-apl ' + (kelasTambahan || '');
@@ -65,6 +66,7 @@
   }
   function binaCip() {
     var w = $('cipKategori'); w.textContent = '';
+    w.hidden = KATEGORI.length < 2;
     KATEGORI.forEach(function (c) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'ma-cip' + (c.k === kategoriAktif ? ' aktif' : '');
@@ -79,9 +81,9 @@
   function binaSenarai() {
     var q = normal($('cari').value), w = $('senaraiAplikasi'), ada = 0;
     w.textContent = '';
-    var kats = kategoriAktif === 'semua' ? KATEGORI.filter(function (c) { return c.k !== 'semua'; }) : KATEGORI.filter(function (c) { return c.k === kategoriAktif; });
+    var kats = KATEGORI.length < 2 ? KATEGORI : KATEGORI.filter(function (c) { return c.k === kategoriAktif; });
     // Carian juga merangkumi halaman Imbas
-    if (q && kategoriAktif === 'semua') kats = kats.concat([{ k: 'imbas', n: 'Imbas', i: 'qr-code' }]);
+    if (q) kats = kats.concat([{ k: 'imbas', n: 'Imbas', i: 'qr-code' }]);
     kats.forEach(function (c) {
       var item = KATALOG.filter(function (it) {
         return it.k === c.k && (!q || normal(it.n + ' ' + it.d + ' ' + it.p).indexOf(q) >= 0);
@@ -111,7 +113,7 @@
   }
   function binaTerkini() {
     var w = $('senaraiTerkini'); w.textContent = '';
-    var a = bacaTerkini().map(cariItem).filter(Boolean);
+    var a = bacaTerkini().map(cariItem).filter(function (it) { return it && KAT_PAPAR.indexOf(it.k) >= 0; });
     a.forEach(function (it) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'terkini'; b.setAttribute('data-buka', it.p);
       b.appendChild(ikon(it.i, it.w));
@@ -125,8 +127,7 @@
   function binaImbas() {
     var w = $('senaraiImbas'); w.textContent = '';
     KATALOG.filter(function (it) { return it.k === 'imbas'; }).forEach(function (it) { w.appendChild(kadApl(it, 'kad-imbas')); });
-    var w2 = $('senaraiImbasSistem'); w2.textContent = '';
-    KATALOG.filter(function (it) { return it.k === 'imbas-sistem'; }).forEach(function (it) { w2.appendChild(kadApl(it, 'kad-imbas')); });
+
   }
   function binaPentadbir() {
     var w = $('menuPentadbir'); w.textContent = '';
