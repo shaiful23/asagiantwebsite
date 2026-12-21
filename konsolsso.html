@@ -17,6 +17,15 @@
     <style>
         html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1f3a; }
         iframe { border: none; width: 100%; height: 100%; display: block; }
+        /* Bar kembali ke aplikasi SMK Asajaya (/app) — hanya bila dibuka dari /app */
+        body.ada-bar iframe { height: calc(100% - 48px - env(safe-area-inset-top, 0px)); }
+        #barApl { display: none; align-items: center; gap: 6px; height: calc(48px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 10px 0 4px;
+                  background: #08123F; color: #fff; font: 700 15px system-ui, -apple-system, Segoe UI, sans-serif; box-sizing: border-box; }
+        body.ada-bar #barApl { display: flex; }
+        #barApl a { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 12px 0 8px; border-radius: 12px; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+        #barApl a:hover, #barApl a:active { background: rgba(255,255,255,.12); }
+        #barApl a svg { width: 20px; height: 20px; }
+        #barApl span { flex: 1; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255,255,255,.75); font-size: 13px; }
         #pemuat { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
                   background: linear-gradient(160deg, #0b1f3a, #12306b); color: #fff; font: 600 15px system-ui, -apple-system, Segoe UI, sans-serif;
                   text-align: center; padding: 24px; transition: opacity .35s ease; }
@@ -31,6 +40,7 @@
     </style>
 </head>
 <body>
+    <div id="barApl"><a href="/app#lagi" aria-label="Kembali ke aplikasi SMK Asajaya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Aplikasi</a><span>Konsol Pentadbir SSO</span></div>
     <div id="pemuat"><div class="roda"></div><div id="pemuatTeks">Memuatkan Konsol Pentadbir SSO…</div></div>
     <iframe id="konsol" title="Konsol Pentadbir SSO" allow="clipboard-write"></iframe>
     <div id="pasang" role="dialog" aria-label="Pasang aplikasi"><span id="pasangTeks">📲 Pasang Konsol SSO sebagai aplikasi</span><button id="pasangYa" type="button">Pasang</button><button id="pasangTutup" type="button" aria-label="Tutup">✕</button></div>
@@ -61,6 +71,14 @@
           ev.source.postMessage({ smka: 'konsol-ok', n: d.n }, ev.origin);
         } catch (e) { }
       });
+
+      // Bar "Kembali ke aplikasi": hanya bila dibuka dari /app (?dari=app). Konsol yang dipasang sebagai aplikasi sendiri tidak terjejas.
+      try {
+        var dariApl = /[?&]dari=app(&|$)/.test(location.search);
+        if (dariApl) { try { sessionStorage.setItem('konsolDariApl', '1'); } catch (e) { } history.replaceState(null, '', location.pathname + location.hash); }
+        var ingat = false; try { ingat = sessionStorage.getItem('konsolDariApl') === '1'; } catch (e) { }
+        if (dariApl || ingat) document.body.classList.add('ada-bar');
+      } catch (e) { }
 
       var tutup = function () { if (!pemuat.parentNode) return; pemuat.style.opacity = '0'; setTimeout(function () { pemuat.remove(); }, 380); };
       f.addEventListener('load', tutup);

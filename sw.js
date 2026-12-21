@@ -13,7 +13,7 @@ const SHELL = [
   './assets/shell/shell.css?v=3',
   './assets/shell/kit-ui.js?v=1',
   './assets/shell/katalog.js?v=3',
-  './assets/shell/shell.js?v=3',
+  './assets/shell/shell.js?v=4',
   './assets/phosphor/regular.css',
   './assets/phosphor/fill.css',
   './assets/phosphor/Phosphor.woff2',
