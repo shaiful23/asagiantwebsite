@@ -218,7 +218,12 @@
   }
   function dariPintu(ev) {
     var f = $('pintu'); if (!f.contentWindow || !ev.source) return false;
-    try { return ev.source === f.contentWindow || ev.source.parent === f.contentWindow; } catch (e) { return false; }
+    // Apps Script membenamkan kod halaman 2 tingkat di bawah iframe (script.google.com -> sandboxFrame -> userHtmlFrame),
+    // jadi naik beberapa tingkat induk untuk memastikan pengirim berada di dalam #pintu.
+    try {
+      for (var w = ev.source, i = 0; w && i < 4; i++) { if (w === f.contentWindow) return true; if (w === w.parent) break; w = w.parent; }
+    } catch (e) { }
+    return false;
   }
   function idGas(u) { var m = /\/s\/([A-Za-z0-9_-]+)\/(?:exec|dev)/.exec(String(u || '')); return m ? m[1] : ''; }
   function laluanAlias(u) { var m = /^https:\/\/(?:www\.)?smkasajaya\.my(\/[A-Za-z0-9&._-]+)/.exec(String(u || '')); return m ? m[1].replace(/\.html$/i, '') : ''; }
