@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SMK Asajaya</title>
+  <meta name="description" content="Aplikasi SMK Asajaya: laman web sekolah dan semua sistem digital dalam satu aplikasi.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D1C63">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SMK Asajaya">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/phosphor/regular.css">
+  <link rel="stylesheet" href="/assets/phosphor/fill.css">
+  <link rel="stylesheet" href="/assets/shell/kit-ui.css?v=1">
+  <link rel="stylesheet" href="/assets/shell/shell.css?v=1">
+</head>
+<body class="ma-apl shell di-utama">
+
+  <!-- Skrin pembuka -->
+  <div id="splash" aria-hidden="true">
+    <img src="/icons/icon-192.png" alt="">
+    <b>SMK Asajaya</b>
+    <span>Berazam · Berusaha · Berjaya</span>
+    <div class="splash-roda"></div>
+  </div>
+
+  <!-- Header tetap (skrin Aplikasi / Imbas / Lagi) -->
+  <header class="ma-kepala"><div class="ma-kepala-isi">
+    <div class="ma-jenama">
+      <img src="/icons/icon-192.png" alt="">
+      <div class="ma-jenama-teks"><b>SMK Asajaya</b><span id="subtajuk">Aplikasi sekolah</span></div>
+    </div>
+    <div class="ma-kepala-aksi">
+      <span class="ma-kepala-cip" id="cipLuarTalian" hidden><i class="ph-fill ph-wifi-slash"></i>Luar talian</span>
+      <button class="ma-kepala-btn" id="btnPasangAtas" type="button" hidden><i class="ph ph-download-simple"></i>Pasang</button>
+    </div>
+  </div></header>
+
+  <!-- Skrin Utama: laman web rasmi (log masuk Portal Guru di dalamnya) -->
+  <iframe id="laman" title="Laman web SMK Asajaya" allow="clipboard-write; fullscreen"
+    data-src="https://script.google.com/macros/s/AKfycbz2QrxnomP7KdRKV2rYEA1bUI5WZc9vD3wtgGqmSXxaGeKPoR9-_SkZwhbZkFBxB_H2/exec"></iframe>
+
+  <main class="ma-isi">
+    <section class="ma-skrin aktif" id="skrin-utama" aria-label="Utama"></section>
+
+    <!-- ===== Aplikasi ===== -->
+    <section class="ma-skrin" id="skrin-aplikasi">
+      <div class="ma-tajuk-skrin"><div><h1>Aplikasi</h1><p>Semua sistem digital SMK Asajaya</p></div></div>
+
+      <div class="ma-cari"><i class="ph ph-magnifying-glass"></i>
+        <input id="cari" type="search" placeholder="Cari sistem… (cth. RPH, asrama)" autocomplete="off" aria-label="Cari sistem"></div>
+
+      <div class="ma-cip-baris" id="cipKategori" role="tablist" style="margin-top:12px"></div>
+
+      <div class="ma-seksyen" id="seksyenTerkini" hidden>
+        <div class="ma-seksyen-kepala"><h2><i class="ph ph-clock-counter-clockwise"></i>Dibuka baru-baru ini</h2></div>
+        <div class="baris-terkini" id="senaraiTerkini"></div>
+      </div>
+
+      <div id="senaraiAplikasi"></div>
+      <div class="ma-kosong" id="kosongCari" hidden><i class="ph ph-magnifying-glass"></i><b>Tiada sistem dijumpai</b><p>Cuba perkataan lain.</p></div>
+
+      <div class="ma-kad nota-sso">
+        <i class="ph-fill ph-shield-check"></i>
+        <p><b>Log masuk sekali sahaja.</b> Guru dan staf boleh log masuk di <a href="#" data-ke="skrin-utama">Portal Guru (Utama)</a>
+          untuk membuka sistem tanpa log masuk semula. Data murid dan staf hanya dipaparkan selepas log masuk SSO.</p>
+      </div>
+    </section>
+
+    <!-- ===== Imbas ===== -->
+    <section class="ma-skrin" id="skrin-imbas">
+      <div class="ma-tajuk-skrin"><div><h1>Imbas</h1><p>Imbas kod QR dan kertas OMR dengan kamera</p></div></div>
+      <div class="grid-imbas" id="senaraiImbas"></div>
+      <p class="nota-kecil"><i class="ph ph-info"></i><span>Benarkan akses kamera bila diminta. Halaman <b>Imbas Terus</b> boleh digunakan walaupun tiada internet; rekod dihantar bila talian pulih.</span></p>
+    </section>
+
+    <!-- ===== Lagi ===== -->
+    <section class="ma-skrin" id="skrin-lagi">
+      <div class="ma-tajuk-skrin"><div><h1>Lagi</h1><p>Tetapan aplikasi dan pautan lain</p></div></div>
+
+      <div class="ma-kad-hero kad-pasang" id="kadPasang">
+        <span class="ma-eyebrow"><span class="ma-denyut"></span>Aplikasi SMK Asajaya</span>
+        <h2 id="pasangTajuk">Pasang di skrin utama</h2>
+        <p id="pasangTeks">Buka semua sistem sekolah dengan satu ketik, skrin penuh tanpa bar pelayar.</p>
+        <button class="ma-btn ma-btn-kuning" id="btnPasang" type="button"><i class="ph ph-download-simple"></i>Pasang aplikasi</button>
+      </div>
+
+      <div class="ma-seksyen">
+        <div class="ma-seksyen-kepala"><h2><i class="ph ph-users"></i>Komuniti</h2></div>
+        <div class="ma-kad ma-menu menu-kad">
+          <button class="ma-menu-item" data-buka="/ibubapa"><i class="ph ph-heart"></i>Pusat Maklumat Ibu Bapa<i class="ph ph-caret-right anak-panah"></i></button>
+          <button class="ma-menu-item" id="btnKongsi"><i class="ph ph-share-network"></i>Kongsi aplikasi ini<i class="ph ph-caret-right anak-panah"></i></button>
+        </div>
+      </div>
+
+      <div class="ma-seksyen">
+        <div class="ma-seksyen-kepala"><h2><i class="ph ph-shield-star"></i>Pentadbir</h2><p>Hanya untuk akaun yang diberi akses</p></div>
+        <div class="ma-kad ma-menu menu-kad" id="menuPentadbir"></div>
+      </div>
+
+      <div class="ma-seksyen">
+        <div class="ma-seksyen-kepala"><h2><i class="ph ph-gear-six"></i>Aplikasi</h2></div>
+        <div class="ma-kad ma-menu menu-kad">
+          <button class="ma-menu-item" id="btnKemasKini"><i class="ph ph-arrow-clockwise"></i>Muat semula &amp; kemas kini<i class="ph ph-caret-right anak-panah"></i></button>
+          <button class="ma-menu-item" id="btnPadamTerkini"><i class="ph ph-clock-counter-clockwise"></i>Kosongkan senarai "baru dibuka"<i class="ph ph-caret-right anak-panah"></i></button>
+          <a class="ma-menu-item" href="/?laman=1" target="_blank" rel="noopener"><i class="ph ph-globe-hemisphere-east"></i>Buka laman web dalam pelayar<i class="ph ph-arrow-square-out anak-panah"></i></a>
+        </div>
+      </div>
+
+      <p class="versi">SMK Asajaya · Aplikasi versi <span id="versi"></span><br>Berazam · Berusaha · Berjaya</p>
+    </section>
+  </main>
+
+  <!-- Bar navigasi bawah (rel sisi di komputer) -->
+  <nav class="ma-navbawah" aria-label="Navigasi utama"><div class="ma-navbawah-isi">
+    <button class="ma-nav-item aktif" data-skrin="skrin-utama" type="button">
+      <span class="ma-nav-ikon"><i class="ph ph-house"></i><i class="ph-fill ph-house"></i></span><span class="ma-nav-label">Utama</span></button>
+    <button class="ma-nav-item" data-skrin="skrin-aplikasi" type="button">
+      <span class="ma-nav-ikon"><i class="ph ph-squares-four"></i><i class="ph-fill ph-squares-four"></i></span><span class="ma-nav-label">Aplikasi</span></button>
+    <button class="ma-nav-item" data-skrin="skrin-imbas" type="button">
+      <span class="ma-nav-ikon"><i class="ph ph-qr-code"></i><i class="ph-fill ph-qr-code"></i></span><span class="ma-nav-label">Imbas</span></button>
+    <button class="ma-nav-item" data-skrin="skrin-lagi" type="button">
+      <span class="ma-nav-ikon"><i class="ph ph-dots-three-outline"></i><i class="ph-fill ph-dots-three-outline"></i></span><span class="ma-nav-label">Lagi</span></button>
+  </div></nav>
+
+  <!-- Lapisan sistem: halaman pembungkus dibuka di dalam aplikasi -->
+  <div id="lapisan" class="lapisan" role="dialog" aria-modal="true" aria-labelledby="lapisanTajuk" hidden>
+    <div class="lapisan-bar">
+      <button class="ma-ikon-btn" id="btnTutupLapisan" type="button" aria-label="Kembali"><i class="ph ph-caret-left"></i></button>
+      <span class="lapisan-ikon" id="lapisanIkon"><i class="ph ph-squares-four"></i></span>
+      <b id="lapisanTajuk">Sistem</b>
+      <button class="ma-ikon-btn" id="btnMuatLapisan" type="button" aria-label="Muat semula"><i class="ph ph-arrow-clockwise"></i></button>
+      <button class="ma-ikon-btn" id="btnLuarLapisan" type="button" aria-label="Buka dalam tetingkap baharu"><i class="ph ph-arrow-square-out"></i></button>
+    </div>
+    <div class="lapisan-badan">
+      <div class="lapisan-pemuat" id="lapisanPemuat"><div class="splash-roda"></div><span>Membuka sistem…</span></div>
+      <!-- iframe dicipta semasa dibuka -->
+    </div>
+  </div>
+
+  <div class="ma-kosong luar-talian" id="luarTalian" hidden>
+    <i class="ph ph-wifi-slash"></i><b>Tiada sambungan internet</b>
+    <p>Laman web dan sistem sekolah perlukan internet. Halaman Imbas Terus masih boleh digunakan.</p>
+    <button class="ma-btn ma-btn-utama" type="button" onclick="location.reload()" style="margin-top:14px"><i class="ph ph-arrow-clockwise"></i>Cuba semula</button>
+  </div>
+
+  <script src="/assets/shell/kit-ui.js?v=1"></script>
+  <script src="/assets/shell/katalog.js?v=1"></script>
+  <script src="/assets/shell/shell.js?v=1"></script>
+  <!-- Kod log masuk SSO (?code=) untuk laman web + storan "ingat peranti" untuk semua sistem dalam aplikasi -->
+  <script src="/sso-wrap.js?v=4"></script>
+</body>
+</html>

@@ -29,6 +29,20 @@
     }
   } catch (e) { }
 
+  // ---- 0. Aplikasi yang dipasang: halaman pembungkus dibuka di dalam shell /app ----
+  // Contoh: Pusat SSO menghantar pengguna ke /teachin?code=… di luar shell (log masuk membuka tetingkap
+  // teratas). Dalam aplikasi yang dipasang, halaman ini beralih ke /app?buka=/teachin?code=… supaya bar
+  // navigasi aplikasi kekal; shell memuatkan semula halaman ini (dengan kod) di dalam lapisannya.
+  // Pelayar biasa dan halaman yang sudah di dalam iframe tidak terjejas.
+  try {
+    var pasang = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (f && pasang && window.top === window.self && !/^\/(app|index)?(\.html)?$/.test(location.pathname) &&
+        /^\/[A-Za-z0-9&._-]+$/.test(location.pathname)) {
+      location.replace('/app?buka=' + encodeURIComponent(location.pathname.replace(/\.html$/i, '') + location.search));
+      return;
+    }
+  } catch (e) { }
+
   // ---- Kod log masuk dari bar alamat ----
   var kod = '';
   try {

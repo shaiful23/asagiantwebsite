@@ -19,6 +19,17 @@
   <meta name="apple-mobile-web-app-title" content="SMK Asajaya">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
+  <script>
+    // Aplikasi yang dipasang (skrin penuh) dibuka dalam shell aplikasi /app. Pelayar biasa kekal di laman web.
+    // Kod log masuk SSO (?code=) dibawa bersama; /app menyerahkannya kepada laman web seperti biasa.
+    (function () {
+      try {
+        var p = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+        if (p && window.top === window.self && !/[?&]laman=1(&|$)/.test(location.search))
+          location.replace('/app' + location.search.replace(/([?&])source=app(&|$)/, function (_, a, b) { return b ? a : ''; }) + location.hash);
+      } catch (e) { }
+    })();
+  </script>
   <style>
     html, body { margin: 0; height: 100%; background: #ffffff; overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
