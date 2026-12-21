@@ -4,16 +4,16 @@
  * dari Google Apps Script (tidak dicache) supaya maklumat sentiasa terkini.
  * Naikkan nombor versi bila fail di folder ini diubah.
  */
-const CACHE = 'smka-shell-v3';
+const CACHE = 'smka-shell-v4';
 const SHELL = [
   './',
   './index.html',
   './app',
   './assets/shell/kit-ui.css?v=1',
-  './assets/shell/shell.css?v=3',
+  './assets/shell/shell.css?v=4',
   './assets/shell/kit-ui.js?v=1',
-  './assets/shell/katalog.js?v=3',
-  './assets/shell/shell.js?v=4',
+  './assets/shell/katalog.js?v=4',
+  './assets/shell/shell.js?v=5',
   './assets/phosphor/regular.css',
   './assets/phosphor/fill.css',
   './assets/phosphor/Phosphor.woff2',

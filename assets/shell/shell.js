@@ -32,6 +32,7 @@
     document.body.classList.toggle('di-utama', id === 'skrin-utama');
     KitUI.tukarSkrin(id);
     if (SUBTAJUK[id]) $('subtajuk').textContent = SUBTAJUK[id];
+    if (id === 'skrin-aplikasi') muatPintu();
     if (id === 'skrin-aplikasi') $('seksyenTerkini').hidden = !!$('cari').value || !binaTerkini();
     semakTalian();
     try { history.replaceState(history.state, '', location.pathname + location.search + HASH[id]); } catch (e) { }
@@ -48,6 +49,8 @@
     if (a) { e.preventDefault(); tukar(a.getAttribute('data-ke')); }
     var b = e.target.closest && e.target.closest('[data-buka]');
     if (b) { e.preventDefault(); bukaSistem(b.getAttribute('data-buka')); }
+    var c = e.target.closest && e.target.closest('[data-sso]');
+    if (c) { e.preventDefault(); bukaSso(Number(c.getAttribute('data-sso'))); }
   });
 
   /* ================= Aplikasi ================= */
@@ -56,7 +59,7 @@
   function kadApl(it, kelasTambahan) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'kad-apl ' + (kelasTambahan || '');
-    b.setAttribute('data-buka', it.p);
+    if (it.sso != null) b.setAttribute('data-sso', String(it.sso)); else b.setAttribute('data-buka', it.p);
     b.appendChild(ikon(it.i, it.w));
     var t = document.createElement('div');
     var n = document.createElement('b'); n.textContent = it.n; t.appendChild(n);
@@ -81,23 +84,24 @@
   function binaSenarai() {
     var q = normal($('cari').value), w = $('senaraiAplikasi'), ada = 0;
     w.textContent = '';
+    var padan = function (it) { return !q || normal(it.n + ' ' + it.d + ' ' + (it.p || '')).indexOf(q) >= 0; };
+    var kumpulan = [];
+    // Sistem guru & staf: hanya selepas log masuk, mengikut senarai yang dibenarkan Pusat SSO
+    if (sistemSaya.length) kumpulan.push({ n: 'Sistem anda', i: 'key', kelas: 'sistem-saya', item: sistemSaya.filter(padan) });
     var kats = KATEGORI.length < 2 ? KATEGORI : KATEGORI.filter(function (c) { return c.k === kategoriAktif; });
-    // Carian juga merangkumi halaman Imbas
-    if (q) kats = kats.concat([{ k: 'imbas', n: 'Imbas', i: 'qr-code' }]);
-    kats.forEach(function (c) {
-      var item = KATALOG.filter(function (it) {
-        return it.k === c.k && (!q || normal(it.n + ' ' + it.d + ' ' + it.p).indexOf(q) >= 0);
-      });
-      if (!item.length) return;
-      ada += item.length;
-      var s = document.createElement('div'); s.className = 'kumpulan';
+    if (q) kats = kats.concat([{ k: 'imbas', n: 'Imbas', i: 'qr-code' }]);     // carian juga merangkumi halaman Imbas
+    kats.forEach(function (c) { kumpulan.push({ n: c.n, i: c.i, item: KATALOG.filter(function (it) { return it.k === c.k && padan(it); }) }); });
+    kumpulan.forEach(function (c) {
+      if (!c.item.length) return;
+      ada += c.item.length;
+      var s = document.createElement('div'); s.className = 'kumpulan ' + (c.kelas || '');
       var h = document.createElement('div'); h.className = 'ma-seksyen-kepala';
       var h2 = document.createElement('h2'); var hi = document.createElement('i'); hi.className = 'ph ph-' + c.i; h2.appendChild(hi);
       h2.appendChild(document.createTextNode(c.n)); h.appendChild(h2);
-      var p = document.createElement('p'); p.textContent = item.length + ' sistem'; h.appendChild(p);
+      var p = document.createElement('p'); p.textContent = c.item.length + ' sistem'; h.appendChild(p);
       s.appendChild(h);
       var g = document.createElement('div'); g.className = 'grid-apl';
-      item.forEach(function (it) { g.appendChild(kadApl(it)); });
+      c.item.forEach(function (it) { g.appendChild(kadApl(it)); });
       s.appendChild(g); w.appendChild(s);
     });
     $('kosongCari').hidden = ada > 0;
@@ -143,15 +147,17 @@
 
   /* ================= Lapisan sistem ================= */
   var RE_LALUAN = /^\/[A-Za-z0-9&._-]+(\?[^#\s]*)?$/;      // halaman di domain ini sahaja
+  var RE_GAS = /^https:\/\/script\.google\.com\/(a\/[a-z0-9.-]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec(\?[^#\s]*)?$/;   // sistem sekolah (pautan SSO)
   var lapisanUrl = '';
-  function bukaSistem(laluan) {
-    laluan = String(laluan || '');
-    if (!RE_LALUAN.test(laluan) || /^\/(app|index)(\.html)?(\?|$)/.test(laluan)) return;
-    var it = cariItem(laluan);
+  function bukaSistem(laluan, opsyen) {
+    laluan = String(laluan || ''); opsyen = opsyen || {};
+    var gas = RE_GAS.test(laluan);
+    if (!gas && (!RE_LALUAN.test(laluan) || /^\/(app|index)(\.html)?(\?|$)/.test(laluan))) return;
+    var it = opsyen.item || (gas ? null : cariItem(laluan));
     // Halaman yang enggan dibenamkan (cth. Konsol SSO): buka dalam tetingkap yang sama, dengan bar kembali ke /app
     if (it && it.atas) { location.href = laluan + (laluan.indexOf('?') < 0 ? '?' : '&') + 'dari=app'; return; }
     if (!navigator.onLine && !/^\/(ed|ea)(\?|$)/.test(laluan)) { KitUI.toast('Tiada sambungan internet.', 'ralat'); return; }
-    catatTerkini(laluan.split('?')[0]);
+    if (!gas && !opsyen.item) catatTerkini(laluan.split('?')[0]);
 
     var L = $('lapisan'), badan = L.querySelector('.lapisan-badan');
     var lama = badan.querySelector('iframe'); if (lama) lama.remove();
@@ -169,7 +175,7 @@
     });
     setTimeout(function () { pm.classList.add('hilang'); }, 9000);
     f.src = laluan;
-    lapisanUrl = laluan.split('?')[0];       // jangan simpan kod log masuk
+    lapisanUrl = gas ? '' : laluan.split('?')[0];       // jangan simpan kod log masuk / tiket
     badan.appendChild(f);
 
     if (L.hidden) {
@@ -192,10 +198,80 @@
   window.addEventListener('popstate', function () { if (!$('lapisan').hidden) tutupLapisan(); });
   $('btnMuatLapisan').addEventListener('click', function () {
     var f = $('lapisan').querySelector('iframe'); if (!f) return;
+    if (!lapisanUrl || /^\/buka$/.test(lapisanUrl)) { KitUI.toast('Tutup dan buka semula sistem dari kad.', 'amaran'); return; }
     $('lapisanPemuat').classList.remove('hilang');
     f.src = lapisanUrl;
   });
-  $('btnLuarLapisan').addEventListener('click', function () { if (lapisanUrl) window.open(lapisanUrl, '_blank', 'noopener'); });
+  $('btnLuarLapisan').addEventListener('click', function () {
+    if (lapisanUrl && !/^\/buka$/.test(lapisanUrl)) window.open(lapisanUrl, '_blank', 'noopener'); else KitUI.toast('Tutup dan buka semula sistem dari kad.', 'amaran');
+  });
+
+  /* ================= Log masuk guru & staf (Pusat SSO) =================
+   * Iframe #pintu = website GAS ?page=aplikasi. Ia menyimpan token SSO dan menghantar ke sini hanya:
+   *   apl-sedia / apl-tinggi {h} / apl-sesi {masuk, nama, senarai:[{nama,url,alias}]} / apl-pautan {id, url|tiket|ralat} / apl-toast {teks}
+   * Shell meminta: apl-buka {id, url} / apl-keluar. Mesej diterima hanya dari kotak pasir Apps Script di dalam #pintu. */
+  var ASAL_GAS = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+  var pintuWin = null, pintuAsal = '', senaraiSso = [], sistemSaya = [], menunggu = {};
+  function muatPintu() {
+    var f = $('pintu');
+    if (!f.getAttribute('src') && navigator.onLine) f.src = f.getAttribute('data-src');
+  }
+  function dariPintu(ev) {
+    var f = $('pintu'); if (!f.contentWindow || !ev.source) return false;
+    try { return ev.source === f.contentWindow || ev.source.parent === f.contentWindow; } catch (e) { return false; }
+  }
+  function idGas(u) { var m = /\/s\/([A-Za-z0-9_-]+)\/(?:exec|dev)/.exec(String(u || '')); return m ? m[1] : ''; }
+  function laluanAlias(u) { var m = /^https:\/\/(?:www\.)?smkasajaya\.my(\/[A-Za-z0-9&._-]+)/.exec(String(u || '')); return m ? m[1].replace(/\.html$/i, '') : ''; }
+  function petaSso(a, n) {
+    // Padankan sistem SSO dengan katalog (ikon + halaman pembungkus) melalui alias domain atau ID deployment
+    var calon = [a.url].concat(a.alias || []), it = null;
+    calon.forEach(function (u) { var p = laluanAlias(u); if (!it && p) it = KATALOG.filter(function (k) { return k.p === p; })[0] || null; });
+    if (!it) {
+      var id = idGas(a.url), sama = KATALOG.filter(function (k) { return k.x && k.x === id; });
+      it = sama.filter(function (k) { return /^(guru|portal|dashboard|pentadbir)$/.test(k.k); })[0] || sama[0] || null;
+    }
+    return { sso: n, atas: !!(it && it.atas), n: String(a.nama || (it && it.n) || 'Sistem'), d: it ? it.d : 'Sistem sekolah', i: it ? it.i : 'squares-four', w: it ? it.w : 'biru', p: it ? it.p : '', x: it ? it.x : idGas(a.url) };
+  }
+  function bukaSso(n) {
+    var a = senaraiSso[n], it = sistemSaya.filter(function (s) { return s.sso === n; })[0];
+    if (!a || !pintuWin) return KitUI.toast('Sila log masuk dahulu.', 'amaran');
+    if (it && it.atas && it.p) return bukaSistem(it.p);      // cth. Konsol SSO: log masuk sendiri, tidak boleh dibenamkan
+    var id = Math.random().toString(36).slice(2, 12);
+    menunggu[id] = it;
+    pintuWin.postMessage({ smka: 'apl-buka', id: id, url: a.url }, pintuAsal);
+    setTimeout(function () { if (menunggu[id]) { delete menunggu[id]; KitUI.toast('Tiada jawapan. Cuba lagi.', 'ralat'); } }, 15000);
+  }
+  function terimaPautan(d) {
+    var it = menunggu[d.id]; if (!it) return; delete menunggu[d.id];
+    if (d.ralat) return KitUI.toast(String(d.ralat), 'ralat');
+    var op = { item: it };
+    if (typeof d.tiket === 'string' && /^[A-Za-z0-9_-]{20,100}$/.test(d.tiket)) return bukaSistem('/buka?t=' + d.tiket, op);
+    var u = String(d.url || ''), m;
+    // Pautan sedia Pusat SSO: tukar ke halaman pembungkus supaya kod diserahkan seperti biasa (sso-wrap.js)
+    if ((m = /^https:\/\/(?:www\.)?smkasajaya\.my(\/[A-Za-z0-9&._-]+(?:\?[^#\s]*)?)$/.exec(u))) return bukaSistem(m[1], op);
+    if (RE_GAS.test(u)) {
+      var kod = /[?&]code=([A-Za-z0-9_-]{20,1600})(?:&|$)/.exec(u);
+      if (kod && it.p && it.x && idGas(u) === it.x) return bukaSistem(it.p + '?code=' + kod[1], op);
+      return bukaSistem(u, op);
+    }
+    KitUI.toast('Pautan sistem tidak sah.', 'ralat');
+  }
+  window.addEventListener('message', function (ev) {
+    if (!ASAL_GAS.test(ev.origin) || !dariPintu(ev)) return;
+    var d = ev.data; if (!d || typeof d !== 'object' || typeof d.smka !== 'string') return;
+    pintuWin = ev.source; pintuAsal = ev.origin;
+    if (d.smka === 'apl-sedia') { $('zonPintu').classList.add('sedia'); }
+    else if (d.smka === 'apl-tinggi') { var h = Math.max(0, Math.min(1400, Number(d.h) || 0)); $('pintu').style.height = h + 'px'; $('zonPintu').classList.add('sedia'); }
+    else if (d.smka === 'apl-sesi') {
+      senaraiSso = d.masuk && Array.isArray(d.senarai) ? d.senarai.slice(0, 200).filter(function (a) { return a && typeof a.url === 'string'; }) : [];
+      sistemSaya = senaraiSso.map(petaSso);
+      binaSenarai();
+      if (!d.masuk) { menunggu = {}; if ($('lapisan').hidden === false) tutupLapisan(true); if (d.mesej) KitUI.toast(String(d.mesej), 'ok'); }
+      else KitUI.toast('Selamat datang, ' + String(d.nama || '').split(' ')[0] + '.', 'ok');
+    }
+    else if (d.smka === 'apl-pautan') terimaPautan(d);
+    else if (d.smka === 'apl-toast') KitUI.toast(String(d.teks || ''), 'ok');
+  });
 
   /* ================= Pasang (PWA) ================= */
   var tunda = null;
