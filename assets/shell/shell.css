@@ -124,3 +124,10 @@ body.di-utama .ma-isi{display:none}
 .kad-guru-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;height:42px;padding:0 16px;border-radius:12px;background:var(--ma-kuning);color:var(--ma-biru-malam);font-weight:800;font-size:14px}
 .kad-guru:active{transform:scale(.99)}
 button.nota-sso{width:100%;text-align:left;font:inherit;margin-top:0}
+
+/* Log masuk guru & staf (iframe pintu) */
+.zon-pintu{position:relative;margin-bottom:6px}
+#pintu{display:block;width:100%;height:0;border:0;background:transparent;transition:height .2s var(--ma-ease)}
+.pintu-rangka{height:330px;margin:0;border-radius:var(--ma-r-xl)}
+.zon-pintu.sedia .pintu-rangka{display:none}
+.kumpulan.sistem-saya .ma-seksyen-kepala h2 i{color:var(--ma-kuning-tua)}
