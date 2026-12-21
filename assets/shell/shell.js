@@ -148,7 +148,8 @@
     laluan = String(laluan || '');
     if (!RE_LALUAN.test(laluan) || /^\/(app|index)(\.html)?(\?|$)/.test(laluan)) return;
     var it = cariItem(laluan);
-    if (it && it.atas) { window.open(laluan, '_blank'); return; }   // halaman yang enggan dibenamkan
+    // Halaman yang enggan dibenamkan (cth. Konsol SSO): buka dalam tetingkap yang sama, dengan bar kembali ke /app
+    if (it && it.atas) { location.href = laluan + (laluan.indexOf('?') < 0 ? '?' : '&') + 'dari=app'; return; }
     if (!navigator.onLine && !/^\/(ed|ea)(\?|$)/.test(laluan)) { KitUI.toast('Tiada sambungan internet.', 'ralat'); return; }
     catatTerkini(laluan.split('?')[0]);
 
