@@ -16,7 +16,7 @@
 
   var cariItem = function (p) {
     var k = String(p || '').split('?')[0].replace(/\.html$/i, '');
-    for (var i = 0; i < KATALOG.length; i++) if (KATALOG[i].p === k) return KATALOG[i];
+    for (var i = 0; i < KATALOG.length; i++) if (KATALOG[i].p === k && KATALOG[i].k !== 'imbas-sistem') return KATALOG[i];
     return null;
   };
   var ikon = function (nama, warna, tag) {
@@ -124,9 +124,9 @@
   /* ================= Imbas & Pentadbir ================= */
   function binaImbas() {
     var w = $('senaraiImbas'); w.textContent = '';
-    KATALOG.filter(function (it) { return it.k === 'imbas'; }).forEach(function (it, n) {
-      w.appendChild(kadApl(it, 'kad-imbas' + (n === 0 ? ' utama' : '')));
-    });
+    KATALOG.filter(function (it) { return it.k === 'imbas'; }).forEach(function (it) { w.appendChild(kadApl(it, 'kad-imbas')); });
+    var w2 = $('senaraiImbasSistem'); w2.textContent = '';
+    KATALOG.filter(function (it) { return it.k === 'imbas-sistem'; }).forEach(function (it) { w2.appendChild(kadApl(it, 'kad-imbas')); });
   }
   function binaPentadbir() {
     var w = $('menuPentadbir'); w.textContent = '';

@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/assets/phosphor/regular.css">
   <link rel="stylesheet" href="/assets/phosphor/fill.css">
   <link rel="stylesheet" href="/assets/shell/kit-ui.css?v=1">
-  <link rel="stylesheet" href="/assets/shell/shell.css?v=1">
+  <link rel="stylesheet" href="/assets/shell/shell.css?v=2">
 </head>
 <body class="ma-apl shell di-utama">
 
@@ -80,8 +80,13 @@
     <!-- ===== Imbas ===== -->
     <section class="ma-skrin" id="skrin-imbas">
       <div class="ma-tajuk-skrin"><div><h1>Imbas</h1><p>Imbas kod QR dan kertas OMR dengan kamera</p></div></div>
+      <div class="ma-seksyen-kepala"><h2><i class="ph ph-lightning"></i>Imbas terus</h2><p>Untuk telefon yang didaftarkan oleh staf bertugas</p></div>
       <div class="grid-imbas" id="senaraiImbas"></div>
-      <p class="nota-kecil"><i class="ph ph-info"></i><span>Benarkan akses kamera bila diminta. Halaman <b>Imbas Terus</b> boleh digunakan walaupun tiada internet; rekod dihantar bila talian pulih.</span></p>
+      <div class="ma-seksyen">
+        <div class="ma-seksyen-kepala"><h2><i class="ph ph-lock-key"></i>Imbas melalui sistem</h2><p>Perlu log masuk SSO dan akses kepada sistem</p></div>
+        <div class="grid-imbas" id="senaraiImbasSistem"></div>
+      </div>
+      <p class="nota-kecil"><i class="ph ph-shield-check"></i><span>Semua pengimbas dikawal akses. <b>Imbas Terus</b> hanya berfungsi pada telefon yang didaftarkan sekali dari dalam e-Disiplin atau e-Asrama (dengan PIN), dan rekod dihantar bila talian pulih. Pengimbas QR kelas, e-Disiplin dan asrama dibuka dari dalam sistem selepas log masuk, mengikut akses di Pusat SSO. Benarkan kamera bila diminta.</span></p>
     </section>
 
     <!-- ===== Lagi ===== -->
@@ -155,8 +160,8 @@
   </div>
 
   <script src="/assets/shell/kit-ui.js?v=1"></script>
-  <script src="/assets/shell/katalog.js?v=1"></script>
-  <script src="/assets/shell/shell.js?v=1"></script>
+  <script src="/assets/shell/katalog.js?v=2"></script>
+  <script src="/assets/shell/shell.js?v=2"></script>
   <!-- Kod log masuk SSO (?code=) untuk laman web + storan "ingat peranti" untuk semua sistem dalam aplikasi -->
   <script src="/sso-wrap.js?v=4"></script>
 </body>

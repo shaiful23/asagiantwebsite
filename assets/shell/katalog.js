@@ -68,13 +68,15 @@ window.SMKA_KATALOG = [
   { p: '/dashboardpejabat', n: 'Keberadaan Pengurusan', d: 'Pengurusan & staf AKP', i: 'gauge', k: 'dashboard', w: 'ungu' },
   { p: '/dashboardsainsinteraktif', n: 'Dashboard SainsInteraktif', d: 'Prestasi SainsInteraktif', i: 'chart-line-up', k: 'dashboard', w: 'merah' },
 
-  // ---- Imbas QR (tab Imbas) ----
-  { p: '/kehadiranqrscanner', n: 'Imbas QR Kelas', d: 'Kehadiran murid ikut kelas', i: 'qr-code', k: 'imbas', w: 'biru' },
-  { p: '/e-disiplinqrscanner', n: 'Imbas QR e-Disiplin', d: 'Rekod disiplin dengan QR', i: 'shield-check', k: 'imbas', w: 'merah' },
-  { p: '/ed', n: 'Imbas Terus e-Disiplin', d: 'Boleh guna luar talian', i: 'lightning', k: 'imbas', w: 'merah' },
-  { p: '/e-asramaqrscanner', n: 'Imbas QR Asrama', d: 'Pulang / kembali asrama', i: 'bed', k: 'imbas', w: 'hijau' },
-  { p: '/ea', n: 'Imbas Terus e-Asrama', d: 'Boleh guna luar talian', i: 'lightning', k: 'imbas', w: 'hijau' },
-  { p: '/pengimbasomr', n: 'Pengimbas OMR', d: 'Imbas kertas jawapan', i: 'scan', k: 'imbas', w: 'ungu' },
+  // ---- Imbas (tab Imbas) ----
+  // Imbas Terus: peranti didaftar sekali oleh staf yang ada akses (dalam sistem) + PIN; tanpa itu hanya arahan dipaparkan.
+  { p: '/ed', n: 'Imbas Terus e-Disiplin', d: 'Peranti berdaftar · boleh luar talian', i: 'lightning', k: 'imbas', w: 'merah' },
+  { p: '/ea', n: 'Imbas Terus e-Asrama', d: 'Peranti berdaftar · boleh luar talian', i: 'lightning', k: 'imbas', w: 'hijau' },
+  { p: '/pengimbasomr', n: 'Pengimbas OMR', d: 'Diproses dalam peranti ini', i: 'scan', k: 'imbas', w: 'ungu' },
+  // Pengimbas QR yang perlu tiket sesi: dibuka dari dalam sistem selepas log masuk SSO, jadi kad membuka sistem itu.
+  { p: '/ehadirpelajar', n: 'Imbas QR Kelas', d: 'Log masuk e-Hadir, kemudian Imbas QR', i: 'qr-code', k: 'imbas-sistem', w: 'biru' },
+  { p: '/e-disiplin', n: 'Imbas QR e-Disiplin', d: 'Log masuk e-Disiplin, kemudian Kamera', i: 'shield-check', k: 'imbas-sistem', w: 'merah' },
+  { p: '/e-asramawarden', n: 'Imbas QR Asrama', d: 'Log masuk Portal Warden, kemudian Imbas QR', i: 'bed', k: 'imbas-sistem', w: 'hijau' },
 
   // ---- Pentadbir (tab Lagi) ----
   { p: '/konsolsso', n: 'Konsol Pentadbir SSO', d: 'Akaun, akses & audit', i: 'shield-star', k: 'pentadbir', w: 'biru', atas: true },

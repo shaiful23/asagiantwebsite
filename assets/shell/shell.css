@@ -50,7 +50,7 @@ body.di-utama .ma-isi{display:none}
 /* Imbas: kad besar */
 .grid-imbas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:760px){.grid-imbas{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.kad-imbas{min-height:150px;justify-content:space-between}
+.kad-imbas{justify-content:flex-start}
 .kad-imbas .ikon-apl{width:54px;height:54px;font-size:30px;border-radius:17px}
 .kad-imbas b{font-size:15px}
 .kad-imbas.utama{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;min-height:0;padding:18px;color:#fff;border:0;
