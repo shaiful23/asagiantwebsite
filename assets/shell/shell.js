@@ -145,6 +145,54 @@
     });
   }
 
+  /* ================= Bot Telegram (tab Lagi) =================
+   * Data dihantar oleh #pintu (apl-bot) hanya selepas log masuk; dikosongkan bila log keluar. */
+  var IKON_BOT = { 'bi-calendar2-check': 'calendar-check', 'bi-send-check-fill': 'paper-plane-tilt', 'bi-door-open': 'door-open', 'bi-broadcast': 'broadcast', 'bi-clipboard2-data': 'chart-bar', 'bi-geo-alt': 'map-pin' };
+  var WARNA_BOT = ['biru', 'hijau', 'merah', 'ungu', 'kuning'];
+  var senaraiBot = [], keadaanBot = 'luar';                  // luar | muat | ralat | sedia
+  function itemBot(ik, warna, tajuk, kecil, klik) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ma-menu-item';
+    b.appendChild(ikon(ik, warna));
+    var t = document.createElement('div'); t.textContent = tajuk;
+    var s = document.createElement('small'); s.textContent = kecil; t.appendChild(s); b.appendChild(t);
+    var ap = document.createElement('i'); ap.className = 'ph ph-caret-right anak-panah'; b.appendChild(ap);
+    if (klik) b.addEventListener('click', klik); else b.disabled = true;
+    return b;
+  }
+  var tungguBot = 0;
+  function muatkanBot() {
+    keadaanBot = 'muat'; binaBot(); clearTimeout(tungguBot);
+    tungguBot = setTimeout(function () { if (keadaanBot === 'muat') { keadaanBot = 'ralat'; binaBot(); } }, 30000);
+  }
+  function binaBot() {
+    var w = $('menuBot'); w.textContent = '';
+    if (keadaanBot === 'luar') w.appendChild(itemBot('lock-key', 'biru', 'Log masuk untuk lihat bot', 'Log masuk sekali di tab Aplikasi', function () { tukar('skrin-aplikasi'); }));
+    else if (keadaanBot === 'muat') w.appendChild(itemBot('telegram-logo', 'biru', 'Memuatkan senarai bot…', 'Sila tunggu sebentar'));
+    else if (keadaanBot === 'ralat') w.appendChild(itemBot('warning-circle', 'merah', 'Senarai bot gagal dimuatkan', 'Ketik untuk cuba lagi', function () {
+      if (!pintuWin) return; muatkanBot(); pintuWin.postMessage({ smka: 'apl-bot-minta' }, pintuAsal);
+    }));
+    else if (!senaraiBot.length) w.appendChild(itemBot('telegram-logo', 'biru', 'Tiada bot buat masa ini', 'Senarai diurus oleh Penyelaras ICT'));
+    else senaraiBot.forEach(function (b, n) {
+      w.appendChild(itemBot(IKON_BOT[b.ikon] || 'telegram-logo', WARNA_BOT[n % WARNA_BOT.length], String(b.nama || 'Bot'), String(b.penerangan || ''), function () { bukaBot(b); }));
+    });
+  }
+  // Teks manual dari Sheet boleh mengandungi <b>…</b>; selain itu dipaparkan sebagai teks biasa (tiada innerHTML)
+  function teksTebal(el, teks) {
+    String(teks).split(/<b>([\s\S]*?)<\/b>/i).forEach(function (x, i) {
+      if (i % 2) { var b = document.createElement('b'); b.textContent = x; el.appendChild(b); } else el.appendChild(document.createTextNode(x));
+    });
+  }
+  function pautan(id, u, re) { var a = $(id), ok = re.test(String(u || '')); a.hidden = !ok; if (ok) a.href = u; else a.removeAttribute('href'); }
+  function bukaBot(b) {
+    $('botNama').textContent = b.nama; $('botUsername').textContent = b.username || '';
+    pautan('botBuka', b.url, /^https:\/\/(t|telegram)\.me\/[A-Za-z0-9_]+/);
+    pautan('botSimulasi', b.simulasi, /^https:\/\/[^\s"'<>]+$/);
+    var w = $('botLangkah'); w.textContent = '';
+    (Array.isArray(b.manual) ? b.manual : []).forEach(function (t) { var li = document.createElement('li'); teksTebal(li, t); w.appendChild(li); });
+    KitUI.buka('helaianBot');
+  }
+  $('btnTutupBot').addEventListener('click', function () { KitUI.tutup('helaianBot'); });
+
   /* ================= Lapisan sistem ================= */
   var RE_LALUAN = /^\/[A-Za-z0-9&._-]+(\?[^#\s]*)?$/;      // halaman di domain ini sahaja
   var RE_GAS = /^https:\/\/script\.google\.com\/(a\/[a-z0-9.-]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec(\?[^#\s]*)?$/;   // sistem sekolah (pautan SSO)
@@ -212,7 +260,8 @@
   /* ================= Log masuk guru & staf (Pusat SSO) =================
    * Iframe #pintu = website GAS ?page=aplikasi. Ia menyimpan token SSO dan menghantar ke sini hanya:
    *   apl-sedia / apl-tinggi {h} / apl-sesi {masuk, nama, senarai:[{nama,url,alias}]} / apl-pautan {id, url|tiket|ralat} / apl-toast {teks}
-   * Shell meminta: apl-buka {id, url} / apl-keluar. Mesej diterima hanya dari kotak pasir Apps Script di dalam #pintu. */
+   *   apl-bot {senarai|ralat} (manual bot untuk tab Lagi)
+   * Shell meminta: apl-buka {id, url} / apl-bot-minta / apl-keluar. Mesej diterima hanya dari kotak pasir Apps Script di dalam #pintu. */
   var ASAL_GAS = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
   var pintuWin = null, pintuAsal = '', senaraiSso = [], sistemSaya = [], menunggu = {};
   function muatPintu() {
@@ -274,10 +323,17 @@
       senaraiSso = d.masuk && Array.isArray(d.senarai) ? d.senarai.slice(0, 200).filter(function (a) { return a && typeof a.url === 'string'; }) : [];
       sistemSaya = senaraiSso.map(petaSso).filter(function (s) { return !s.sorok; });
       binaSenarai();
+      senaraiBot = [];
+      if (d.masuk) muatkanBot(); else { keadaanBot = 'luar'; KitUI.tutup('helaianBot'); binaBot(); }
       if (!d.masuk) { menunggu = {}; if ($('lapisan').hidden === false) tutupLapisan(true); if (d.mesej) KitUI.toast(String(d.mesej), 'ok'); }
       else KitUI.toast('Selamat datang, ' + String(d.nama || '').split(' ')[0] + '.', 'ok');
     }
     else if (d.smka === 'apl-pautan') terimaPautan(d);
+    else if (d.smka === 'apl-bot') {
+      if (keadaanBot === 'luar') return;
+      senaraiBot = Array.isArray(d.senarai) ? d.senarai.slice(0, 50).filter(function (b) { return b && typeof b === 'object'; }) : [];
+      keadaanBot = d.ralat ? 'ralat' : 'sedia'; binaBot();
+    }
     else if (d.smka === 'apl-toast') KitUI.toast(String(d.teks || ''), 'ok');
   });
 
@@ -342,7 +398,7 @@
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () { }); });
 
   /* ================= Mula ================= */
-  binaCip(); binaSenarai(); binaImbas(); binaPentadbir(); kemasPasang();
+  binaCip(); binaSenarai(); binaImbas(); binaBot(); binaPentadbir(); kemasPasang();
   var SKRIN_HASH = { '#aplikasi': 'skrin-aplikasi', '#imbas': 'skrin-imbas', '#lagi': 'skrin-lagi' };
   var awal = SKRIN_HASH[location.hash] || 'skrin-utama';
   // Buang ?source=pwa supaya pautan /app#aplikasi dari laman web (tab Utama) hanya menukar skrin, bukan memuat semula aplikasi

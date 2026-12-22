@@ -42,8 +42,8 @@ window.SMKA_KATALOG = [
 
   // ---- Portal ----
   // sorok: portal pelancar sahaja; setiap sistem di dalamnya sudah ada kad sendiri mengikut akses Pusat SSO.
-  // Portal Pengurusan kekal kerana manual dan pautan bot Telegram hanya ada di situ. e-Bidang ialah sistem penuh.
-  { p: '/portalpengurusansmka', x: 'AKfycbztgIFJtZ-tvwya9mkcIw9gC6YLkbYdysFhxWC3ZQowNlNCDjddsy58ms_r8SLlB_zLyg', n: 'Portal Pengurusan', d: 'Pengurusan bersepadu', i: 'buildings', k: 'portal', w: 'biru' },
+  // Bot Telegram dan manualnya (dahulu dalam Portal Pengurusan) kini dalam tab Lagi. e-Bidang ialah sistem penuh, jadi kekal.
+  { p: '/portalpengurusansmka', x: 'AKfycbztgIFJtZ-tvwya9mkcIw9gC6YLkbYdysFhxWC3ZQowNlNCDjddsy58ms_r8SLlB_zLyg', n: 'Portal Pengurusan', d: 'Pengurusan bersepadu', i: 'buildings', k: 'portal', sorok: true, w: 'biru' },
   { p: '/portalbidang', x: 'AKfycbzg-Awbj3e4K_mFgIPTW0ELJAZS-gqn_0nx1IG9BCYYUwjnUXuYCdjAtaQOn3Xx7PrIeA', n: 'Bidang Kurikulum', d: 'Portal bidang kurikulum', i: 'book-bookmark', k: 'portal', sorok: true, w: 'ungu' },
   { p: '/bidangbahasa', x: 'AKfycby-qz5gppYQs1HwIevqGnhYjJ3XAuWlZDIRdvfNCfxa9XK4xyyKXqXSYkOQSI84TXZClg', n: 'Bidang Bahasa', d: 'Portal bidang', i: 'globe-hemisphere-east', k: 'portal', w: 'merah' },
   { p: '/bidangsains&matematik', x: 'AKfycbxd1mZag4HrdlmpQkh_2ERUB6NbRXNuspYRAl0iokYLOn_UNejG1mRMNA86u5c3OZ3-', n: 'Bidang Sains & Matematik', d: 'Portal bidang', i: 'atom', k: 'portal', w: 'hijau' },

@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/assets/phosphor/regular.css">
   <link rel="stylesheet" href="/assets/phosphor/fill.css">
   <link rel="stylesheet" href="/assets/shell/kit-ui.css?v=1">
-  <link rel="stylesheet" href="/assets/shell/shell.css?v=4">
+  <link rel="stylesheet" href="/assets/shell/shell.css?v=5">
 </head>
 <body class="ma-apl shell di-utama">
 
@@ -107,6 +107,11 @@
       </div>
 
       <div class="ma-seksyen">
+        <div class="ma-seksyen-kepala"><h2><i class="ph ph-telegram-logo"></i>Bot Telegram</h2><p>Manual dan pautan untuk guru &amp; staf</p></div>
+        <div class="ma-kad ma-menu menu-kad" id="menuBot"></div>
+      </div>
+
+      <div class="ma-seksyen">
         <div class="ma-seksyen-kepala"><h2><i class="ph ph-users"></i>Komuniti</h2></div>
         <div class="ma-kad ma-menu menu-kad">
           <button class="ma-menu-item" data-buka="/ibubapa"><i class="ph ph-heart"></i>Pusat Maklumat Ibu Bapa<i class="ph ph-caret-right anak-panah"></i></button>
@@ -144,6 +149,19 @@
       <span class="ma-nav-ikon"><i class="ph ph-dots-three-outline"></i><i class="ph-fill ph-dots-three-outline"></i></span><span class="ma-nav-label">Lagi</span></button>
   </div></nav>
 
+  <!-- Manual bot Telegram (tab Lagi) -->
+  <div class="ma-helaian" id="helaianBot" role="dialog" aria-modal="true" aria-labelledby="botNama"><div class="ma-helaian-kotak">
+    <div class="ma-pemegang"></div>
+    <div class="ma-helaian-kepala"><span class="ma-ikon-m"><i class="ph-fill ph-telegram-logo"></i></span>
+      <div><h3 id="botNama"></h3><p id="botUsername"></p></div>
+      <button class="ma-ikon-btn" id="btnTutupBot" type="button" aria-label="Tutup"><i class="ph ph-x"></i></button></div>
+    <div class="ma-helaian-badan">
+      <a class="ma-btn ma-btn-kelabu ma-btn-penuh" id="botSimulasi" target="_blank" rel="noopener" hidden><i class="ph ph-play-circle"></i>Mula Simulasi</a>
+      <ol class="langkah-bot" id="botLangkah"></ol>
+    </div>
+    <div class="ma-helaian-kaki"><a class="ma-btn ma-btn-utama" id="botBuka" target="_blank" rel="noopener"><i class="ph ph-telegram-logo"></i>Mula Sembang</a></div>
+  </div></div>
+
   <!-- Lapisan sistem: halaman pembungkus dibuka di dalam aplikasi -->
   <div id="lapisan" class="lapisan" role="dialog" aria-modal="true" aria-labelledby="lapisanTajuk" hidden>
     <div class="lapisan-bar">
@@ -166,8 +184,8 @@
   </div>
 
   <script src="/assets/shell/kit-ui.js?v=1"></script>
-  <script src="/assets/shell/katalog.js?v=5"></script>
-  <script src="/assets/shell/shell.js?v=8"></script>
+  <script src="/assets/shell/katalog.js?v=6"></script>
+  <script src="/assets/shell/shell.js?v=9"></script>
   <!-- Kod log masuk SSO (?code=) untuk laman web + storan "ingat peranti" untuk semua sistem dalam aplikasi -->
   <script src="/sso-wrap.js?v=4"></script>
 </body>

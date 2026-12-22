@@ -131,3 +131,12 @@ button.nota-sso{width:100%;text-align:left;font:inherit;margin-top:0}
 .pintu-rangka{height:330px;margin:0;border-radius:var(--ma-r-xl)}
 .zon-pintu.sedia .pintu-rangka{display:none}
 .kumpulan.sistem-saya .ma-seksyen-kepala h2 i{color:var(--ma-kuning-tua)}
+
+/* Manual bot Telegram (tab Lagi) */
+#botSimulasi{margin-bottom:16px}
+#botSimulasi[hidden],#botBuka[hidden]{display:none}
+.langkah-bot{list-style:none;margin:0;padding:0;counter-reset:lb}
+.langkah-bot li{counter-increment:lb;position:relative;padding:3px 0 16px 42px;font-size:14px;line-height:1.55;color:var(--ma-teks-2)}
+.langkah-bot li::before{content:counter(lb);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ma-biru-lembut);color:var(--ma-biru);font-size:13px;font-weight:700}
+.langkah-bot li b{color:var(--ma-teks)}
+#menuBot .ma-menu-item{padding-top:9px;padding-bottom:9px;text-align:left}
