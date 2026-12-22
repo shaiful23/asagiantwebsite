@@ -192,8 +192,11 @@
     };
     if (segera === true) selesai(); else { L.classList.add('keluar'); setTimeout(selesai, 200); }
   }
+  // Jangan guna history.back() di sini: sejarah pelayar dikongsi dengan iframe, jadi ia boleh mengundurkan halaman
+  // DI DALAM sistem (Apps Script) dan memaparkan googleusercontent.com yang kosong, bukan menutup lapisan.
   $('btnTutupLapisan').addEventListener('click', function () {
-    if (history.state && history.state.lapisan) history.back(); else tutupLapisan();
+    if (history.state && history.state.lapisan) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
+    tutupLapisan();
   });
   window.addEventListener('popstate', function () { if (!$('lapisan').hidden) tutupLapisan(); });
   $('btnMuatLapisan').addEventListener('click', function () {
