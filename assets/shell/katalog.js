@@ -7,6 +7,7 @@
  * Tambah sistem baharu: tambah satu baris di sini (laluan halaman pembungkus yang sedia ada).
  *   k  = kategori: guru | portal | murid | dashboard | imbas | pentadbir
  *   w  = warna ikon: biru | merah | hijau | kuning | ungu
+ *   sorok = true -> tidak dipaparkan dalam "Sistem anda" (portal yang hanya senarai pautan ke sistem lain)
  *   atas = true -> buka di tetingkap sendiri (halaman yang enggan dibenamkan, cth. Konsol SSO)
  */
 window.SMKA_KATALOG = [
@@ -40,15 +41,17 @@ window.SMKA_KATALOG = [
   { p: '/pecutankimia-guru', x: 'AKfycbyOp9xHO-uYuiKmQXXF1iWDPyZfa-Ne0CrVyjuVg0totye5Uz4ykuz92yrsfmhwE7Cq3Q', n: 'Pecutan Kimia (Guru)', d: 'Dashboard guru', i: 'flask', k: 'guru', w: 'hijau' },
 
   // ---- Portal ----
+  // sorok: portal pelancar sahaja; setiap sistem di dalamnya sudah ada kad sendiri mengikut akses Pusat SSO.
+  // Portal Pengurusan kekal kerana manual dan pautan bot Telegram hanya ada di situ. e-Bidang ialah sistem penuh.
   { p: '/portalpengurusansmka', x: 'AKfycbztgIFJtZ-tvwya9mkcIw9gC6YLkbYdysFhxWC3ZQowNlNCDjddsy58ms_r8SLlB_zLyg', n: 'Portal Pengurusan', d: 'Pengurusan bersepadu', i: 'buildings', k: 'portal', w: 'biru' },
-  { p: '/portalbidang', x: 'AKfycbzg-Awbj3e4K_mFgIPTW0ELJAZS-gqn_0nx1IG9BCYYUwjnUXuYCdjAtaQOn3Xx7PrIeA', n: 'Bidang Kurikulum', d: 'Portal bidang kurikulum', i: 'book-bookmark', k: 'portal', w: 'ungu' },
+  { p: '/portalbidang', x: 'AKfycbzg-Awbj3e4K_mFgIPTW0ELJAZS-gqn_0nx1IG9BCYYUwjnUXuYCdjAtaQOn3Xx7PrIeA', n: 'Bidang Kurikulum', d: 'Portal bidang kurikulum', i: 'book-bookmark', k: 'portal', sorok: true, w: 'ungu' },
   { p: '/bidangbahasa', x: 'AKfycby-qz5gppYQs1HwIevqGnhYjJ3XAuWlZDIRdvfNCfxa9XK4xyyKXqXSYkOQSI84TXZClg', n: 'Bidang Bahasa', d: 'Portal bidang', i: 'globe-hemisphere-east', k: 'portal', w: 'merah' },
   { p: '/bidangsains&matematik', x: 'AKfycbxd1mZag4HrdlmpQkh_2ERUB6NbRXNuspYRAl0iokYLOn_UNejG1mRMNA86u5c3OZ3-', n: 'Bidang Sains & Matematik', d: 'Portal bidang', i: 'atom', k: 'portal', w: 'hijau' },
   { p: '/bidangkemanusiaan', x: 'AKfycbxifwp2H5Euzb0c-FB_fXY4HN5t7mo0-Y2tcW-9qx6ktLuXWDRyU842WrkL5Fq-vpBq', n: 'Bidang Kemanusiaan', d: 'Portal bidang', i: 'users', k: 'portal', w: 'kuning' },
   { p: '/bidangteknik&vokasional', x: 'AKfycbz100sp_J9jIwT0u-M6_XZVtRK0j7IG9YmVbk4ExVBPeaxKmVE8un8jWJS95DyfOKkV', n: 'Bidang Teknik & Vokasional', d: 'Portal VOTEK', i: 'lightning', k: 'portal', w: 'biru' },
-  { p: '/portalguru-perdana', x: 'AKfycbzz5-DklNCYThbtprKMBbOBoNVOwfxd53U4Ut2mhDNwe1BFVIwMLJgix0noEbd8OqfjTw', n: 'Portal Guru Perdana', d: 'Guru perdana', i: 'chalkboard', k: 'portal', w: 'biru' },
-  { p: '/portalppki', x: 'AKfycbwHZd6PeGcDtC1o66uwdL9YPip8ftlsjnRGznRQc8FCAZD_zL4ZLfxIuR5aQX7uufdb', n: 'Portal PPKI', d: 'Program pendidikan khas', i: 'heart', k: 'portal', w: 'merah' },
-  { p: '/portalgate', x: 'AKfycbztMPgeP5hrWbIdCoBnrn48vwTWP-4AM9zRQFA6jVMtUSEnFMVPr0-O920WnDFEX8jEWg', n: 'Portal GATE', d: 'Program GATE', i: 'star', k: 'portal', w: 'kuning' },
+  { p: '/portalguru-perdana', x: 'AKfycbzz5-DklNCYThbtprKMBbOBoNVOwfxd53U4Ut2mhDNwe1BFVIwMLJgix0noEbd8OqfjTw', n: 'Portal Guru Perdana', d: 'Guru perdana', i: 'chalkboard', k: 'portal', sorok: true, w: 'biru' },
+  { p: '/portalppki', x: 'AKfycbwHZd6PeGcDtC1o66uwdL9YPip8ftlsjnRGznRQc8FCAZD_zL4ZLfxIuR5aQX7uufdb', n: 'Portal PPKI', d: 'Program pendidikan khas', i: 'heart', k: 'portal', sorok: true, w: 'merah' },
+  { p: '/portalgate', x: 'AKfycbztMPgeP5hrWbIdCoBnrn48vwTWP-4AM9zRQFA6jVMtUSEnFMVPr0-O920WnDFEX8jEWg', n: 'Portal GATE', d: 'Program GATE', i: 'star', k: 'portal', sorok: true, w: 'kuning' },
 
   // ---- Murid ----
   { p: '/portalakademikpelajar', x: 'AKfycbx8_vFL0_P8ZM769GqMBWEpcBepOMBi89Af9e-yzTdAQoDOxrWONrWO9nMLm7kWO5AcSQ', n: 'Portal Akademik Pelajar', d: 'Keputusan & akademik', i: 'student', k: 'murid', w: 'biru' },
@@ -80,9 +83,8 @@ window.SMKA_KATALOG = [
 ];
 
 // Kategori yang dipaparkan dalam tab Aplikasi. Sistem guru/staf, portal dan dashboard SENGAJA tidak
-// dipaparkan (keputusan cikgu, 21 Dis 2026): guru & staf membuka sistem melalui Portal Guru di tab Utama,
-// yang menapis kad mengikut akses Pusat SSO. Entri di atas kekal untuk tajuk lapisan bila sistem dibuka
-// selepas log masuk SSO. Langkah seterusnya: tapis ikut akaun SSO.
+// dipaparkan secara statik (keputusan cikgu, 21 Dis 2026): kad guru & staf hanya muncul dalam "Sistem anda"
+// selepas log masuk di tab Aplikasi, mengikut akses Pusat SSO. Entri di atas membekalkan ikon dan tajuknya.
 window.SMKA_KATEGORI = [
   { k: 'murid', n: 'Murid', i: 'student' }
 ];
