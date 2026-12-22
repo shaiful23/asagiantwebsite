@@ -238,7 +238,7 @@
       var id = idGas(a.url), sama = KATALOG.filter(function (k) { return k.x && k.x === id; });
       it = sama.filter(function (k) { return /^(guru|portal|dashboard|pentadbir)$/.test(k.k); })[0] || sama[0] || null;
     }
-    return { sso: n, atas: !!(it && it.atas), n: String(a.nama || (it && it.n) || 'Sistem'), d: it ? it.d : 'Sistem sekolah', i: it ? it.i : 'squares-four', w: it ? it.w : 'biru', p: it ? it.p : '', x: it ? it.x : idGas(a.url) };
+    return { sso: n, atas: !!(it && it.atas), n: String(a.nama || (it && it.n) || 'Sistem'), d: it ? it.d : 'Sistem sekolah', i: it ? it.i : 'squares-four', w: it ? it.w : 'biru', p: it ? it.p : '', x: it ? it.x : idGas(a.url), sorok: !!(it && it.sorok) };
   }
   function bukaSso(n) {
     var a = senaraiSso[n], it = sistemSaya.filter(function (s) { return s.sso === n; })[0];
@@ -272,7 +272,7 @@
     else if (d.smka === 'apl-tinggi') { var h = Math.max(0, Math.min(1400, Number(d.h) || 0)); $('pintu').style.height = h + 'px'; $('zonPintu').classList.add('sedia'); }
     else if (d.smka === 'apl-sesi') {
       senaraiSso = d.masuk && Array.isArray(d.senarai) ? d.senarai.slice(0, 200).filter(function (a) { return a && typeof a.url === 'string'; }) : [];
-      sistemSaya = senaraiSso.map(petaSso);
+      sistemSaya = senaraiSso.map(petaSso).filter(function (s) { return !s.sorok; });
       binaSenarai();
       if (!d.masuk) { menunggu = {}; if ($('lapisan').hidden === false) tutupLapisan(true); if (d.mesej) KitUI.toast(String(d.mesej), 'ok'); }
       else KitUI.toast('Selamat datang, ' + String(d.nama || '').split(' ')[0] + '.', 'ok');
@@ -343,7 +343,11 @@
 
   /* ================= Mula ================= */
   binaCip(); binaSenarai(); binaImbas(); binaPentadbir(); kemasPasang();
-  var awal = { '#aplikasi': 'skrin-aplikasi', '#imbas': 'skrin-imbas', '#lagi': 'skrin-lagi' }[location.hash] || 'skrin-utama';
+  var SKRIN_HASH = { '#aplikasi': 'skrin-aplikasi', '#imbas': 'skrin-imbas', '#lagi': 'skrin-lagi' };
+  var awal = SKRIN_HASH[location.hash] || 'skrin-utama';
+  // Buang ?source=pwa supaya pautan /app#aplikasi dari laman web (tab Utama) hanya menukar skrin, bukan memuat semula aplikasi
+  if (/^\?source=(pwa|app)$/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { } }
+  window.addEventListener('hashchange', function () { if ($('lapisan').hidden) tukar(SKRIN_HASH[location.hash] || 'skrin-utama'); });
   // Pintasan manifest: /app?skrin=aplikasi
   var mSkrin = /[?&]skrin=(aplikasi|imbas|lagi)(?:&|$)/.exec(location.search);
   if (mSkrin) awal = 'skrin-' + mSkrin[1];
