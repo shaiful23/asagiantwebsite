@@ -331,7 +331,16 @@ const LOGO_SEKOLAH = [
   'Jggg=='
 ].join('');
 const P = new URLSearchParams(location.search);
-const TOKEN = P.get('token') || '', NAMA = P.get('nama') || '', EXEC = P.get('exec') || '';
+/* Dua cara dibuka:
+   1) dari e-Kehadiran — ?token&nama&exec (sesi guru);
+   2) imbas terus dari /hk — ?terus=1&k=KOD, guru dikenal pasti melalui token peranti berdaftar
+      (localStorage 'hk_peranti'). Alamat pelayan TETAP dalam cara ini; ?exec diabaikan supaya
+      token peranti tidak boleh dihantar ke alamat lain. */
+const TERUS = P.get('terus') === '1';
+const PERANTI = (() => { if (!TERUS) return null; try { const v = JSON.parse(localStorage.getItem('hk_peranti') || 'null'); return v && v.d ? v : null; } catch (e) { return null; } })();
+const KOD_TERUS = TERUS ? (P.get('k') || '').trim() : '';
+const EXEC_TERUS = 'https://script.google.com/macros/s/AKfycbyAZ1w461wI9FaNEMTc8gXGCgMHI65B6GuLUwWQHAG8Oqkbbb72gnPLRfWgZ1twAzWG/exec';
+const TOKEN = TERUS ? '' : P.get('token') || '', NAMA = TERUS ? (PERANTI ? PERANTI.nama : '') : P.get('nama') || '', EXEC = TERUS ? EXEC_TERUS : P.get('exec') || '';
 const $ = s => document.querySelector(s);
 document.getElementById('logo').src = LOGO_SEKOLAH;
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -345,7 +354,7 @@ function toast(m) { const t = document.createElement('div'); t.className = 'toas
       halaman ini digantikan dengan sistem e-Kehadiran (sesi log masuk dikekalkan).
    Hanya alamat smkasajaya.my atau script.google.com diterima (elak lencongan ke laman lain). */
 const ALAMAT_SAH = /^https:\/\/((www\.)?smkasajaya\.my|script\.google\.com)(\/|$)/i;
-const KEMBALI = [P.get('kembali'), EXEC, 'https://smkasajaya.my/ehadirpelajar'].find(u => u && ALAMAT_SAH.test(u));
+const KEMBALI = TERUS ? '/hk' : [P.get('kembali'), EXEC, 'https://smkasajaya.my/ehadirpelajar'].find(u => u && ALAMAT_SAH.test(u));
 let SUDAH_SIMPAN = false;
 function tutupPengimbas() {
   const borang = document.getElementById('skrinBorang');
@@ -357,11 +366,14 @@ function tutupPengimbas() {
   setTimeout(() => { if (!window.closed) location.replace(KEMBALI); }, 300);
 }
 
-if (!TOKEN || !EXEC || !/^https:\/\/script\.google(usercontent)?\.com\//.test(EXEC)) {
+/* Peranti belum berdaftar / dibatalkan → halaman pendaftaran (kod kelas dibawa bersama). */
+function keDaftar(kod) { location.replace('/hk?s=1' + (kod ? '&k=' + encodeURIComponent(kod) : '')); }
+if (TERUS && !PERANTI) { keDaftar(KOD_TERUS); throw new Error('Peranti belum berdaftar.'); }
+if ((!TOKEN && !PERANTI) || !EXEC || !/^https:\/\/script\.google(usercontent)?\.com\//.test(EXEC)) {
   $('#aksesTidakSah').classList.remove('hidden'); $('#skrinImbas').classList.add('hidden');
   throw new Error('Parameter URL tidak sah.');
 }
-$('#infoPengguna').textContent = NAMA ? 'Log masuk: ' + NAMA : 'Imbas QR Kelas';
+$('#infoPengguna').textContent = NAMA ? (TERUS ? 'Imbas terus: ' : 'Log masuk: ') + NAMA : 'Imbas QR Kelas';
 
 function jsonp(action, param, ms) {
   return new Promise((selesai, gagal) => {
@@ -371,7 +383,7 @@ function jsonp(action, param, ms) {
     window[cb] = d => { if (tamat) return; tamat = true; bersih(); selesai(d); };
     s.onerror = () => { if (tamat) return; tamat = true; bersih(); gagal(new Error('Gagal sambung ke pelayan.')); };
     const pemasa = setTimeout(() => { if (tamat) return; tamat = true; bersih(); gagal(new Error('Pelayan lambat memberi respons. Cuba lagi.')); }, ms || 20000);
-    let url = EXEC + '?apiAction=' + encodeURIComponent(action) + '&token=' + encodeURIComponent(TOKEN);
+    let url = EXEC + '?apiAction=' + encodeURIComponent(action) + (PERANTI ? '&d=' + encodeURIComponent(PERANTI.d) : '&token=' + encodeURIComponent(TOKEN));
     Object.keys(param || {}).forEach(k => { url += '&' + k + '=' + encodeURIComponent(param[k]); });
     s.src = url + '&callback=' + cb;
     document.body.appendChild(s);
@@ -414,13 +426,22 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => hentiKamera());
 
+/* Kod QR kelas: pautan https://smkasajaya.my/hk?k=KOD (semasa) atau KELAS:KOD (cetakan lama). '' jika bukan kod kelas. */
+function kodKelas(teks) {
+  if (/^KELAS:/i.test(teks)) return teks;
+  if (!/^https?:\/\/(www\.)?smkasajaya\.my\/hk(\.html)?\/?\?/i.test(teks)) return '';
+  let k = ''; try { k = (new URL(teks).searchParams.get('k') || '').trim(); } catch (e) { /* pautan rosak */ }
+  return k ? 'KELAS:' + k : '';
+}
 function diimbas(teks) {
   if (sibuk) return;
-  if (teks.toUpperCase().indexOf('KELAS:') !== 0) { $('#statusTeks').textContent = 'Kod QR ini bukan kod QR kelas e-Kehadiran.'; return; }
+  const kod = kodKelas(teks);
+  if (!kod) { $('#statusTeks').innerHTML = '<b style="color:var(--merah)">Kod QR ini bukan kod QR kelas e-Kehadiran.</b>'; return; }
   sibuk = true; hentiKamera();
   $('#statusTeks').innerHTML = '<span class="putar" style="border-color:rgba(30,59,209,.2);border-top-color:var(--biru)"></span> Mengesahkan kelas…';
-  jsonpUlang('imbasKelas', { kod: teks }).then(r => {
+  jsonpUlang('imbasKelas', { kod }).then(r => {
     sibuk = false;
+    if (PERANTI && r.kod === 'PERANTI') { try { localStorage.removeItem('hk_peranti'); } catch (e) { /* abaikan */ } keDaftar(kod.replace(/^KELAS:/i, '').split('|')[0]); return; }
     if (!r.success) { tunjukRalat(r.message); return; }
     DATA = r; lukisBorang();
   }).catch(e => { sibuk = false; tunjukRalat(e.message); });
@@ -520,7 +541,7 @@ $('#btnSimpan').onclick = () => {
     }).catch(e => { btn.disabled = false; btn.innerHTML = '<i class="ph-bold ph-floppy-disk"></i>Cuba Lagi'; toast(e.message); });
 };
 
-mulaKamera();
+if (KOD_TERUS) diimbas('KELAS:' + KOD_TERUS); else mulaKamera();
 </script>
 </body>
 </html>
