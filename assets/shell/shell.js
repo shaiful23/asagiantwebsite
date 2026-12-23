@@ -260,14 +260,52 @@
   /* ================= Log masuk guru & staf (Pusat SSO) =================
    * Iframe #pintu = website GAS ?page=aplikasi. Ia menyimpan token SSO dan menghantar ke sini hanya:
    *   apl-sedia / apl-tinggi {h} / apl-sesi {masuk, nama, senarai:[{nama,url,alias}]} / apl-pautan {id, url|tiket|ralat} / apl-toast {teks}
-   *   apl-bot {senarai|ralat} (manual bot untuk tab Lagi)
-   * Shell meminta: apl-buka {id, url} / apl-bot-minta / apl-keluar. Mesej diterima hanya dari kotak pasir Apps Script di dalam #pintu. */
+   *   apl-bot {senarai|ralat} (manual bot untuk tab Lagi) / apl-langkah {langkah, ic} / apl-ralat {teks} (log masuk gagal)
+   * Shell meminta: apl-masuk {ic, kl} / apl-lupa {ic} / apl-buka {id, url} / apl-bot-minta / apl-keluar. Mesej diterima hanya dari kotak pasir Apps Script di dalam #pintu. */
   var ASAL_GAS = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
   var pintuWin = null, pintuAsal = '', senaraiSso = [], sistemSaya = [], menunggu = {};
   function muatPintu() {
     var f = $('pintu');
     if (!f.getAttribute('src') && navigator.onLine) f.src = f.getAttribute('data-src');
   }
+  // Borang log masuk shell. Jika guru menekan butang sebelum #pintu siap dimuatkan, permintaan ditahan dalam memori
+  // dan dihantar sebaik sahaja 'apl-sedia' diterima. Kata laluan dihantar hanya kepada asal Apps Script #pintu.
+  var pintuSedia = false, tugasPintu = null, hadMasuk = 0, btnMasukAsal = $('btnMasuk').innerHTML;
+  function ralatMasuk(t) { var e = $('ralatMasuk'); e.lastElementChild.textContent = t || ''; e.hidden = !t; }
+  function sibukMasuk(on) {
+    var b = $('btnMasuk'); clearTimeout(hadMasuk); b.disabled = on; $('btnLupa').disabled = on;
+    b.innerHTML = on ? '<i class="ph ph-circle-notch ma-putar"></i>Sila tunggu…' : btnMasukAsal;
+    if (!on) tugasPintu = null;
+  }
+  function mintaPintu(d) {
+    if (!navigator.onLine) return ralatMasuk('Tiada sambungan internet.');
+    ralatMasuk(''); sibukMasuk(true); muatPintu();
+    if (pintuSedia) pintuWin.postMessage(d, pintuAsal); else tugasPintu = d;
+    hadMasuk = setTimeout(function () {
+      sibukMasuk(false); ralatMasuk('Tiada jawapan daripada pelayan. Sila cuba lagi.');
+      if (!pintuSedia) $('pintu').removeAttribute('src');    // muat semula pada cubaan seterusnya
+    }, 45000);
+  }
+  function langkahPintu(d) {
+    var log = d.langkah === 'l-masuk';
+    $('zonPintu').classList.toggle('guna-pintu', !log);
+    if (!log) { sibukMasuk(false); ralatMasuk(''); $('masukKl').value = ''; lihatKl(false); }
+    else if (d.ic) $('masukIc').value = String(d.ic).slice(0, 14);
+  }
+  function lihatKl(papar) {
+    $('masukKl').type = papar ? 'text' : 'password'; $('btnLihatKl').firstElementChild.className = 'ph ' + (papar ? 'ph-eye-slash' : 'ph-eye');
+    $('btnLihatKl').setAttribute('aria-label', papar ? 'Sorok kata laluan' : 'Papar kata laluan');
+  }
+  $('btnLihatKl').addEventListener('click', function () { lihatKl($('masukKl').type === 'password'); });
+  $('borangMasuk').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('btnMasuk').disabled) return;
+    var ic = $('masukIc').value.replace(/\D/g, ''), kl = $('masukKl').value;
+    if (ic.length !== 12) return ralatMasuk('Sila masukkan No. KP 12 digit.');
+    if (!kl) return ralatMasuk('Sila masukkan kata laluan.');
+    mintaPintu({ smka: 'apl-masuk', ic: ic, kl: kl });
+  });
+  $('btnLupa').addEventListener('click', function () { mintaPintu({ smka: 'apl-lupa', ic: $('masukIc').value }); });
   function dariPintu(ev) {
     var f = $('pintu'); if (!f.contentWindow || !ev.source) return false;
     // Apps Script membenamkan kod halaman 2 tingkat di bawah iframe (script.google.com -> sandboxFrame -> userHtmlFrame),
@@ -317,8 +355,13 @@
     if (!ASAL_GAS.test(ev.origin) || !dariPintu(ev)) return;
     var d = ev.data; if (!d || typeof d !== 'object' || typeof d.smka !== 'string') return;
     pintuWin = ev.source; pintuAsal = ev.origin;
-    if (d.smka === 'apl-sedia') { $('zonPintu').classList.add('sedia'); }
-    else if (d.smka === 'apl-tinggi') { var h = Math.max(0, Math.min(1400, Number(d.h) || 0)); $('pintu').style.height = h + 'px'; $('zonPintu').classList.add('sedia'); }
+    if (d.smka === 'apl-sedia') {
+      pintuSedia = true;
+      if (tugasPintu) { pintuWin.postMessage(tugasPintu, pintuAsal); tugasPintu = null; }
+    }
+    else if (d.smka === 'apl-langkah') langkahPintu(d);
+    else if (d.smka === 'apl-ralat') { sibukMasuk(false); ralatMasuk(String(d.teks || 'Log masuk gagal.')); }
+    else if (d.smka === 'apl-tinggi') { var h = Math.max(0, Math.min(1400, Number(d.h) || 0)); $('pintu').style.height = h + 'px'; }
     else if (d.smka === 'apl-sesi') {
       senaraiSso = d.masuk && Array.isArray(d.senarai) ? d.senarai.slice(0, 200).filter(function (a) { return a && typeof a.url === 'string'; }) : [];
       sistemSaya = senaraiSso.map(petaSso).filter(function (s) { return !s.sorok; });
@@ -393,6 +436,10 @@
     var s = $('splash'); s.classList.add('hilang'); setTimeout(function () { s.remove(); }, 450);
   }
   $('laman').addEventListener('load', sembunyiSplash);
+  // Sediakan sambungan log masuk lebih awal di belakang tabir, selepas laman Utama siap
+  $('laman').addEventListener('load', muatPintu);
+  setTimeout(muatPintu, 5000);
+  window.addEventListener('online', muatPintu);
   setTimeout(sembunyiSplash, navigator.onLine ? 8000 : 600);
 
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () { }); });

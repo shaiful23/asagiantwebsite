@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/assets/phosphor/regular.css">
   <link rel="stylesheet" href="/assets/phosphor/fill.css">
   <link rel="stylesheet" href="/assets/shell/kit-ui.css?v=1">
-  <link rel="stylesheet" href="/assets/shell/shell.css?v=5">
+  <link rel="stylesheet" href="/assets/shell/shell.css?v=6">
 </head>
 <body class="ma-apl shell di-utama">
 
@@ -57,10 +57,23 @@
     <section class="ma-skrin" id="skrin-aplikasi">
       <div class="ma-tajuk-skrin"><div><h1>Aplikasi</h1><p>Sistem digital SMK Asajaya</p></div></div>
 
-      <!-- Log masuk guru & staf (Pusat SSO). Iframe ini ialah halaman website GAS ?page=aplikasi; token sesi
-           kekal di dalamnya. Shell hanya menerima nama dan senarai sistem yang dibenarkan untuk memaparkan kad. -->
+      <!-- Log masuk guru & staf (Pusat SSO). Borang dilukis di sini supaya keluar serentak dengan halaman; butirannya
+           diserahkan terus kepada iframe #pintu (website GAS ?page=aplikasi) yang menghubungi Pusat SSO, dan tidak disimpan.
+           Token sesi kekal di dalam iframe. Kod Telegram, tukar kata laluan dan kad profil juga dipaparkan oleh iframe. -->
       <div class="zon-pintu" id="zonPintu">
-        <div class="ma-rangka pintu-rangka" id="pintuRangka"></div>
+        <form class="ma-kad kad-log" id="borangMasuk" method="post" onsubmit="return false" autocomplete="on" novalidate>
+          <span class="ma-eyebrow"><i class="ph-fill ph-chalkboard-teacher"></i>Guru &amp; staf</span>
+          <h2>Log masuk sekali</h2>
+          <p>Sistem yang anda ada akses akan dipaparkan di bawah. Ketik kad untuk masuk terus tanpa log masuk semula.</p>
+          <div class="kad-log-ralat" id="ralatMasuk" role="alert" hidden><i class="ph-fill ph-warning-circle"></i><span></span></div>
+          <div class="ma-medan"><label for="masukIc">No. Kad Pengenalan</label>
+            <div class="ma-input"><i class="ph ph-identification-card"></i><input id="masukIc" name="username" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="Tanpa sengkang"></div></div>
+          <div class="ma-medan"><label for="masukKl">Kata laluan</label>
+            <div class="ma-input"><i class="ph ph-lock-key"></i><input id="masukKl" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Kata laluan Pusat SSO">
+              <button type="button" class="lihat-kl" id="btnLihatKl" aria-label="Papar kata laluan"><i class="ph ph-eye"></i></button></div></div>
+          <button class="ma-btn ma-btn-utama ma-btn-penuh" id="btnMasuk" type="submit"><i class="ph ph-sign-in"></i>Log masuk</button>
+          <button type="button" class="pautan-lupa" id="btnLupa">Lupa kata laluan?</button>
+        </form>
         <iframe id="pintu" title="Log masuk guru dan staf" allow="clipboard-write"
           data-src="https://script.google.com/macros/s/AKfycbz2QrxnomP7KdRKV2rYEA1bUI5WZc9vD3wtgGqmSXxaGeKPoR9-_SkZwhbZkFBxB_H2/exec?page=aplikasi"></iframe>
       </div>
@@ -185,7 +198,7 @@
 
   <script src="/assets/shell/kit-ui.js?v=1"></script>
   <script src="/assets/shell/katalog.js?v=7"></script>
-  <script src="/assets/shell/shell.js?v=9"></script>
+  <script src="/assets/shell/shell.js?v=10"></script>
   <!-- Kod log masuk SSO (?code=) untuk laman web + storan "ingat peranti" untuk semua sistem dalam aplikasi -->
   <script src="/sso-wrap.js?v=4"></script>
 </body>
