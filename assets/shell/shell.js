@@ -343,7 +343,9 @@
       var id = idGas(a.url), sama = KATALOG.filter(function (k) { return k.x && k.x === id; });
       it = sama.filter(function (k) { return /^(guru|portal|dashboard|pentadbir)$/.test(k.k); })[0] || sama[0] || null;
     }
-    return { sso: n, atas: !!(it && it.atas), n: String(a.nama || (it && it.n) || 'Sistem'), d: it ? it.d : 'Sistem sekolah', i: it ? it.i : 'squares-four', w: it ? it.w : 'biru', p: it ? it.p : '', x: it ? it.x : idGas(a.url), g: it ? it.g || '' : '', turutan: it ? KATALOG.indexOf(it) : KATALOG.length, sorok: !!(it && it.sorok) };
+    // Alias pertama boleh jadi halaman murid (cth. e-Asrama); "Sistem anda" untuk staf, jadi guna penerangan entri stafnya
+    var staf = it && it.k === 'murid' && it.x ? KATALOG.filter(function (k) { return k.x === it.x && k.k === 'guru'; })[0] : null;
+    return { sso: n, atas: !!(it && it.atas), n: String(a.nama || (it && it.n) || 'Sistem'), d: it ? (staf || it).d : 'Sistem sekolah', i: it ? it.i : 'squares-four', w: it ? it.w : 'biru', p: it ? it.p : '', x: it ? it.x : idGas(a.url), g: it ? it.g || '' : '', turutan: it ? KATALOG.indexOf(it) : KATALOG.length, sorok: !!(it && it.sorok) };
   }
   function bukaSso(n) {
     var a = senaraiSso[n], it = sistemSaya.filter(function (s) { return s.sso === n; })[0];
