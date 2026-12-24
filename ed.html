@@ -7,12 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Imbas Terus — e-Disiplin SMK Asajaya</title>
 <link rel="icon" href="/icons/favicon-32.png">
-<link rel="preconnect" href="https://script.google.com">
-<link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,450,0..1,0&icon_names=arrow_back,badge,check_circle,close,cloud_done,cloud_off,error,gavel,how_to_reg,info,link_off,lock,open_in_new,photo_camera,progress_activity,qr_code_scanner,save,schedule,smartphone,touch_app,trending_up,verified_user,warning&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/assets/imbas/imbas.css?v=1">
 <style>
   :root{--ink:#13213F;--ink-2:#1C2E57;--blue:#2344B8;--blue-soft:#E7ECFB;--red:#C62828;--red-soft:#FBE9E9;--gold:#F4C430;--gold-soft:#FFF6D6;--green:#1E8E5A;--green-soft:#E3F4EC;--amber:#B87900;--amber-soft:#FFF1D6;--paper:#F3F5F9;--line:#DCE2EC;--line-2:#EBEFF5;--text:#18223A;--muted:#5B6479}
   *{box-sizing:border-box}
@@ -125,9 +120,14 @@
     <span class="pill" id="modPill" hidden></span>
     <button class="tutup" type="button" id="tutup" aria-label="Tutup dan kembali ke e-Disiplin" title="Tutup"><span class="ms">close</span></button>
   </header>
-  <main class="wrap" id="isi">
+  <main class="wrap">
+    <div id="isi">
     <div class="card center"><span class="ms big spin" style="color:var(--blue)">progress_activity</span><p class="muted">Memuatkan…</p></div>
+    </div>
+    <div id="giliran" role="status" aria-live="polite" hidden></div>
+    <div id="sedia" class="gl-sedia" hidden></div>
   </main>
+<script src="/assets/imbas/giliran.js?v=1"></script>
 <script>
 /* =========================================================================
    Imbas Terus e-Disiplin — dibuka oleh KAMERA ASAL telefon guru apabila kod QR
@@ -181,29 +181,14 @@ function ikatMod(selepas) { $$('#mods button').forEach(b => { b.onclick = () => 
 const terangMod = () => ({ PILIH: 'Kad murid dipaparkan — pilih <b>Catat kehadiran</b> atau <b>Rekod kesalahan</b>.', KEHADIRAN: 'Kehadiran direkod <b>serta-merta</b> sebaik kod QR diimbas — sesuai semasa bertugas di pintu pagar.', REKOD: 'Terus ke borang <b>rekod kesalahan</b> murid.' })[MOD];
 const bawah = () => '<div class="tip"><span class="ms">photo_camera</span><div>Untuk murid seterusnya, imbas kod QR dengan <b>kamera telefon</b> sekali lagi. Ramai murid? Guna <a href="/e-disiplinqrscanner.html?mod=' + (MOD === 'REKOD' ? 'REKOD' : 'KEHADIRAN') + '">imbas berterusan</a> — kamera kekal terbuka.</div></div>' + butangSelesai();
 
-/* ---- Baris gilir luar talian (dikongsi dengan pengimbas berterusan — kunci yang sama) */
-const LQ = (() => {
-  const K = 'edsp_luar_' + EXEC.split('/s/')[1].slice(0, 24);
-  const baca = () => ambil(K, []), sah = x => Date.now() - Date.parse(x.masa) < 3 * 86400000;
-  return {
-    baris: () => baca().filter(sah),
-    tambah: x => { const a = baca(); a.push(x); simpan(K, a); },
-    buang: id => simpan(K, baca().filter(x => x.id !== id)),
-    ada: (kod, hari) => baca().some(x => x.kod === kod && x.hari === hari),
-    kemas: () => simpan(K, baca().filter(sah))
-  };
-})();
-const hariIni = d => { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
-async function segerak() {
-  if (!P || !navigator.onLine) return 0;
-  LQ.kemas(); let n = 0;
-  for (const x of LQ.baris()) {
-    let r; try { r = await api('catatKehadiran', { kod: x.kod, masa: x.masa }, 15000); } catch (e) { break; }
-    if (!r.success && perantiMati(r.message)) break;
-    LQ.buang(x.id); if (r.success) { n++; notif(r); }
-  }
-  return n;
-}
+/* ---- Baris gilir luar talian (dikongsi dengan pengimbas berterusan: assets/imbas/giliran.js) */
+const G = GiliranImbas({
+  kunci: 'edsp_luar_' + EXEC.split('/s/')[1].slice(0, 24),
+  api: (aksi, p, ms) => P ? api(aksi, p, ms) : Promise.resolve({ success: false, kod: 'PERANTI' }),   // belum berdaftar: kekalkan imbasan
+  nama: () => P ? P.nama : '',
+  berjaya: (x, r) => notif(r),
+  ubah: () => G.papar($('#giliran'))
+});
 
 /* ---------------- 1. Pendaftaran peranti */
 async function daftar() {
@@ -219,7 +204,7 @@ async function daftar() {
     }
     if (!r.success) { const e = new Error(r.message); e.digunakan = r.digunakan; throw e; }
     if (lama && lama.d) jsonp(EXEC + '?apiAction=nyahdaftarPeranti&d=' + lama.d, 10000).catch(() => {});   // gantikan pendaftaran lama
-    P = { d: r.peranti, nama: r.nama, tamat: r.tamat }; simpan(KP, P); kepala(); bip(true);
+    P = { d: r.peranti, nama: r.nama, tamat: r.tamat }; simpan(KP, P); kepala(); bip(true); G.segerak(true);
     if (!ambil(KP, null)) { isi('<div class="hasil bad"><span class="ms">error</span><b>Pelayar ini tidak boleh menyimpan pendaftaran</b><small>Mod Peribadi (Private) atau tetapan "Sekat Semua Kuki" sedang aktif.</small></div><div class="tip"><span class="ms">info</span><div>Buka pautan ini dalam tab Safari biasa (bukan Peribadi), atau matikan Tetapan › Safari › <b>Sekat Semua Kuki</b>, kemudian jana kod baharu.</div></div>' + butangSelesai()); return; }
     isi('<div class="hasil ok"><span class="ms">verified_user</span><b>Telefon ini telah didaftarkan</b><small>' + esc(r.nama) + '</small><span class="st">Sah sehingga ' + esc(new Date(r.tamat).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })) + '</span></div>' +
       '<div class="card"><h2 style="margin:0 0 10px;font-size:16px">Cara guna</h2><div class="langkah">' +
@@ -259,7 +244,7 @@ function belumDaftar(adaKod) {
     try {
       const r = await jsonp(EXEC + '?apiAction=daftarPeranti&pin=' + pin + '&label=' + encodeURIComponent(labelPeranti()), 20000);
       if (!r.success) throw new Error(r.message);
-      P = { d: r.peranti, nama: r.nama, tamat: r.tamat }; simpan(KP, P); kepala(); bersihUrl();
+      P = { d: r.peranti, nama: r.nama, tamat: r.tamat }; simpan(KP, P); kepala(); bersihUrl(); G.segerak(true);
       if (!ambil(KP, null)) { b.disabled = false; msg.innerHTML = 'Pelayar ini tidak boleh menyimpan pendaftaran — mod <b>Peribadi</b> atau <b>Sekat Semua Kuki</b> aktif. Guna tab Safari biasa.'; return; }
       if (KOD) { KOD_AKTIF = KOD; MOD === 'KEHADIRAN' ? hadir(KOD) : cari(KOD); }        // teruskan imbasan tadi
       else { bip(true); utama(); }
@@ -283,24 +268,37 @@ function gagal(m) {
 
 async function hadir(kod) {
   muat('Mencatat kehadiran…');
-  const d = new Date();
-  if (navigator.onLine) {
-    try {
-      const r = await api('catatKehadiran', { kod }, 12000);
-      if (!r.success) return gagal(r.message);
-      bip(true); notif(r); return paparHadir(r);
-    } catch (e) { /* tiada talian — simpan */ }
+  const t = G.tambah(kod);                                             // simpan dahulu, kemudian hantar
+  if (t.status === 'gagal') {                                          // telefon tidak boleh menyimpan: terus ke pelayan atau beri amaran jelas
+    try { const r = await api('catatKehadiran', { kod }, 15000); if (!r.success) return gagal(r.message); bip(true); notif(r); return paparHadir(r); }
+    catch (e) { bip(false); return isi('<div class="hasil bad"><span class="ms">error</span><b>TIDAK DISIMPAN</b><small>Tiada internet dan telefon ini tidak boleh menyimpan imbasan (storan penuh atau mod Peribadi). Catat nama murid ini secara manual.</small></div>' + bawah()); }
   }
-  if (!LQ.ada(kod, hariIni(d))) LQ.tambah({ id: d.getTime().toString(36) + Math.random().toString(36).slice(2, 6), kod: kod, masa: d.toISOString(), hari: hariIni(d) });
+  const x = t.x;
+  const siap = h => {
+    if (h.jenis === 'OK') { notif(h.r); bip(true); paparHadir(h.r); return true; }
+    if (h.jenis === 'TOLAK') { G.buang(x.id); G.papar($('#giliran')); gagal(h.r.message); return true; }   // guru melihatnya sekarang
+    if (h.jenis === 'PERANTI') { gagal(h.r.message); return true; }
+    return false;
+  };
+  let janji = null;
+  if (G.talianBaik()) {
+    janji = G.hantar(x);
+    const h = await GiliranImbas.tunggu(janji, 6000);
+    if (h) { janji = null; if (siap(h)) return; }
+  }
   bip(true);
-  isi('<div class="hasil tunggu"><span class="ms">cloud_off</span><b>Disimpan luar talian</b><small>Kod …' + esc(kod.slice(-6)) + ' · ' + esc(d.toLocaleTimeString('en-GB', { hour12: false })) + '</small><span class="st">' + LQ.baris().length + ' imbasan tertangguh</span></div>' +
-    '<div class="tip warn"><span class="ms">info</span><div>Tiada internet. Imbasan disimpan dalam telefon dan akan dihantar sendiri bila halaman ini atau pengimbas e-Disiplin dibuka semula dengan talian. Masa sebenar imbasan dikekalkan.</div></div>' + bawah());
+  const d = new Date(x.masa);
+  isi('<div class="hasil tunggu" id="simpanan"><span class="ms">' + (janji ? 'cloud_upload' : 'cloud_off') + '</span><b>Disimpan dalam telefon</b><small>Kod …' + esc(kod.slice(-6)) + ' · ' + esc(d.toLocaleTimeString('en-GB', { hour12: false })) + (t.status === 'ada' ? ' · sudah diimbas tadi' : '') + '</small><span class="st">Belum disahkan pelayan</span></div>' +
+    '<div class="tip warn"><span class="ms">info</span><div>' + (janji ? 'Talian perlahan. Imbasan masih dihantar; cikgu boleh terus imbas murid seterusnya.' : 'Pelayan tidak dapat dihubungi. Imbasan dihantar sendiri bila halaman ini atau pengimbas e-Disiplin dibuka dengan internet.') + ' Masa sebenar imbasan dikekalkan.</div></div>' + bawah());
+  if (janji) janji.then(h => { if ($('#simpanan') && h.jenis !== 'PUTUS') siap(h); });
 }
 function paparHadir(r) {
   const cls = r.sudahDicatat ? 'sedia' : r.status === 'LEWAT' ? 'lewat' : 'ok';
-  isi('<div class="hasil ' + cls + '"><span class="ms">' + (r.sudahDicatat ? 'check_circle' : r.status === 'LEWAT' ? 'schedule' : 'how_to_reg') + '</span><b>' + esc(r.nama) + '</b><small>' + esc(r.tingkatan + ' ' + r.kelas) + ' · ' + esc(r.masa) + '</small><span class="st">' + (r.sudahDicatat ? 'Sudah dicatat hari ini' : r.status === 'LEWAT' ? 'LEWAT' : 'HADIR') + '</span></div>' +
+  isi('<div class="hasil ' + cls + '"><span class="ms">' + (r.sudahDicatat ? 'check_circle' : r.status === 'LEWAT' ? 'schedule' : 'how_to_reg') + '</span><b>' + esc(r.nama) + '</b><small>' + esc(r.tingkatan + ' ' + r.kelas) + ' · ' + esc(r.masa) + '</small><span class="st">' + (r.dibetulkan ? 'Masa dibetulkan · ' + (r.status === 'LEWAT' ? 'LEWAT' : 'HADIR') : r.sudahDicatat ? 'Sudah dicatat hari ini' : r.status === 'LEWAT' ? 'LEWAT' : 'HADIR') + '</span></div>' +
     (r.lewatKe > 1 ? '<div class="tip warn"><span class="ms">trending_up</span><div>Lewat kali ke-<b>' + r.lewatKe + '</b> bulan ini.</div></div>' : '') +
     ((r.rekodKesalahanDicipta || r.rekodDemeritDicipta) ? '<div class="tip warn"><span class="ms">gavel</span><div>Kesalahan "lewat" telah direkod secara automatik.</div></div>' : '') +
+    (r.semakRekodLewat ? '<div class="tip warn"><span class="ms">warning</span><div>Murid ini sebenarnya hadir awal, tetapi rekod kesalahan "lewat" automatik sudah wujud. Sila semak dan padam dalam e-Disiplin.</div></div>' : '') +
+    (r.bezaJam ? '<div class="tip warn"><span class="ms">schedule</span><div>Jam telefon ini berbeza ' + Math.abs(r.bezaJam) + ' minit. Masa rekod telah dibetulkan; sila tetapkan jam telefon kepada automatik.</div></div>' : '') +
     '<div class="card">' + pilihMod() + '<button class="btn" type="button" id="keK"><span class="ms">gavel</span>Rekod kesalahan untuk murid ini</button></div>' + bawah());
   ikatMod();
   $('#keK').onclick = () => cari(KOD_AKTIF, true);
@@ -378,20 +376,19 @@ function borang() {
 
 /* ---------------- 4. Laman utama peranti (tiada kod) */
 function utama() {
-  const n = LQ.baris().length;
   isi('<div class="card"><div class="murid" style="margin-bottom:12px"><span class="av"><span class="ms">verified_user</span></span><div style="min-width:0"><b style="display:block;font-weight:500">Telefon ini berdaftar</b><small>' + esc(P.nama) + (P.tamat ? ' · sah hingga ' + esc(new Date(P.tamat).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' })) : '') + '</small></div></div>' +
     '<p class="sm" style="margin:0 0 12px">Imbas kad QR murid dengan <b>aplikasi kamera</b> telefon — halaman ini akan terbuka dan merekod terus.</p>' + pilihMod() + '<p class="sm muted" id="modTerang" style="margin:0">' + terangMod() + '</p></div>' +
-    (n ? '<div class="tip warn" id="tq"><span class="ms">cloud_off</span><div>' + n + ' imbasan luar talian sedang dihantar…</div></div>' : '') +
     '<div class="card stack"><a class="btn primary" href="/e-disiplinqrscanner.html?mod=KEHADIRAN"><span class="ms">how_to_reg</span>Imbas berterusan — kehadiran</a><a class="btn" href="/e-disiplinqrscanner.html?mod=REKOD"><span class="ms">gavel</span>Imbas berterusan — kesalahan</a>' +
     butangSelesai() + '<button class="btn" type="button" id="nyah" style="color:var(--red)"><span class="ms">link_off</span>Nyahdaftar telefon ini</button></div>');
   ikatMod(() => { $('#modTerang').innerHTML = terangMod(); });
   $('#nyah').onclick = () => {
+    const baki = G.tertangguh().length;
+    if (baki && !confirm('Ada ' + baki + ' imbasan yang belum dihantar. Jika diteruskan, imbasan kekal dalam telefon tetapi hanya dihantar selepas telefon ini didaftarkan semula. Teruskan?')) return;
     if (!confirm('Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui e-Disiplin untuk merekod lagi.')) return;
     const d = P.d; P = null; simpan(KP, null); kepala();
     jsonp(EXEC + '?apiAction=nyahdaftarPeranti&d=' + d, 10000).catch(() => {});
     belumDaftar(false);
   };
-  if (n) segerak().then(k => { const t = $('#tq'); if (t) t.innerHTML = '<span class="ms">cloud_done</span><div>' + k + ' imbasan luar talian dihantar.' + (LQ.baris().length ? ' Baki ' + LQ.baris().length + ' akan dicuba lagi.' : '') + '</div>'; });
   api('statusPeranti', {}, 15000).then(r => { if (!r.success && perantiMati(r.message)) gagal(r.message); }).catch(() => {});
 }
 
@@ -422,9 +419,11 @@ else if (!P && KOD && IOS && q.get('s') !== '1') {
 else if (!P) belumDaftar(!!KOD);
 else if (KOD) {
   KOD_AKTIF = KOD;
-  (MOD === 'KEHADIRAN' ? hadir(KOD) : cari(KOD)).then(() => { if (LQ.baris().length) segerak(); });
+  MOD === 'KEHADIRAN' ? hadir(KOD) : cari(KOD);
 }
 else utama();
+G.mula();
+if (P) { const s = () => G.paparSedia($('#sedia')); s(); if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', s); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});   // supaya halaman ini boleh dibuka luar talian
 </script>
 </body>

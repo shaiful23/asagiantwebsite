@@ -243,7 +243,7 @@
     var it = opsyen.item || (gas ? null : cariItem(laluan));
     // Halaman yang enggan dibenamkan (cth. Konsol SSO): buka dalam tetingkap yang sama, dengan bar kembali ke /app
     if (it && it.atas) { location.href = laluan + (laluan.indexOf('?') < 0 ? '?' : '&') + 'dari=app'; return; }
-    if (!navigator.onLine && !/^\/(ed|ea)(\?|$)/.test(laluan)) { KitUI.toast('Tiada sambungan internet.', 'ralat'); return; }
+    if (!navigator.onLine && !/^\/ed(\?|$)/.test(laluan)) { KitUI.toast('Tiada sambungan internet.', 'ralat'); return; }
     if (!gas && !opsyen.item) catatTerkini(laluan.split('?')[0]);
 
     var L = $('lapisan'), badan = L.querySelector('.lapisan-badan');
