@@ -4,7 +4,7 @@
  * dari Google Apps Script (tidak dicache) supaya maklumat sentiasa terkini.
  * Naikkan nombor versi bila fail di folder ini diubah.
  */
-const CACHE = 'smka-shell-v15';
+const CACHE = 'smka-shell-v16';
 const SHELL = [
   './',
   './index.html',
@@ -12,12 +12,12 @@ const SHELL = [
   './assets/shell/kit-ui.css?v=1',
   './assets/shell/shell.css?v=8',
   './assets/shell/kit-ui.js?v=1',
-  './assets/shell/katalog.js?v=10',
-  './assets/shell/shell.js?v=15',
-  // Imbasan QR e-Disiplin dan e-Kehadiran: mesti lengkap supaya kamera berfungsi tanpa internet
+  './assets/shell/katalog.js?v=11',
+  './assets/shell/shell.js?v=16',
+  // Imbasan QR e-Disiplin, e-Kehadiran dan e-Asrama: mesti lengkap supaya kamera berfungsi tanpa internet
   './ed',
   './e-disiplinqrscanner',
-  './assets/imbas/giliran.js?v=2',
+  './assets/imbas/giliran.js?v=3',
   './assets/imbas/imbas.css?v=1',
   './assets/imbas/html5-qrcode-2.3.8.min.js',
   './assets/imbas/ikon.woff2',
@@ -25,9 +25,13 @@ const SHELL = [
   // e-Kehadiran kelas
   './hk',
   './kehadiranqrscanner',
-  './assets/imbas/kelas-luar.js?v=1',
+  './assets/imbas/kelas-luar.js?v=2',
   './assets/imbas/kelas-luar.css?v=1',
   './assets/imbas/plus-jakarta-sans-latin.woff2',
+  // e-Asrama
+  './ea',
+  './e-asramaqrscanner',
+  './assets/imbas/asrama-luar.js?v=1',
   './assets/phosphor/regular.css',
   './assets/phosphor/fill.css',
   './assets/phosphor/Phosphor.woff2',
@@ -43,7 +47,7 @@ const SHELL = [
 // Kunci cache halaman: tanpa ?query dan tanpa .html (/ed.html dan /ed ialah halaman yang sama)
 const kunciHalaman = (p) => { p = p.replace(/\.html$/, ''); return p === '/' || p === '/index' ? './index.html' : p; };
 // WiFi ada tetapi internet mati: rangkaian boleh tergantung lama. Halaman ini guna salinan selepas 4 saat.
-const SEGERA = /^\/(app|ed|e-disiplinqrscanner|hk|kehadiranqrscanner)$/;
+const SEGERA = /^\/(app|ed|e-disiplinqrscanner|hk|kehadiranqrscanner|ea|e-asramaqrscanner)$/;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

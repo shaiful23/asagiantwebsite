@@ -1,6 +1,7 @@
 /* =========================================================================
    Baris gilir imbasan luar talian. Lalai: e-Disiplin (ed.html dan e-disiplinqrscanner.html).
    e-Kehadiran kelas menggunakannya melalui kelas-luar.js dengan opsyen hantarApa, teks, fail, sedia, kekal dan buka.
+   e-Asrama menggunakannya melalui asrama-luar.js dengan opsyen hantarApa, teks, fail dan kekal.
    Peraturan:
    - Setiap imbasan disimpan dalam telefon DAHULU, kemudian dihantar.
    - Imbasan hanya dipadam selepas pelayan mengesahkan ia diterima.
@@ -8,13 +9,14 @@
    - Yang disimpan hanya kod QR, masa dan nama guru pengimbas; bukan nama atau No. KP murid.
    Entri: { id, kod, masa (ISO), hari, oleh, cuba, sebab }  (sebab = perlu semakan)
    e-Kehadiran menambah: { nama, data, simpan, belum }  (belum = kelas dan masa sahaja, murid belum ditanda)
+   e-Asrama menambah: { jenis }  (CheckOut = pulang, CheckIn = kembali)
    ========================================================================= */
 window.GiliranImbas = function (opsyen) {
   'use strict';
   var K = opsyen.kunci, KP = K + '_putus', HARI = 14, HAD_CUBA = 5;
   var menyegerak = false, mati = '', gagal = 0, cubaSemula = 0, terbang = {};
   var T = { benda: 'imbasan', tolak: 'Imbasan ini tidak diterima. Semak kad murid, kemudian cuba semula atau padam.', padam: 'Padam imbasan ini? Kehadiran murid ini tidak akan direkod.',
-    lama: 'Rekod kehadiran murid ini secara manual jika perlu.', daftar: 'Daftar semula melalui e-Disiplin › Kamera telefon.', tajuk: function (x) { return 'Kod ' + x.kod; } };
+    lama: 'Rekod kehadiran murid ini secara manual jika perlu.', daftar: 'Daftar semula melalui e-Disiplin › Kamera telefon.', tiket: 'Tutup halaman ini dan buka semula Mula imbas dari e-Disiplin.', tajuk: function (x) { return 'Kod ' + x.kod; } };
   Object.keys(opsyen.teks || {}).forEach(function (k) { T[k] = opsyen.teks[k]; });
   var hantarApa = opsyen.hantarApa || function (x) { return ['catatKehadiran', { kod: x.kod, masa: x.masa, tk: new Date().toISOString() }]; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -113,7 +115,7 @@ window.GiliranImbas = function (opsyen) {
     if (!el) return;
     var t = tertangguh(), l = lain(), s = semakan(), bl = belum(), h = '', on = navigator.onLine;
     if (t.length && mati) h += '<div class="luar bad"><span class="ms">lock_clock</span><div class="grow"><b>' + t.length + ' ' + T.benda + ' belum dihantar</b>' + (mati === 'PERANTI'
-      ? 'Telefon ini tidak lagi berdaftar. ' + T.daftar : 'Tiket pengimbas telah tamat. Tutup halaman ini dan buka semula Mula imbas dari e-Disiplin.') + ' Data kekal dalam telefon dan dihantar selepas itu.</div></div>';
+      ? 'Telefon ini tidak lagi berdaftar. ' + T.daftar : 'Tiket pengimbas telah tamat. ' + T.tiket) + ' Data kekal dalam telefon dan dihantar selepas itu.</div></div>';
     else if (t.length) h += '<div class="luar"><span class="ms">' + (on ? 'cloud_upload' : 'cloud_off') + '</span><div class="grow"><b>' + t.length + ' ' + T.benda + ' disimpan, belum disahkan</b>' +
       (on ? 'Dihantar sendiri selagi halaman ini terbuka.' : 'Tiada internet. Buka semula halaman ini bila internet pulih.') + '</div><button type="button" data-gl="hantar"' + (on && !menyegerak ? '' : ' disabled') + '>' + (menyegerak ? 'Menghantar…' : 'Hantar sekarang') + '</button></div>';
     if (l.length) h += '<div class="luar"><span class="ms">info</span><div class="grow"><b>' + l.length + ' ' + T.benda + ' oleh ' + esc(l[0].oleh) + '</b>Belum dihantar kerana telefon ini kini digunakan oleh guru lain.</div><button type="button" data-gl="ambil">Hantar atas nama saya</button></div>';
@@ -139,7 +141,7 @@ window.GiliranImbas = function (opsyen) {
   async function sediaOffline() {
     try {
       if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
-      var perlu = opsyen.fail || ['/ed', '/e-disiplinqrscanner', '/assets/imbas/giliran.js?v=2', '/assets/imbas/imbas.css?v=1', '/assets/imbas/html5-qrcode-2.3.8.min.js', '/assets/imbas/ikon.woff2'];
+      var perlu = opsyen.fail || ['/ed', '/e-disiplinqrscanner', '/assets/imbas/giliran.js?v=3', '/assets/imbas/imbas.css?v=1', '/assets/imbas/html5-qrcode-2.3.8.min.js', '/assets/imbas/ikon.woff2'];
       var ada = await Promise.all(perlu.map(function (u) { return caches.match(u); }));
       return ada.every(Boolean);
     } catch (e) { return false; }
