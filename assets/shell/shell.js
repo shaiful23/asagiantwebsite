@@ -3,13 +3,13 @@
  * - Sistem dibuka dalam "lapisan" (iframe halaman pembungkus smkasajaya.my/<halaman>). Halaman pembungkus
  *   itu sendiri memuatkan sistem Apps Script dan mengendalikan log masuk SSO seperti biasa.
  * - Shell tidak menyimpan atau membaca sebarang data murid/staf. Storan tempatan hanya menyimpan
- *   senarai laluan halaman yang baru dibuka (contoh "/teachin").
+ *   senarai laluan halaman yang baru dibuka (contoh "/teachin") dan kumpulan kad mana yang dibuka/ditutup.
  */
 (function () {
   'use strict';
   var VERSI = '1.0 (Dis 2026)';
   var KATALOG = window.SMKA_KATALOG || [], KATEGORI = window.SMKA_KATEGORI || [], KUMPULAN = window.SMKA_KUMPULAN || [];
-  var KUNCI_TERKINI = 'smka-app-terkini';
+  var KUNCI_TERKINI = 'smka-app-terkini', KUNCI_LIPAT = 'smka-app-kumpulan';
   var $ = function (id) { return document.getElementById(id); };
   var dipasang = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -93,12 +93,31 @@
       var isi = item.filter(function (it) { return k.g ? it.g === k.g : dikenal.indexOf(it.g) < 0; })
         .sort(function (a, b) { return a.turutan - b.turutan || a.sso - b.sso; });
       if (!isi.length) return;
-      var sek = document.createElement('section'); sek.className = 'sub-kumpulan';
-      var h = document.createElement('h3'), i = document.createElement('i'), n = document.createElement('span'), b = document.createElement('small');
-      i.className = 'ph ph-' + k.i; n.textContent = k.n; b.textContent = isi.length; b.setAttribute('aria-label', isi.length + ' sistem');
-      h.appendChild(i); h.appendChild(n); h.appendChild(b);
-      sek.appendChild(h); sek.appendChild(gridApl(isi)); s.appendChild(sek);
+      s.appendChild(seksyenLipat(k.g || 'lain', k.n, k.i, isi));
     });
+  }
+  // Seksyen dengan tajuk yang boleh dibuka/ditutup. Pilihan diingat pada peranti ini (kunci kumpulan sahaja, tiada data pengguna);
+  // sebelum dipilih: tertutup di telefon, terbuka di komputer. Semasa mencari, semua hasil sentiasa terbuka.
+  function bacaLipat() { try { var o = JSON.parse(localStorage.getItem(KUNCI_LIPAT) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function seksyenLipat(kunci, nama, ik, isi) {
+    var pilihan = bacaLipat()[kunci], mencari = !!normal($('cari').value);
+    var buka = mencari || (typeof pilihan === 'boolean' ? pilihan : matchMedia('(min-width:900px)').matches);
+    var sek = document.createElement('section'); sek.className = 'sub-kumpulan';
+    var h = document.createElement('h3'), t = document.createElement('button');
+    var i = document.createElement('i'), n = document.createElement('span'), b = document.createElement('small'), p = document.createElement('i');
+    t.type = 'button'; i.className = 'ph ph-' + ik; n.textContent = nama; b.textContent = isi.length; p.className = 'ph ph-caret-down panah-lipat';
+    b.setAttribute('aria-label', isi.length + ' sistem');
+    [i, n, b, p].forEach(function (x) { t.appendChild(x); });
+    var g = gridApl(isi); g.id = 'kumpulan-' + kunci; t.setAttribute('aria-controls', g.id);
+    var set = function (on) { t.setAttribute('aria-expanded', on ? 'true' : 'false'); g.hidden = !on; };
+    set(buka);
+    t.addEventListener('click', function () {
+      var on = g.hidden; set(on);
+      if (normal($('cari').value)) return;                   // tutup/buka semasa mencari tidak diingat
+      try { var o = bacaLipat(); o[kunci] = on; localStorage.setItem(KUNCI_LIPAT, JSON.stringify(o)); } catch (e) { }
+    });
+    h.appendChild(t); sek.appendChild(h); sek.appendChild(g);
+    return sek;
   }
   function binaSenarai() {
     var q = normal($('cari').value), w = $('senaraiAplikasi'), ada = 0;
@@ -109,11 +128,13 @@
     if (sistemSaya.length) kumpulan.push({ n: 'Sistem anda', i: 'key', kelas: 'sistem-saya', item: sistemSaya.filter(padan) });
     var kats = KATEGORI.length < 2 ? KATEGORI : KATEGORI.filter(function (c) { return c.k === kategoriAktif; });
     if (q) kats = kats.concat([{ k: 'imbas', n: 'Imbas', i: 'qr-code' }]);     // carian juga merangkumi halaman Imbas
-    kats.forEach(function (c) { kumpulan.push({ n: c.n, i: c.i, item: KATALOG.filter(function (it) { return it.k === c.k && padan(it); }) }); });
+    kats.forEach(function (c) { kumpulan.push({ k: c.k, n: c.n, i: c.i, item: KATALOG.filter(function (it) { return it.k === c.k && padan(it); }) }); });
     kumpulan.forEach(function (c) {
       if (!c.item.length) return;
       ada += c.item.length;
       var s = document.createElement('div'); s.className = 'kumpulan ' + (c.kelas || '');
+      // Selepas log masuk, seksyen lain (Murid) juga boleh dilipat supaya kad guru tidak tenggelam; murid tanpa log masuk nampak seperti biasa
+      if (sistemSaya.length && !c.kelas) { s.appendChild(seksyenLipat(c.k, c.n, c.i, c.item)); w.appendChild(s); return; }
       var h = document.createElement('div'); h.className = 'ma-seksyen-kepala';
       var h2 = document.createElement('h2'); var hi = document.createElement('i'); hi.className = 'ph ph-' + c.i; h2.appendChild(hi);
       h2.appendChild(document.createTextNode(c.n)); h.appendChild(h2);
