@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0B1D6B">
 <title>Imbas QR Kelas — e-Kehadiran SMK Asajaya</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<!-- Semua fail dihos sendiri supaya halaman terbuka tanpa internet (lihat SHELL dalam sw.js) -->
+<link rel="stylesheet" href="/assets/phosphor/regular.css">
+<link rel="stylesheet" href="/assets/phosphor/fill.css">
+<link rel="stylesheet" href="/assets/imbas/imbas.css?v=1">
+<link rel="stylesheet" href="/assets/imbas/kelas-luar.css?v=1">
+<script src="/assets/imbas/html5-qrcode-2.3.8.min.js"></script>
+<script src="/assets/imbas/giliran.js?v=2"></script>
+<script src="/assets/imbas/kelas-luar.js?v=1"></script>
 <style>
   :root { --navy-900:#060E3D; --navy-800:#081350; --navy-700:#0B1D6B; --biru:#1E3BD1; --biru-lembut:#E8EDFF; --merah:#D9141B; --merah-lembut:#FDE8E9;
     --kuning:#F6D20F; --kuning-lembut:#FFF8D6; --ungu:#5B1F8C; --ungu-lembut:#F1E8FA; --hijau:#16A34A; --hijau-lembut:#DCFCE7;
@@ -24,7 +26,7 @@
   header .baris { display:flex; align-items:center; gap:12px; max-width:1100px; margin:0 auto; }
   header img { width:42px; height:42px; border-radius:50%; background:#fff; padding:2px; }
   header b { display:block; font-size:15px; letter-spacing:.03em; } header small { opacity:.75; font-size:12px; }
-  header .teks { flex:1; min-width:0; } header .teks small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  header .teks { flex:1; min-width:0; } header .teks small { display:block; overflow-wrap:break-word; }
   .btn-tutup { flex-shrink:0; display:inline-flex; align-items:center; gap:6px; min-height:44px; min-width:44px; padding:0 14px; border-radius:12px; border:1.5px solid rgba(255,255,255,.35);
     background:rgba(255,255,255,.12); color:#fff; font:inherit; font-weight:800; font-size:13px; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
   .btn-tutup:active { background:rgba(255,255,255,.25); } .btn-tutup i { font-size:18px; }
@@ -57,7 +59,7 @@
   .murid.tidak { border-color:#F8B4B6; background:#FFF7F7; }
   .murid .atas { display:flex; align-items:center; gap:10px; }
   .avatar { width:36px; height:36px; border-radius:50%; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:12px; object-fit:cover; background:linear-gradient(135deg,var(--biru),var(--ungu)); }
-  .murid .nama { flex:1; min-width:0; font-weight:700; font-size:13px; line-height:1.3; } .murid .nama small { display:block; color:var(--merah); font-weight:600; font-size:11px; }
+  .murid .nama { flex:1; min-width:0; overflow-wrap:break-word; font-weight:700; font-size:13px; line-height:1.3; } .murid .nama small { display:block; color:var(--merah); font-weight:600; font-size:11px; }
   .togol { position:relative; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#166534; cursor:pointer; }
   .togol input { position:absolute; opacity:0; } .togol .landas { width:44px; height:25px; border-radius:25px; background:var(--hijau); position:relative; transition:background .15s; }
   .togol .landas::after { content:''; position:absolute; top:3px; left:22px; width:19px; height:19px; border-radius:50%; background:#fff; transition:left .15s; box-shadow:0 1px 3px rgba(0,0,0,.25); }
@@ -69,6 +71,8 @@
   .hasil { text-align:center; padding:26px 16px; } .hasil i.besar { font-size:56px; } .hasil h3 { margin:8px 0 4px; font-size:19px; }
   .cip { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800; margin:3px; }
   .c-hijau { background:var(--hijau-lembut); color:#166534; } .c-merah { background:var(--merah-lembut); color:#A30F14; } .c-kuning { background:var(--kuning-lembut); color:#854D0E; } .c-biru { background:var(--biru-lembut); color:var(--navy-700); }
+  .hasil .btn { margin-top:8px; } #btnLuar { white-space:normal; }
+  #skrinBorang:not(.hidden) ~ #giliran, #skrinBorang:not(.hidden) ~ #sedia { display:none; }   /* semasa mengisi borang, jangan ganggu */
   .toast { position:fixed; left:50%; top:80px; transform:translateX(-50%); z-index:30; background:var(--merah); color:#fff; padding:11px 16px; border-radius:12px; font-weight:700; box-shadow:0 12px 30px rgba(0,0,0,.25); max-width:92vw; }
 </style>
 </head>
@@ -91,14 +95,17 @@
     <p class="sub">Halakan kamera ke kod QR yang ditampal di dalam kelas.</p>
     <div id="qr-reader"></div>
     <p id="statusTeks">Menghidupkan kamera…</p>
+    <button type="button" id="btnLuar" class="btn hantu penuh hidden" style="margin-top:10px"></button>
     <div class="baris-manual"><input id="kodManual" class="input" placeholder="Atau taip kod kelas (cth: 5ALP)"><button id="btnManual" class="btn hantu"><i class="ph ph-arrow-right"></i></button></div>
   </section>
 
   <section id="skrinBorang" class="hidden"></section>
   <section id="skrinHasil" class="kad hidden"></section>
+  <div id="giliran" hidden></div>
+  <div id="sedia" class="gl-sedia" hidden></div>
 </main>
 <div id="barBawah" class="bar-bawah hidden"><div class="dalam"><div class="kira"><b id="kHadir">0</b> hadir · <b id="kTidak" style="color:#FCA5A5">0</b> tidak</div>
-  <button id="btnSimpan" class="btn kuning"><i class="ph-bold ph-floppy-disk"></i>Simpan Kehadiran</button></div></div>
+  <button id="btnSimpan" class="btn kuning"><i class="ph-fill ph-floppy-disk"></i>Simpan Kehadiran</button></div></div>
 
 <script>
 /* =========================================================================
@@ -338,6 +345,7 @@ const P = new URLSearchParams(location.search);
       token peranti tidak boleh dihantar ke alamat lain. */
 const TERUS = P.get('terus') === '1';
 const PERANTI = (() => { if (!TERUS) return null; try { const v = JSON.parse(localStorage.getItem('hk_peranti') || 'null'); return v && v.d ? v : null; } catch (e) { return null; } })();
+const ID_ENTRI = TERUS ? P.get('e') || '' : '';                       // dari /hk: buka rekod yang tersimpan dalam telefon
 const KOD_TERUS = TERUS ? (P.get('k') || '').trim() : '';
 const EXEC_TERUS = 'https://script.google.com/macros/s/AKfycbyAZ1w461wI9FaNEMTc8gXGCgMHI65B6GuLUwWQHAG8Oqkbbb72gnPLRfWgZ1twAzWG/exec';
 const TOKEN = TERUS ? '' : P.get('token') || '', NAMA = TERUS ? (PERANTI ? PERANTI.nama : '') : P.get('nama') || '', EXEC = TERUS ? EXEC_TERUS : P.get('exec') || '';
@@ -398,6 +406,46 @@ function jsonpUlang(action, param, ms, n) {
   return jsonp(action, param, ms).then(d => (d && d.kod === 'SIBUK' && n < 4) ? ulang() : d, e => { if (n < 4) return ulang(); throw e; });
 }
 
+/* ------------------------------ LUAR TALIAN (telefon berdaftar sahaja) ------------------------------
+   Rekod disimpan dalam telefon dahulu, kemudian dihantar (assets/imbas/kelas-luar.js + giliran.js).
+   Dibuka dari portal (token sesi) → tiada simpanan; aliran asal dikekalkan. */
+let ENTRI = null, MASA_IMBAS = '';                                       // ENTRI = rekod tersimpan yang sedang dibuka semula
+const G = PERANTI ? KelasLuar.giliran({ api: jsonp, nama: () => NAMA, ubah: () => { G.papar($('#giliran')); G.paparSedia($('#sedia')); }, buka: x => bukaEntri(x) }) : null;
+function bukaEntri(x) {
+  if (!x || sibuk) return;
+  hentiKamera(); ['#skrinHasil', '#skrinBorang', '#barBawah'].forEach(k => $(k).classList.add('hidden')); $('#skrinImbas').classList.remove('hidden'); window.scrollTo(0, 0);
+  diimbas('KELAS:' + x.kod, x);
+}
+/* Tandakan semula pilihan guru dalam rekod tersimpan di atas borang yang baru dibuka. */
+function gunaEntri(d, x) {
+  if (!x || !x.data) return d;
+  const t = {}; (x.data.tidakHadir || []).forEach(a => { t[a.k] = a.kodSebab; });
+  d.murid.forEach(m => { m.hadir = !(m.k in t); m.kodSebab = t[m.k] || ''; });
+  d.subjekCadangan = x.data.subjek; d.jenisCadangan = x.data.jenis; d.bilik = x.data.bilik; d.catatan = x.data.catatan;
+  return d;
+}
+/* Tiada internet: borang dari telefon, atau simpan kelas dan masa sahaja jika kelas ini tiada dalam telefon. */
+function tanpaTalian(kod, masa, entri) {
+  sibuk = false; $('#btnLuar').classList.add('hidden');
+  const c = KelasLuar.cari(NAMA, kod);
+  if (c.saya) { DATA = gunaEntri(KelasLuar.borang(NAMA, kod, masa), entri); lukisBorang(); return; }
+  if (entri) { tunjukRalat('Kelas ini tiada dalam telefon. Sambung ke internet, kemudian cuba lagi. Rekod masih disimpan.'); return; }
+  if (c.ada && !c.lain) { tunjukRalat('Kod kelas "' + kod + '" tidak dikenali. Semak kod, atau cuba lagi bila ada internet.'); return; }
+  const kelas = c.lain ? c.lain.kelas : '', st = G.tambah(kod, { nama: kelas, masa, belum: true });
+  G.papar($('#giliran'));
+  if (st.status !== 'baru') { tunjukRalat('Tiada internet dan telefon ini tidak dapat menyimpan rekod. Catat kelas dan masa di kertas.'); return; }
+  const j = new Date(masa);
+  paparHasil('<i class="ph-fill ph-clock besar" style="color:#B45309"></i><h3>Kelas dan masa disimpan</h3><p class="sub"><b>' + esc(kelas || 'Kod ' + kod) + '</b> · ' + ('0' + j.getHours()).slice(-2) + ':' + ('0' + j.getMinutes()).slice(-2) +
+    '</p><p class="sub" style="margin-top:8px">Tiada internet, dan senarai murid kelas ini tiada dalam telefon. Catat murid yang tidak hadir di kertas, kemudian tekan <b>Lengkapkan</b> di bawah bila ada internet.</p><br>');
+}
+function paparHasil(html) {
+  ['#skrinImbas', '#skrinBorang', '#barBawah'].forEach(k => $(k).classList.add('hidden'));
+  const h = $('#skrinHasil'); h.classList.remove('hidden');
+  h.innerHTML = '<div class="hasil">' + html + '<button class="btn" onclick="imbasSemula()"><i class="ph ph-qr-code"></i>Imbas Kelas Seterusnya</button> <button class="btn hantu" onclick="tutupPengimbas()"><i class="ph ph-arrow-left"></i>Kembali ke Sistem</button></div>';
+  window.scrollTo(0, 0);
+}
+function perantiMati(kod) { try { localStorage.removeItem('hk_peranti'); } catch (e) { /* abaikan */ } KelasLuar.buang(); keDaftar(kod); }   // nama murid dipadam; rekod belum dihantar dikekalkan
+
 /* ------------------------------ KAMERA ------------------------------ */
 let pengimbas = null, sibuk = false, DATA = null;
 function mulaKamera() {
@@ -433,18 +481,38 @@ function kodKelas(teks) {
   let k = ''; try { k = (new URL(teks).searchParams.get('k') || '').trim(); } catch (e) { /* pautan rosak */ }
   return k ? 'KELAS:' + k : '';
 }
-function diimbas(teks) {
+function diimbas(teks, entri) {
   if (sibuk) return;
   const kod = kodKelas(teks);
   if (!kod) { $('#statusTeks').innerHTML = '<b style="color:var(--merah)">Kod QR ini bukan kod QR kelas e-Kehadiran.</b>'; return; }
   sibuk = true; hentiKamera();
   $('#statusTeks').innerHTML = '<span class="putar" style="border-color:rgba(30,59,209,.2);border-top-color:var(--biru)"></span> Mengesahkan kelas…';
-  jsonpUlang('imbasKelas', { kod }).then(r => {
+  const pendek = kod.replace(/^KELAS:/i, '').split('|')[0].trim();
+  ENTRI = entri || null; MASA_IMBAS = entri ? entri.masa : new Date().toISOString();
+  const siap = r => {
     sibuk = false;
-    if (PERANTI && r.kod === 'PERANTI') { try { localStorage.removeItem('hk_peranti'); } catch (e) { /* abaikan */ } keDaftar(kod.replace(/^KELAS:/i, '').split('|')[0]); return; }
+    if (PERANTI && r.kod === 'PERANTI') { perantiMati(pendek); return; }
     if (!r.success) { tunjukRalat(r.message); return; }
-    DATA = r; lukisBorang();
-  }).catch(e => { sibuk = false; tunjukRalat(e.message); });
+    DATA = gunaEntri(r, entri); lukisBorang();
+  };
+  if (!G) { jsonpUlang('imbasKelas', { kod }).then(siap).catch(e => { sibuk = false; tunjukRalat(e.message); }); return; }
+
+  /* Telefon berdaftar: jika internet tiada atau terlalu perlahan, teruskan dengan data dalam telefon. */
+  const adaBorang = !!KelasLuar.cari(NAMA, pendek).saya, b = $('#btnLuar');
+  let sudah = false;
+  const luar = () => { if (sudah) return; sudah = true; clearTimeout(tawar); b.classList.add('hidden'); tanpaTalian(pendek, MASA_IMBAS, entri); };
+  const tawar = setTimeout(() => {
+    if (sudah || (entri && !adaBorang)) return;
+    b.innerHTML = '<i class="ph-fill ph-floppy-disk"></i>' + (adaBorang ? 'Internet perlahan: guna borang dalam telefon' : 'Internet perlahan: simpan kelas dan masa sahaja');
+    b.onclick = luar; b.classList.remove('hidden');
+  }, 4000);
+  if (!G.talianBaik()) { luar(); return; }
+  jsonp('imbasKelas', entri ? { kod, masa: entri.masa, tk: new Date().toISOString() } : { kod }, adaBorang ? 12000 : 30000).then(r => {
+    G.putus(false);
+    if (sudah) return;
+    if (r.kod === 'SIBUK') { luar(); return; }
+    sudah = true; clearTimeout(tawar); b.classList.add('hidden'); siap(r);
+  }, () => { G.putus(true); luar(); });
 }
 $('#btnManual').onclick = () => { const k = $('#kodManual').value.trim(); if (k) diimbas('KELAS:' + k); };
 $('#kodManual').onkeydown = e => { if (e.key === 'Enter') $('#btnManual').click(); };
@@ -455,7 +523,7 @@ function tunjukRalat(mesej) {
   h.innerHTML = '<div class="hasil"><i class="ph-fill ph-x-circle besar" style="color:var(--merah)"></i><h3>Tidak berjaya</h3><p class="sub">' + esc(mesej) + '</p><br><button class="btn" onclick="imbasSemula()"><i class="ph ph-camera"></i>Imbas Semula</button> <button class="btn hantu" onclick="tutupPengimbas()"><i class="ph ph-arrow-left"></i>Kembali ke Sistem</button></div>';
 }
 function imbasSemula() {
-  DATA = null; SUDAH_SIMPAN = false; $('#skrinHasil').classList.add('hidden'); $('#skrinBorang').classList.add('hidden'); $('#barBawah').classList.add('hidden');
+  DATA = null; ENTRI = null; SUDAH_SIMPAN = false; $('#skrinHasil').classList.add('hidden'); $('#skrinBorang').classList.add('hidden'); $('#barBawah').classList.add('hidden');
   $('#skrinImbas').classList.remove('hidden'); $('#kodManual').value = ''; window.scrollTo(0, 0); mulaKamera();
 }
 
@@ -476,6 +544,8 @@ function lukisBorang() {
   else if (d.jadual && d.jadual.milikSaya) info = '<div class="info biru"><i class="ph-fill ph-calendar-check"></i><div>Sepadan dengan jadual anda: <b>' + esc(d.jadual.subjek) + '</b>.</div></div>';
   else if (d.jadual) info = '<div class="info kuning"><i class="ph-fill ph-warning"></i><div>Jadual asal slot ini: <b>' + esc(d.jadual.subjek) + '</b> oleh ' + esc(d.jadual.guru) + '. Sahkan jenis kehadiran anda.</div></div>';
   else info = '<div class="info kuning"><i class="ph-fill ph-info"></i><div>' + (d.slot ? 'Tiada jadual untuk kelas ini pada slot semasa.' : 'Di luar waktu P&P berjadual.') + ' Sila lengkapkan borang secara manual.</div></div>';
+  if (d.luar) info = '<div class="info kuning"><i class="ph-fill ph-cloud-slash"></i><div><b>Borang dari simpanan telefon</b> (tiada internet). ' + (d.jadual ? 'Sepadan dengan jadual anda: <b>' + esc(d.jadual.subjek) + '</b>.' : 'Tiada kelas ini dalam jadual anda pada waktu ini. Semak subjek dan jenis kehadiran.') + ' Rekod Guru Tingkatan dan teach-in tidak dapat disemak sekarang.</div></div>';
+  if (ENTRI) { const j = new Date(ENTRI.masa); info = '<div class="info biru"><i class="ph-fill ph-clock"></i><div>Rekod bagi imbasan <b>' + j.getDate() + '/' + (j.getMonth() + 1) + ', ' + ('0' + j.getHours()).slice(-2) + ':' + ('0' + j.getMinutes()).slice(-2) + '</b>, bukan waktu sekarang.</div></div>' + info; }
   if (d.tiadaPdP) info = '<div class="info ungu"><i class="ph-fill ph-calendar-x"></i><div><b>Tiada P&amp;P menurut e-Teach-In</b> — ' + esc(d.tiadaPdP) + '. Sesi ini tidak dikira dalam pematuhan guru; rekod hanya jika kelas benar-benar berlangsung.</div></div>' + info;
   if (d.direkodGuruLain && d.direkodGuruLain.length && !d.sudahDirekod) info += '<div class="info ungu"><i class="ph-fill ph-users"></i><div>Kelas ini sudah direkod oleh <b>' + esc(d.direkodGuruLain.map(x => x.nama).join(', ')) + '</b> pada waktu ini. Senarai tidak hadir mereka dijadikan cadangan (boleh diubah).</div></div>';
   if (d.sudahDirekod) info += '<div class="info biru"><i class="ph-fill ph-arrows-clockwise"></i><div>Sesi ini telah direkod pada ' + esc(d.sudahDirekod.masa) + '. Menyimpan semula akan <b>mengemas kini</b> rekod tersebut.</div></div>';
@@ -489,11 +559,11 @@ function lukisBorang() {
     '<div class="grid2"><div><label class="l">Subjek</label><select id="fSubjek" class="input">' + senaraiSubjek.map(s => '<option' + (s === d.subjekCadangan ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></div>' +
     '<div><label class="l">Jenis Kehadiran</label><select id="fJenis" class="input">' + d.senaraiJenis.map(j => '<option' + (j === d.jenisCadangan ? ' selected' : '') + '>' + esc(j) + '</option>').join('') + '</select></div></div>' +
     '<label class="l">Bilik</label><input id="fBilik" class="input" value="' + esc(d.bilik || '') + '">' +
-    '<label class="l" id="lCatatan">Catatan (pilihan)</label><input id="fCatatan" class="input" placeholder="cth: Kelas di makmal / aktiviti luar"></div>' +
+    '<label class="l" id="lCatatan">Catatan (pilihan)</label><input id="fCatatan" class="input" value="' + esc(d.catatan || '') + '" placeholder="cth: Kelas di makmal / aktiviti luar"></div>' +
     '<div class="kad"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><h2 style="margin:0"><i class="ph-fill ph-users-three"></i>Murid (' + d.murid.length + ')</h2>' +
     '<button class="btn hantu kecil" id="btnSemua"><i class="ph ph-checks"></i>Semua Hadir</button></div>' +
     '<p class="sub" style="margin-bottom:10px">Semua murid <b>hadir</b> secara lalai. Matikan suis bagi murid yang tidak hadir dan pilih sebab. Murid yang hadir ke sekolah tetapi tiada dalam kelas → tekan <b>Ponteng Kelas</b>.</p>' +
-    '<div class="senarai-murid">' + d.murid.map(m => '<div class="murid' + (m.hadir ? '' : ' tidak') + '" data-nokp="' + esc(m.nokp) + '" data-nama="' + esc(m.nama) + '"><div class="atas">' + avatar(m.nama, m.gambar) +
+    '<div class="senarai-murid">' + d.murid.map(m => '<div class="murid' + (m.hadir ? '' : ' tidak') + '" data-nokp="' + esc(m.nokp || '') + '" data-k="' + esc(m.k || '') + '" data-nama="' + esc(m.nama) + '"><div class="atas">' + avatar(m.nama, m.gambar) +
       '<div class="nama">' + esc(m.nama) + (m.tidakHadirPagi ? '<small>Tidak hadir pagi ini (GT)</small>' : '') + '</div><label class="togol"><input type="checkbox"' + (m.hadir ? ' checked' : '') + '><span class="landas"></span><span>' + (m.hadir ? 'Hadir' : 'Tidak') + '</span></label></div>' +
       '<select class="input sebab' + (m.hadir ? ' hidden' : '') + '">' + pilihanSebab(m.kodSebab, !m.tidakHadirPagi) + '</select>' +
       (m.tidakHadirPagi ? '' : '<button type="button" class="btn kecil pk' + (m.hadir ? ' hidden' : '') + '" style="background:var(--merah)"><i class="ph-fill ph-person-simple-run"></i>Ponteng Kelas</button>') + '</div>').join('') + '</div></div>' +
@@ -506,7 +576,7 @@ function lukisBorang() {
   b.querySelectorAll('.murid .pk').forEach(btn => btn.onclick = () => { btn.closest('.murid').querySelector('.sebab').value = 'PONTENG_KELAS'; });
   $('#btnSemua').onclick = () => b.querySelectorAll('.murid input[type=checkbox]').forEach(cb => { cb.checked = true; togol(cb); });
   $('#barBawah').classList.remove('hidden');
-  $('#btnSimpan').innerHTML = '<i class="ph-bold ph-floppy-disk"></i>' + (d.sudahDirekod ? 'Kemas Kini' : 'Simpan Kehadiran');
+  $('#btnSimpan').innerHTML = '<i class="ph-fill ph-floppy-disk"></i>' + (d.sudahDirekod ? 'Kemas Kini' : 'Simpan Kehadiran');
   kira(); window.scrollTo(0, 0);
 }
 function togol(cb) {
@@ -518,30 +588,59 @@ function kira() { const j = document.querySelectorAll('.murid').length, t = docu
 
 $('#btnSimpan').onclick = () => {
   const tidakHadir = [], tiada = [];
-  document.querySelectorAll('.murid.tidak').forEach(m => { const k = m.querySelector('.sebab').value; if (!k) tiada.push(m.dataset.nama); tidakHadir.push({ nokp: m.dataset.nokp, kodSebab: k }); });
+  document.querySelectorAll('.murid.tidak').forEach(m => { const k = m.querySelector('.sebab').value; if (!k) tiada.push(m.dataset.nama); tidakHadir.push({ nokp: m.dataset.nokp, k: m.dataset.k, kodSebab: k }); });
   if (tiada.length) { toast('Pilih sebab bagi: ' + tiada.slice(0, 2).join(', ') + (tiada.length > 2 ? '…' : '')); return; }
   if ($('#fJenis').value === 'GURU AMBIL ALIH' && $('#fCatatan').value.trim().length < 3) { toast('Nyatakan sebab ambil alih kelas di ruangan catatan.'); $('#fCatatan').focus(); return; }
   const btn = $('#btnSimpan'); btn.disabled = true; btn.innerHTML = '<span class="putar"></span>Menyimpan…';
+  const isi = { subjek: $('#fSubjek').value, jenis: $('#fJenis').value, bilik: $('#fBilik').value, catatan: $('#fCatatan').value };
+  if (G && DATA.murid.every(m => m.k) && simpanTelefon(btn, isi, tidakHadir.map(t => ({ k: t.k, kodSebab: t.kodSebab })))) return;
+  if (DATA.luar || ENTRI) { siapSimpan(btn, 'Cuba Lagi'); toast('Telefon ini tidak dapat menyimpan rekod. Kosongkan ruang telefon atau catat di kertas.'); return; }
   if (!btn.dataset.idp) btn.dataset.idp = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-  jsonpUlang('rekodKehadiranSubjek', { idPermintaan: btn.dataset.idp, kelas: DATA.kelas, subjek: $('#fSubjek').value, jenis: $('#fJenis').value, bilik: $('#fBilik').value, catatan: $('#fCatatan').value, tidakHadir: JSON.stringify(tidakHadir) })
+  jsonpUlang('rekodKehadiranSubjek', Object.assign({ idPermintaan: btn.dataset.idp, kelas: DATA.kelas }, isi, { tidakHadir: JSON.stringify(tidakHadir.map(t => ({ nokp: t.nokp, kodSebab: t.kodSebab }))) }))
     .then(r => {
-      btn.disabled = false;
-      if (!r.success) { toast(r.message); btn.innerHTML = '<i class="ph-bold ph-floppy-disk"></i>Cuba Lagi'; delete btn.dataset.idp; return; }
-      delete btn.dataset.idp; SUDAH_SIMPAN = true;
-      $('#skrinBorang').classList.add('hidden'); $('#barBawah').classList.add('hidden');
-      const h = $('#skrinHasil'); h.classList.remove('hidden');
-      h.innerHTML = '<div class="hasil"><i class="ph-fill ph-check-circle besar" style="color:var(--hijau)"></i><h3>Kehadiran ' + (r.dikemaskini ? 'dikemas kini' : 'direkod') + '!</h3><p class="sub">' + esc(DATA.kelas) + ' · ' + esc($('#fSubjek').value) + '</p><br>' +
-        '<span class="cip c-hijau"><i class="ph-fill ph-check"></i>' + r.hadir + ' hadir</span><span class="cip c-merah"><i class="ph-fill ph-x"></i>' + r.tidakHadir + ' tidak hadir</span>' +
-        (r.pontengKelas ? '<span class="cip c-merah"><i class="ph-fill ph-person-simple-run"></i>' + r.pontengKelas + ' ponteng kelas</span>' : '') +
-        '<span class="cip ' + (r.statusMasa === 'LEWAT' ? 'c-kuning' : 'c-biru') + '"><i class="ph-fill ph-clock"></i>Guru: ' + esc(r.statusMasa) + '</span>' +
-        (r.situasi === 'AMBIL ALIH' ? '<span class="cip c-kuning"><i class="ph-fill ph-hand-grabbing"></i>Ambil alih' + (r.guruDijangka ? ': ' + esc(r.guruDijangka) : '') + '</span>' : '') +
-        (r.situasi === 'GURU ASAL KEMBALI' ? '<span class="cip c-biru"><i class="ph-fill ph-arrow-u-down-left"></i>Masuk semula</span>' : '') + '<br><br>' +
-        '<button class="btn" onclick="imbasSemula()"><i class="ph ph-qr-code"></i>Imbas Kelas Seterusnya</button> <button class="btn hantu" onclick="tutupPengimbas()"><i class="ph ph-arrow-left"></i>Kembali ke Sistem</button></div>';
-      window.scrollTo(0, 0);
-    }).catch(e => { btn.disabled = false; btn.innerHTML = '<i class="ph-bold ph-floppy-disk"></i>Cuba Lagi'; toast(e.message); });
+      delete btn.dataset.idp;
+      if (!r.success) { siapSimpan(btn, 'Cuba Lagi'); toast(r.message); return; }
+      siapSimpan(btn); hasilSimpan(r, isi.subjek);
+    }).catch(e => { siapSimpan(btn, 'Cuba Lagi'); toast(e.message); });
 };
+function siapSimpan(btn, teks) { btn.disabled = false; btn.innerHTML = '<i class="ph-fill ph-floppy-disk"></i>' + (teks || 'Simpan Kehadiran'); }
+function hasilSimpan(r, subjek) {
+  SUDAH_SIMPAN = true;
+  paparHasil('<i class="ph-fill ph-check-circle besar" style="color:var(--hijau)"></i><h3>Kehadiran ' + (r.dikemaskini ? 'dikemas kini' : 'direkod') + '!</h3><p class="sub">' + esc(DATA.kelas) + ' · ' + esc(subjek) + '</p><br>' +
+    '<span class="cip c-hijau"><i class="ph-fill ph-check"></i>' + r.hadir + ' hadir</span><span class="cip c-merah"><i class="ph-fill ph-x"></i>' + r.tidakHadir + ' tidak hadir</span>' +
+    (r.pontengKelas ? '<span class="cip c-merah"><i class="ph-fill ph-person-simple-run"></i>' + r.pontengKelas + ' ponteng kelas</span>' : '') +
+    '<span class="cip ' + (r.statusMasa === 'LEWAT' ? 'c-kuning' : 'c-biru') + '"><i class="ph-fill ph-clock"></i>Guru: ' + esc(r.statusMasa) + '</span>' +
+    (r.situasi === 'AMBIL ALIH' ? '<span class="cip c-kuning"><i class="ph-fill ph-hand-grabbing"></i>Ambil alih' + (r.guruDijangka ? ': ' + esc(r.guruDijangka) : '') + '</span>' : '') +
+    (r.situasi === 'GURU ASAL KEMBALI' ? '<span class="cip c-biru"><i class="ph-fill ph-arrow-u-down-left"></i>Masuk semula</span>' : '') + '<br><br>');
+}
+/* Simpan dalam telefon dahulu, kemudian hantar. false jika telefon tidak dapat menyimpan.
+   Borang biasa: masa = saat disimpan (sama seperti dalam talian). Borang luar talian / dilengkapkan kemudian: masa = imbasan. */
+function simpanTelefon(btn, isi, tidakHadir) {
+  const kini = new Date().toISOString(), lama = ENTRI;
+  const st = G.tambah(lama ? lama.kod : DATA.kelas, { nama: DATA.kelas, masa: DATA.luar || lama ? MASA_IMBAS : kini, simpan: kini, data: Object.assign({}, isi, { tidakHadir }) });
+  if (st.status !== 'baru') return false;
+  const kira = [DATA.murid.length - tidakHadir.length, tidakHadir.length], data = DATA;
+  const disimpan = () => { if (lama) G.buang(lama.id); G.papar($('#giliran')); siapSimpan(btn); SUDAH_SIMPAN = true;
+    paparHasil('<i class="ph-fill ph-check-circle besar" style="color:#B45309"></i><h3>Disimpan dalam telefon</h3><p class="sub">' + esc(data.kelas) + ' · ' + esc(isi.subjek) + '</p><br><span class="cip c-hijau"><i class="ph-fill ph-check"></i>' + kira[0] + ' hadir</span><span class="cip c-merah"><i class="ph-fill ph-x"></i>' + kira[1] + ' tidak hadir</span>' +
+      '<p class="sub" style="margin-top:10px">Belum sampai ke pelayan. Rekod dihantar sendiri bila ada internet dan halaman ini atau <b>Imbas Terus e-Kehadiran</b> dibuka.</p><br>'); };
+  if (!G.talianBaik()) { disimpan(); return true; }
+  GiliranImbas.tunggu(G.hantar(st.x), 12000).then(h => {
+    if (h && h.jenis === 'OK') { if (lama) G.buang(lama.id); G.papar($('#giliran')); siapSimpan(btn); hasilSimpan(h.r, isi.subjek); return; }
+    if (h && h.jenis === 'TOLAK') { G.buang(st.x.id); G.papar($('#giliran')); siapSimpan(btn, 'Cuba Lagi'); toast(h.r.message); return; }   // borang masih terbuka: betulkan di sini
+    disimpan();
+  });
+  return true;
+}
 
-if (KOD_TERUS) diimbas('KELAS:' + KOD_TERUS); else mulaKamera();
+if (G) {
+  G.mula(); G.paparSedia($('#sedia'));
+  setTimeout(() => KelasLuar.segar(jsonp, NAMA).then(r => { if (r && r.kod === 'PERANTI') KelasLuar.buang(); G.paparSedia($('#sedia')); }), 3000);   // selepas imbasan pertama supaya borang didahulukan
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+const ENTRI_AWAL = G && ID_ENTRI ? G.semua().find(x => x.id === ID_ENTRI) : null;
+if (TERUS) try { history.replaceState(null, '', location.pathname + '?terus=1'); } catch (e) { /* abaikan */ }   // muat semula tidak mengulang imbasan lama
+if (ENTRI_AWAL) bukaEntri(ENTRI_AWAL);
+else if (KOD_TERUS) diimbas('KELAS:' + KOD_TERUS); else mulaKamera();
 </script>
 </body>
 </html>

@@ -9,6 +9,8 @@
 <link rel="icon" href="/icons/favicon-32.png">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="stylesheet" href="/assets/imbas/imbas.css?v=1">
+<link rel="stylesheet" href="/assets/imbas/kelas-luar.css?v=1">
 <style>
   :root{--biru:#17358A;--biru2:#0F2766;--biruS:#EDF1FA;--kuning:#F5CF00;--kuningS:#FFF4DB;--merah:#D21F2C;--ok:#1E7F4F;--okS:#E6F4EC;--bad:#C62828;--badS:#FCEBEB;--warn:#8A5A00;
     --ink:#141B2E;--muted:#5B6478;--line:#E3E6EE;--line2:#EEF0F5;--bg:#F5F6F9;--jalur:linear-gradient(90deg,var(--biru) 0 40%,var(--kuning) 40% 70%,var(--merah) 70% 100%)}
@@ -22,7 +24,7 @@
   .hd img{width:40px;height:40px;border-radius:10px;background:#fff;flex:none}
   .hd .t{min-width:0;flex:1}
   .hd b{display:block;font-weight:600;font-size:15.5px;line-height:1.2}
-  .hd span{display:block;font-size:12px;color:#C9D3EC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hd span{display:block;font-size:12px;color:#C9D3EC;overflow-wrap:break-word}
   .tutup{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .wrap{max-width:560px;margin:0 auto;padding:18px 14px calc(30px + env(safe-area-inset-bottom))}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -64,7 +66,9 @@
     <div class="t"><b>e-Kehadiran · Imbas Terus</b><span id="siapa">SMK Asajaya</span></div>
     <button class="tutup" type="button" id="tutup" aria-label="Tutup dan kembali ke e-Kehadiran"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Tutup</button>
   </header>
-  <main class="wrap" id="isi"></main>
+  <main class="wrap"><div id="isi"></div><div id="giliran" hidden></div><div id="sedia" class="gl-sedia" hidden></div></main>
+<script src="/assets/imbas/giliran.js?v=2"></script>
+<script src="/assets/imbas/kelas-luar.js?v=1"></script>
 <script>
 /* =========================================================================
    Imbas Terus e-Kehadiran — dibuka oleh KAMERA ASAL telefon guru apabila kod QR
@@ -132,6 +136,16 @@ const butangSelesai = () => '<button class="btn primary" type="button" data-sele
 const perantiMati = r => !!(r && r.kod === 'PERANTI');
 const bukaBorang = kod => { muat('Membuka borang kehadiran…'); location.replace(BORANG + (kod ? '&k=' + encodeURIComponent(kod) : '')); };
 
+/* ---------------- Luar talian: rekod yang menunggu dihantar + senarai kelas guru ini dalam telefon (assets/imbas/kelas-luar.js) */
+const G = KelasLuar.giliran({
+  api: (aksi, p, ms) => P ? api(aksi, p, ms) : Promise.resolve({ success: false, kod: 'PERANTI' }),   // belum berdaftar: kekalkan rekod
+  nama: () => P ? P.nama : '',
+  ubah: () => paparLuar(),
+  buka: x => location.assign(BORANG + '&e=' + encodeURIComponent(x.id))
+});
+const paparLuar = () => { G.papar($('#giliran')); if (P) G.paparSedia($('#sedia')); else $('#sedia').hidden = true; };
+const segarKelas = paksa => { paparLuar(); if (P) KelasLuar.segar(api, P.nama, paksa).then(r => { if (r && r.kod === 'PERANTI') KelasLuar.buang(); paparLuar(); }); };
+
 /* ---------------- 1. Pendaftaran peranti (pautan dari e-Kehadiran) */
 async function daftar() {
   muat('Mendaftarkan telefon ini…');
@@ -160,6 +174,7 @@ function berjayaDaftar(r, lama) {
     return isi('<div class="hasil bad">' + ik('amaran') + '<b>Pelayar ini tidak boleh menyimpan pendaftaran</b><small>Mod Peribadi (Private) atau tetapan "Sekat Semua Kuki" sedang aktif.</small></div>' +
       '<div class="tip">' + ik('info') + '<div>Buka pautan ini dalam tab <b>Safari / Chrome biasa</b>, kemudian daftar semula dengan kod baharu.</div></div>' + butangSelesai());
   }
+  segarKelas(true);
   isi('<div class="hasil ok">' + ik('perisai') + '<b>Telefon ini telah didaftarkan</b><small>' + esc(r.nama) + '</small><span class="st">Sah sehingga ' + esc(new Date(r.tamat).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })) + '</span></div>' +
     '<div class="card"><h2>Cara guna</h2><div class="langkah">' +
     '<div><i>1</i><span>Buka aplikasi <b>Kamera</b> telefon (atau pengimbas QR terbina) dan halakan ke kod QR kelas.</span></div>' +
@@ -200,22 +215,25 @@ function belumDaftar(adaKod) {
 
 /* ---------------- 3. Peranti dibatalkan / tamat */
 function gagal(r) {
-  bip(false); P = null; simpan(KP, null); kepala();
+  bip(false); P = null; simpan(KP, null); KelasLuar.buang(); kepala(); paparLuar();
   isi('<div class="hasil bad">' + ik('putus') + '<b>Peranti tidak lagi berdaftar</b><small>' + esc(r.message) + '</small></div><a class="btn primary" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka e-Kehadiran untuk daftar semula</a>');
 }
 
 /* ---------------- 4. Laman utama peranti (tiada kod) */
 function utama() {
   isi('<div class="card"><div class="murid"><span class="av" style="background:var(--okS);color:var(--ok)">' + ik('perisai') + '</span><div style="min-width:0"><b>Telefon ini berdaftar</b><small>' + esc(P.nama) + (P.tamat ? ' · sah hingga ' + esc(new Date(P.tamat).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' })) : '') + '</small></div></div>' +
-    '<p class="sm" style="margin:0 0 12px">Imbas kod QR kelas dengan <b>aplikasi Kamera</b> telefon — borang kehadiran kelas itu akan terus dibuka.</p></div>' +
+    '<p class="sm" style="margin:0 0 12px">Imbas kod QR kelas dengan <b>aplikasi Kamera</b> telefon — borang kehadiran kelas itu akan terus dibuka.</p>' +
+    '<p class="sm muted" style="margin:0">Untuk kegunaan tanpa internet, telefon ini menyimpan <b>nama murid kelas anda sahaja</b> (tiada No. KP atau gambar) selama 7 hari. Kunci skrin telefon anda.</p></div>' +
     '<div class="card stack"><button class="btn primary" type="button" id="imbas">' + ik('kamera') + 'Imbas di sini</button>' + '<button class="btn" type="button" id="nyah" style="color:var(--bad)">' + ik('putus') + 'Nyahdaftar telefon ini</button></div>');
   $('#imbas').onclick = () => bukaBorang('');
   $('#nyah').onclick = () => {
-    if (!confirm('Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui e-Kehadiran untuk merekod lagi.')) return;
-    const d = P.d; P = null; simpan(KP, null); kepala();
+    const n = G.semua().length;
+    if (!confirm((n ? n + ' rekod kelas dalam telefon ini belum selesai. Ia kekal di sini, tetapi hanya boleh dihantar selepas telefon didaftarkan semula. ' : '') + 'Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui e-Kehadiran untuk merekod lagi.')) return;
+    const d = P.d; P = null; simpan(KP, null); KelasLuar.buang(); kepala(); paparLuar();
     jsonp(EXEC + '?apiAction=nyahdaftarPeranti&d=' + d, 10000).catch(() => {});
     belumDaftar(false);
   };
+  segarKelas();
   api('statusPeranti', {}, 15000).then(r => { if (!r.success && perantiMati(r)) gagal(r); }).catch(() => {});
 }
 
@@ -229,7 +247,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-selesai]')
 
 /* ---------------- Mula */
 window.addEventListener('hashchange', () => { if (/daftar=/.test(location.hash)) location.reload(); });   // pautan daftar dibuka dalam tab sama
-kepala();
+kepala(); G.mula();
 const keSafari = (url, lagi) => {                                    // iPhone: pindah dari paparan pengimbas Kamera ke Safari
   muat('Membuka dalam Safari…');
   location.href = 'x-safari-' + url;

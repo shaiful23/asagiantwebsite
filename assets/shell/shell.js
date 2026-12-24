@@ -243,7 +243,7 @@
     var it = opsyen.item || (gas ? null : cariItem(laluan));
     // Halaman yang enggan dibenamkan (cth. Konsol SSO): buka dalam tetingkap yang sama, dengan bar kembali ke /app
     if (it && it.atas) { location.href = laluan + (laluan.indexOf('?') < 0 ? '?' : '&') + 'dari=app'; return; }
-    if (!navigator.onLine && !/^\/ed(\?|$)/.test(laluan)) { KitUI.toast('Tiada sambungan internet.', 'ralat'); return; }
+    if (!navigator.onLine && !/^\/(ed|hk)(\?|$)/.test(laluan)) { KitUI.toast('Tiada sambungan internet.', 'ralat'); return; }
     if (!gas && !opsyen.item) catatTerkini(laluan.split('?')[0]);
 
     var L = $('lapisan'), badan = L.querySelector('.lapisan-badan');
@@ -472,6 +472,8 @@
   }
   window.addEventListener('online', semakTalian);
   window.addEventListener('offline', semakTalian);
+  // Nama murid untuk e-Kehadiran luar talian luput 7 hari (assets/imbas/kelas-luar.js): padam walaupun /hk tidak dibuka
+  try { var kl = JSON.parse(localStorage.getItem('hk_kelas') || 'null'); if (kl && !(Date.now() - kl.masa < 7 * 86400000)) localStorage.removeItem('hk_kelas'); } catch (e) {}
   var splashHilang = false;
   function sembunyiSplash() {
     if (splashHilang) return; splashHilang = true;
