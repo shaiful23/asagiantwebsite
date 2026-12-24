@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#17358A">
 <title>Imbas QR Pulang/Kembali - Asrama SMK Asajaya</title>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/imbas/imbas.css?v=1">
+<link rel="stylesheet" href="/assets/imbas/kelas-luar.css?v=1">
+<script src="/assets/imbas/html5-qrcode-2.3.8.min.js"></script>
+<script src="/assets/imbas/giliran.js?v=3"></script>
+<script src="/assets/imbas/asrama-luar.js?v=1"></script>
 <style>
   :root{ --biru:#17358A; --biru2:#0F2766; --kuning:#F5CF00; --merah:#D21F2C; --ok:#1E7F4F; --okS:#E6F4EC; --bad:#C62828; --badS:#FCEBEB; --warnS:#FFF4DB;
     --jalur:linear-gradient(90deg,var(--biru) 0 40%,var(--kuning) 40% 70%,var(--merah) 70% 100%); }
@@ -17,7 +22,7 @@
   .hd{ max-width:520px; margin:0 auto; display:flex; align-items:center; gap:12px; }
   .hd .t{ flex:1; min-width:0; }
   .hd b{ display:block; font-size:16px; font-weight:600; }
-  .hd span{ display:block; font-size:12px; color:#C9D3EC; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hd span{ display:block; font-size:12px; color:#C9D3EC; overflow-wrap:break-word; }
   .btn-tutup{ flex-shrink:0; display:inline-flex; align-items:center; gap:6px; min-height:44px; min-width:44px; padding:0 14px; border-radius:10px; border:1.5px solid rgba(255,255,255,.35);
     background:rgba(255,255,255,.12); color:#fff; font:inherit; font-weight:600; font-size:14px; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
   .btn-tutup:active{ background:rgba(255,255,255,.25); }
@@ -42,6 +47,9 @@
   .cip{ display:inline-block; padding:1px 8px; border-radius:5px; font-size:11.5px; font-weight:600; margin-top:4px; }
   .cip.lewat{ background:var(--bad); color:#fff; } .cip.tepat{ background:#fff; color:var(--ok); border:1px solid #BFE3CE; } .cip.amaran{ background:var(--warnS); color:#5E4300; }
   .nota{ font-size:12px; color:#5B6478; text-align:center; margin-top:12px; line-height:1.5; }
+  .hasil > div{ min-width:0; overflow-wrap:break-word; }
+  .hasil.tunggu{ border-color:#E8CF8A; background:var(--warnS); } .hasil.tunggu .ik{ background:#fff; color:#8A5A00; }
+  #senarai .hasil{ margin-top:8px; min-height:0; padding:10px 14px; }
   svg.i{ width:20px; height:20px; }
   .tak-sah{ padding:48px 20px; text-align:center; }
 </style>
@@ -49,7 +57,7 @@
 <body>
 <header><div class="hd">
   <div class="t"><b>Imbas QR — Pulang &amp; Kembali</b><span id="modeInfo">E-Asrama SMK Asajaya</span></div>
-  <button type="button" id="btnTutup" class="btn-tutup" aria-label="Tutup pengimbas dan kembali ke Portal Warden" onclick="tutupPengimbas()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Tutup</span></button>
+  <button type="button" id="btnTutup" class="btn-tutup" aria-label="Tutup pengimbas" onclick="tutupPengimbas()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Tutup</span></button>
 </div></header>
 <main id="utama">
   <div class="mod" role="tablist" aria-label="Jenis rekod">
@@ -58,20 +66,26 @@
   </div>
   <div class="bingkai" id="bingkai"><span class="lbl-mod" id="lblMod"></span><div id="qr-reader"></div></div>
   <div class="hasil" id="result"><span class="ik"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg></span><div>Pilih jenis rekod, kemudian halakan kamera ke kad QR penghuni.</div></div>
-  <div class="nota">Sistem menolak rekod yang tidak mengikut urutan (cth. pulang dua kali). Tekan <b>Tutup</b> untuk kembali ke Portal Warden.</div>
+  <div id="giliran" role="status" aria-live="polite" hidden></div>
+  <div id="senarai"></div>
+  <div id="sedia" class="gl-sedia" hidden style="margin-top:12px"></div>
+  <div class="nota">Sistem menolak rekod yang tidak mengikut urutan (cth. pulang dua kali). Tekan <b>Tutup</b> untuk kembali.</div>
 </main>
 
 <script>
 // Laman ini SENGAJA dihoskan di luar Apps Script (GitHub Pages) — Apps Script HtmlService
 // menyekat getUserMedia() (kamera). Hasil imbasan dihantar ke Apps Script melalui JSONP.
-// Keselamatan: warden dikenal pasti oleh TIKET (#t=…) daripada sesi Portal Warden.
+// Keselamatan: warden dikenal pasti oleh TIKET (#t=…) daripada sesi Portal Warden, atau oleh telefon yang
+// didaftarkan untuk Imbas Terus (smkasajaya.my/ea). Cara kedua boleh dibuka tanpa internet.
+// Imbasan disimpan dalam telefon dahulu, kemudian dihantar (assets/imbas/asrama-luar.js).
 // MAKSUD: CheckOut = penghuni PULANG ke rumah; CheckIn = penghuni KEMBALI ke asrama.
 const params = new URLSearchParams(window.location.search);
-const NAMA_WARDEN = params.get('nama') || '';
 const TIKET = (/[#&]t=([a-f0-9]{64})/.exec(window.location.hash) || [])[1] || '';
 try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyF390k8Vk29iccnGEb6DZyob6eQDCM8qm_lwnH2Wo234cpLS4xqHfELTg5j9V1IjlX9w/exec';
-const KEMBALI_KE = 'https://smkasajaya.my/e-asramawarden';
+const PERANTI = (() => { try { const p = JSON.parse(localStorage.getItem('ea_peranti') || 'null'); return p && /^[a-f0-9]{64}$/.test(p.d) && !(p.tamat && Date.now() > p.tamat) ? p : null; } catch (e) { return null; } })();
+const NAMA_WARDEN = TIKET ? params.get('nama') || '' : PERANTI ? PERANTI.nama : '';
+const KEMBALI_KE = TIKET ? '/e-asramawarden' : '/ea';
 let qr = null;
 
 /* TUTUP: 1) tab dibuka oleh Portal Warden (window.open) -> window.close();
@@ -83,9 +97,9 @@ function tutupPengimbas() {
   setTimeout(() => { if (!window.closed) location.replace(KEMBALI_KE); }, 300);
 }
 
-if (!TIKET) {
-  document.getElementById('utama').innerHTML = '<div class="tak-sah"><h2 style="color:#C62828;margin:0 0 8px">Akses tidak sah</h2><p>Sila buka pengimbas ini melalui butang "Buka Pengimbas QR" dalam Portal Warden.</p></div>';
-  throw new Error('Tiada tiket pengimbas');
+if (!TIKET && !PERANTI) {
+  document.getElementById('utama').innerHTML = '<div class="tak-sah"><h2 style="color:#C62828;margin:0 0 8px">Akses tidak sah</h2><p>Sila buka pengimbas ini melalui butang "Buka Pengimbas QR" dalam Portal Warden, atau daftar telefon ini melalui e-Asrama › Imbas QR › Daftar telefon.</p></div>';
+  throw new Error('Tiada tiket atau peranti berdaftar');
 }
 document.getElementById('modeInfo').innerText = 'Warden: ' + (NAMA_WARDEN || 'Warden');
 
@@ -109,8 +123,8 @@ const IK = {
 };
 function tunjukHasil(jenis, html) {
   const r = document.getElementById('result');
-  r.className = 'hasil' + (jenis === 'ok' ? ' ok' : jenis === 'bad' ? ' bad' : '');
-  r.innerHTML = '<span class="ik">' + IK[jenis] + '</span><div>' + html + '</div>';
+  r.className = 'hasil' + (jenis === 'ok' ? ' ok' : jenis === 'bad' ? ' bad' : jenis === 'simpan' ? ' tunggu' : '');
+  r.innerHTML = '<span class="ik">' + IK[jenis === 'simpan' ? 'tunggu' : jenis] + '</span><div>' + html + '</div>';
 }
 function getar(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
 
@@ -129,33 +143,91 @@ function jsonp(url, timeoutMs) {
   });
 }
 
+const api = (aksi, p, ms) => jsonp(SCRIPT_URL + '?apiAction=' + aksi + (TIKET ? '&t=' + TIKET : '&d=' + PERANTI.d) + Object.keys(p).map(k => '&' + k + '=' + encodeURIComponent(p[k])).join(''), ms);
+const jam = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+const apaDihantar = x => {
+  const m = G.medan(x);
+  return TIKET ? ['rekodCheckInOut', { id: m.k, jenis: m.jenis, h: m.h, masa: m.masa, tk: m.tk }] : ['rekodTerus', m];
+};
+const G = AsramaLuar({
+  api: api,
+  nama: () => NAMA_WARDEN,
+  hantarApa: apaDihantar,
+  berjaya: (x, r) => baris(x, r, true),
+  ditolak: (x, r) => baris(x, r, false),
+  ubah: () => G.papar(document.getElementById('giliran'))
+});
+// Imbasan lama yang kini sampai ke pelayan. Nama hanya dipaparkan, tidak disimpan.
+function baris(x, r, ok) {
+  const d = document.createElement('div');
+  d.className = 'hasil ' + (ok ? 'ok' : 'bad');
+  d.innerHTML = '<div><b>' + esc(r.nama || 'Kod …' + x.kod.slice(-6)) + '</b><div class="m">' + esc(G.label(x.jenis)) + ' · ' + esc(jam(new Date(x.masa))) + (ok ? (r.status === 'Lewat' ? ' · KEMBALI LEWAT' : '') + ' · dihantar selepas talian pulih' : ' · ' + esc(r.message)) + '</div></div>';
+  document.getElementById('senarai').prepend(d);
+}
+function paparJawapan(h, x) {
+  const res = h.r;
+  if (h.jenis === 'OK') {
+    const kembali = res.jenis === 'CheckIn';
+    let t = '<b>' + esc(res.nama) + '</b>' + (res.kelas ? ' <span class="m">· ' + esc(res.kelas) + '</span>' : '') +
+      '<br>' + (res.label ? esc(res.label) : (kembali ? 'Kembali ke asrama' : 'Pulang ke rumah')) + ' — ' + esc(res.masa);
+    if (kembali && res.tempoh) t += '<div class="m">Di rumah selama ' + esc(res.tempoh) + '</div>';
+    if (kembali) t += '<span class="cip ' + (res.status === 'Lewat' ? 'lewat">KEMBALI LEWAT' : 'tepat">Tepat masa') + '</span> ';
+    if (res.amaran) t += '<div><span class="cip amaran">' + esc(res.amaran) + '</span></div>';
+    tunjukHasil(res.status === 'Lewat' ? 'bad' : 'ok', t);
+    getar(res.status === 'Lewat' ? [120, 80, 120] : 80);
+    return true;
+  }
+  if (h.jenis === 'TOLAK') {                                            // warden melihatnya sekarang, jadi tidak perlu disimpan
+    G.buang(x.id); G.papar(document.getElementById('giliran'));
+    tunjukHasil('bad', (res.nama ? '<b>' + esc(res.nama) + '</b><br>' : '') + '<b>' + esc(res.message) + '</b>');
+    getar([200, 100, 200]);
+    return true;
+  }
+  return false;
+}
+
+let sibuk = false, akhirId = '';
 function onScan(decodedText) {
   const now = Date.now(), teks = decodedText.trim();
-  if (now - lastScanTime < 2500 || (teks === lastText && now - lastScanTime < 6000)) return;
+  if (sibuk || now - lastScanTime < 2500 || (teks === lastText && now - lastScanTime < 6000)) return;
   lastScanTime = now; lastText = teks;
-  const modSemasa = mode;
-  tunjukHasil('tunggu', 'Mengesahkan rekod <b>' + (modSemasa === 'CheckIn' ? 'kembali ke asrama' : 'pulang ke rumah') + '</b>...');
-  const url = SCRIPT_URL + '?apiAction=rekodCheckInOut'
-    + '&id=' + encodeURIComponent(teks)
-    + '&jenis=' + encodeURIComponent(modSemasa)
-    + '&t=' + TIKET;
-  jsonp(url).then(res => {
-    if (res.success) {
-      const kembali = res.jenis === 'CheckIn';
-      let h = '<b>' + esc(res.nama) + '</b>' + (res.kelas ? ' <span class="m">· ' + esc(res.kelas) + '</span>' : '') +
-        '<br>' + (res.label ? esc(res.label) : (kembali ? 'Kembali ke asrama' : 'Pulang ke rumah')) + ' — ' + esc(res.masa);
-      if (kembali && res.tempoh) h += '<div class="m">Di rumah selama ' + esc(res.tempoh) + '</div>';
-      if (kembali) h += '<span class="cip ' + (res.status === 'Lewat' ? 'lewat">KEMBALI LEWAT' : 'tepat">Tepat masa') + '</span> ';
-      if (res.amaran) h += '<div><span class="cip amaran">' + esc(res.amaran) + '</span></div>';
-      tunjukHasil(res.status === 'Lewat' ? 'bad' : 'ok', h);
-      getar(res.status === 'Lewat' ? [120, 80, 120] : 80);
-    } else {
-      tunjukHasil('bad', '<b>' + esc(res.message) + '</b>');
-      getar([200, 100, 200]);
-    }
-  }).catch(err => {
-    tunjukHasil('bad', '<b>Ralat sambungan:</b> ' + esc(err.message));
+  const kod = G.kodDariQR(teks);
+  if (!kod) { tunjukHasil('bad', '<b>Kod QR ini bukan kad penghuni asrama.</b>'); getar([200, 100, 200]); return; }
+  return imbas(kod, mode);
+}
+// Simpan dahulu, kemudian hantar. Kamera dilepaskan paling lama 4 saat; jawapan lambat mengemas kini paparan sendiri.
+async function imbas(kod, jenis) {
+  const t = G.simpan(kod, jenis), x = t.x, kata = G.label(jenis);
+  if (t.status === 'gagal') {                                           // storan telefon penuh atau mod Peribadi
+    sibuk = true;
+    try { const a = apaDihantar(x), r = await api(a[0], a[1]); paparJawapan({ jenis: r.success ? 'OK' : 'TOLAK', r: r }, x); }
+    catch (e) { tunjukHasil('bad', '<b>TIDAK DISIMPAN.</b> Catat penghuni ini secara manual.<div class="m">Pelayan tidak dapat dihubungi dan telefon ini tidak boleh menyimpan imbasan.</div>'); getar([200, 100, 200]); }
+    sibuk = false; return;
+  }
+  akhirId = x.id;
+  let janji = null;
+  if (G.talianBaik()) {
+    sibuk = true;
+    tunjukHasil('tunggu', 'Mengesahkan rekod <b>' + esc(kata.toLowerCase()) + '</b>...');
+    janji = G.hantar(x);
+    const h = await GiliranImbas.tunggu(janji, 4000);
+    sibuk = false;
+    if (h) { janji = null; if (paparJawapan(h, x)) return; }
+  }
+  getar(80); G.papar(document.getElementById('giliran'));
+  tunjukHasil('simpan', '<b>' + esc(kata) + '</b> · kod …' + esc(kod.slice(-6)) + ' · ' + esc(jam(new Date(x.masa))) +
+    '<div class="m">' + (t.status === 'ada' ? 'Sudah diimbas tadi. ' : '') + 'Disimpan dalam telefon, belum disahkan. Pastikan anda kenal penghuni ini.</div>');
+  if (janji) janji.then(h => {
+    if (akhirId === x.id) paparJawapan(h, x);
+    else if (h.jenis === 'OK' || h.jenis === 'TOLAK') baris(x, h.r, h.jenis === 'OK');
   });
+}
+G.mula();
+const paparSedia = () => G.paparSedia(document.getElementById('sedia'));
+paparSedia();
+if (navigator.serviceWorker) {
+  navigator.serviceWorker.addEventListener('controllerchange', paparSedia);
+  navigator.serviceWorker.register('/sw.js').catch(() => {});           // supaya pengimbas boleh dibuka tanpa internet
 }
 
 // Mula kamera — kamera belakang dahulu (telefon), jika gagal mana-mana kamera (komputer).
