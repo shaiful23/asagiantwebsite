@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var VERSI = '1.0 (Dis 2026)';
-  var KATALOG = window.SMKA_KATALOG || [], KATEGORI = window.SMKA_KATEGORI || [];
+  var KATALOG = window.SMKA_KATALOG || [], KATEGORI = window.SMKA_KATEGORI || [], KUMPULAN = window.SMKA_KUMPULAN || [];
   var KUNCI_TERKINI = 'smka-app-terkini';
   var $ = function (id) { return document.getElementById(id); };
   var dipasang = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -81,6 +81,25 @@
     });
   }
   function normal(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function gridApl(item) {
+    var g = document.createElement('div'); g.className = 'grid-apl';
+    item.forEach(function (it) { g.appendChild(kadApl(it)); });
+    return g;
+  }
+  // "Sistem anda" dipecah ikut SMKA_KUMPULAN dengan garis pemisah; sistem tanpa kumpulan jatuh ke "Lain-lain" supaya tidak hilang
+  function binaSubKumpulan(s, item) {
+    var dikenal = KUMPULAN.map(function (k) { return k.g; });
+    KUMPULAN.concat([{ g: '', n: 'Lain-lain', i: 'squares-four' }]).forEach(function (k) {
+      var isi = item.filter(function (it) { return k.g ? it.g === k.g : dikenal.indexOf(it.g) < 0; })
+        .sort(function (a, b) { return a.turutan - b.turutan || a.sso - b.sso; });
+      if (!isi.length) return;
+      var sek = document.createElement('section'); sek.className = 'sub-kumpulan';
+      var h = document.createElement('h3'), i = document.createElement('i'), n = document.createElement('span'), b = document.createElement('small');
+      i.className = 'ph ph-' + k.i; n.textContent = k.n; b.textContent = isi.length; b.setAttribute('aria-label', isi.length + ' sistem');
+      h.appendChild(i); h.appendChild(n); h.appendChild(b);
+      sek.appendChild(h); sek.appendChild(gridApl(isi)); s.appendChild(sek);
+    });
+  }
   function binaSenarai() {
     var q = normal($('cari').value), w = $('senaraiAplikasi'), ada = 0;
     w.textContent = '';
@@ -100,9 +119,8 @@
       h2.appendChild(document.createTextNode(c.n)); h.appendChild(h2);
       var p = document.createElement('p'); p.textContent = c.item.length + ' sistem'; h.appendChild(p);
       s.appendChild(h);
-      var g = document.createElement('div'); g.className = 'grid-apl';
-      c.item.forEach(function (it) { g.appendChild(kadApl(it)); });
-      s.appendChild(g); w.appendChild(s);
+      if (c.kelas === 'sistem-saya') binaSubKumpulan(s, c.item); else s.appendChild(gridApl(c.item));
+      w.appendChild(s);
     });
     $('kosongCari').hidden = ada > 0;
     $('seksyenTerkini').hidden = !!q || !binaTerkini();
@@ -325,7 +343,7 @@
       var id = idGas(a.url), sama = KATALOG.filter(function (k) { return k.x && k.x === id; });
       it = sama.filter(function (k) { return /^(guru|portal|dashboard|pentadbir)$/.test(k.k); })[0] || sama[0] || null;
     }
-    return { sso: n, atas: !!(it && it.atas), n: String(a.nama || (it && it.n) || 'Sistem'), d: it ? it.d : 'Sistem sekolah', i: it ? it.i : 'squares-four', w: it ? it.w : 'biru', p: it ? it.p : '', x: it ? it.x : idGas(a.url), sorok: !!(it && it.sorok) };
+    return { sso: n, atas: !!(it && it.atas), n: String(a.nama || (it && it.n) || 'Sistem'), d: it ? it.d : 'Sistem sekolah', i: it ? it.i : 'squares-four', w: it ? it.w : 'biru', p: it ? it.p : '', x: it ? it.x : idGas(a.url), g: it ? it.g || '' : '', turutan: it ? KATALOG.indexOf(it) : KATALOG.length, sorok: !!(it && it.sorok) };
   }
   function bukaSso(n) {
     var a = senaraiSso[n], it = sistemSaya.filter(function (s) { return s.sso === n; })[0];

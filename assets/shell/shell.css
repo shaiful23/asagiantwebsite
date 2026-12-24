@@ -141,6 +141,12 @@ button.nota-sso{width:100%;text-align:left;font:inherit;margin-top:0}
 .ma-input #masukKl{padding-right:48px}
 .pautan-lupa{border:0;background:none;color:var(--ma-biru);font:inherit;font-weight:700;font-size:13.5px;padding:10px 0 0}
 .kumpulan.sistem-saya .ma-seksyen-kepala h2 i{color:var(--ma-kuning-tua)}
+/* Kumpulan sistem: tajuk kecil + garis pemisah hingga ke tepi */
+.sub-kumpulan + .sub-kumpulan{margin-top:26px}
+.sub-kumpulan h3{display:flex;align-items:center;gap:8px;margin:0 2px 12px;font-family:var(--ma-f-display);font-size:14.5px;font-weight:700;letter-spacing:-.1px;color:var(--ma-teks)}
+.sub-kumpulan h3 i{font-size:18px;color:var(--ma-biru)}
+.sub-kumpulan h3::after{content:"";order:1;flex:1;min-width:16px;height:1px;background:#CBD3E4;margin:0 4px}
+.sub-kumpulan h3 small{order:2;font-family:inherit;font-size:12px;font-weight:700;color:var(--ma-teks-2)}
 
 /* Manual bot Telegram (tab Lagi) */
 #botSimulasi{margin-bottom:16px}
