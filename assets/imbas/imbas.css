@@ -1,0 +1,24 @@
+/* Fon halaman pengimbas, dihos sendiri supaya halaman terbuka tanpa internet.
+   ikon.woff2 hanya mengandungi ikon dalam senarai ini (tambah ikon = muat turun semula dari Google Fonts, icon_names=...):
+   arrow_back badge check_circle close cloud_done cloud_off cloud_upload delete error gavel how_to_reg info link_off
+   location_on lock lock_clock open_in_new photo_camera progress_activity qr_code_scanner refresh save schedule
+   smartphone touch_app trending_up verified_user warning */
+@font-face{font-family:'Lexend';font-style:normal;font-weight:300 600;font-display:swap;src:url(lexend-latin.woff2) format('woff2')}
+@font-face{font-family:'Material Symbols Rounded';font-style:normal;font-weight:450;font-display:block;src:url(ikon.woff2) format('woff2')}
+
+.gl-semak{background:#fff;border:1px solid #F0C9C9;border-radius:18px;padding:14px 16px;margin-bottom:12px;font-size:13.5px}
+.gl-semak h2{margin:0 0 2px;font-size:15px;display:flex;align-items:center;gap:8px}
+.gl-semak h2 .ms{color:var(--red)}
+.gl-semak p{margin:0 0 6px;color:var(--muted);font-size:12.5px}
+.gl-semak .gl-x{border-top:1px solid var(--line-2);padding:10px 0 4px}
+.gl-semak .gl-x b{display:block;font-weight:600;overflow-wrap:anywhere}
+.gl-semak .gl-x small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.gl-semak .gl-x div{display:flex;gap:8px;margin-top:8px}
+.gl-semak button{all:unset;cursor:pointer;min-height:40px;box-sizing:border-box;padding:0 14px;display:inline-flex;align-items:center;border-radius:10px;border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--ink)}
+.gl-semak button.buang{color:var(--red)}
+.gl-semak button:focus-visible,.luar button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.gl-sedia{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--muted);margin:0 0 12px;text-align:center}
+.gl-sedia .ms{font-size:17px}
+.gl-sedia.ya .ms{color:var(--green)}
+.gl-sedia.tidak .ms{color:var(--amber)}
+#giliran:not([hidden]){margin-top:14px}

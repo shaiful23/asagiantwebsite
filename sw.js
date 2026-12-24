@@ -4,7 +4,7 @@
  * dari Google Apps Script (tidak dicache) supaya maklumat sentiasa terkini.
  * Naikkan nombor versi bila fail di folder ini diubah.
  */
-const CACHE = 'smka-shell-v13';
+const CACHE = 'smka-shell-v14';
 const SHELL = [
   './',
   './index.html',
@@ -12,8 +12,16 @@ const SHELL = [
   './assets/shell/kit-ui.css?v=1',
   './assets/shell/shell.css?v=8',
   './assets/shell/kit-ui.js?v=1',
-  './assets/shell/katalog.js?v=8',
-  './assets/shell/shell.js?v=13',
+  './assets/shell/katalog.js?v=9',
+  './assets/shell/shell.js?v=14',
+  // Imbasan QR e-Disiplin: mesti lengkap supaya kamera berfungsi tanpa internet
+  './ed',
+  './e-disiplinqrscanner',
+  './assets/imbas/giliran.js?v=1',
+  './assets/imbas/imbas.css?v=1',
+  './assets/imbas/html5-qrcode-2.3.8.min.js',
+  './assets/imbas/ikon.woff2',
+  './assets/imbas/lexend-latin.woff2',
   './assets/phosphor/regular.css',
   './assets/phosphor/fill.css',
   './assets/phosphor/Phosphor.woff2',
@@ -26,8 +34,13 @@ const SHELL = [
   './icons/apple-touch-icon.png'
 ];
 
+// Kunci cache halaman: tanpa ?query dan tanpa .html (/ed.html dan /ed ialah halaman yang sama)
+const kunciHalaman = (p) => { p = p.replace(/\.html$/, ''); return p === '/' || p === '/index' ? './index.html' : p; };
+// WiFi ada tetapi internet mati: rangkaian boleh tergantung lama. Halaman ini guna salinan selepas 4 saat.
+const SEGERA = /^\/(app|ed|e-disiplinqrscanner)$/;
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -45,16 +58,22 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return; // jangan sentuh Google/CDN
 
   if (req.mode === 'navigate') {
-    // Rangkaian dahulu; jika luar talian, papar halaman offline
-    e.respondWith(
-      // Simpan setiap halaman di bawah laluannya sendiri (tanpa ?query) — sebelum ini setiap halaman
-      // ditulis ganti ke index.html. Halaman Imbas Terus (/ed) kini boleh dibuka walaupun luar talian.
-      fetch(req)
-        .then((res) => { if (res.ok) { const k = url.pathname === '/' ? './index.html' : url.pathname, salin = res.clone(); caches.open(CACHE).then((c) => c.put(k, salin)); } return res; })
-        .catch(() => caches.match(url.pathname === '/' ? './index.html' : url.pathname)
-          .then((r) => r || caches.match('./index.html'))
-          .then((r) => r || caches.match('./offline.html')))
-    );
+    // Rangkaian dahulu; jika luar talian (atau terlalu lambat untuk halaman SEGERA), papar salinan yang disimpan
+    const k = kunciHalaman(url.pathname);
+    let simpanan;
+    const rangkaian = fetch(req).then((res) => {
+      if (res.ok) { const salin = res.clone(); simpanan = caches.open(CACHE).then((c) => c.put(k, salin)); }
+      return res;
+    });
+    e.waitUntil(rangkaian.then(() => simpanan).catch(() => {}));
+    const sandaran = () => caches.match(k)
+      .then((r) => r || caches.match('./index.html'))
+      .then((r) => r || caches.match('./offline.html'));
+    if (!SEGERA.test(k)) { e.respondWith(rangkaian.catch(sandaran)); return; }
+    e.respondWith(new Promise((siap) => {
+      const t = setTimeout(() => caches.match(k).then((r) => { if (r) siap(r); }), 4000);
+      rangkaian.then((r) => { clearTimeout(t); siap(r); }, () => { clearTimeout(t); siap(sandaran()); });
+    }));
     return;
   }
   e.respondWith(caches.match(req).then((r) => r || fetch(req)));

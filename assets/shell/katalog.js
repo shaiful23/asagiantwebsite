@@ -82,7 +82,7 @@ window.SMKA_KATALOG = [
   // ---- Imbas (tab Imbas) ----
   // Imbas Terus: peranti didaftar sekali oleh staf yang ada akses (dalam sistem) + PIN; tanpa itu hanya arahan dipaparkan.
   { p: '/ed', n: 'Imbas Terus e-Disiplin', d: 'Peranti berdaftar · boleh luar talian', i: 'lightning', k: 'imbas', w: 'merah' },
-  { p: '/ea', n: 'Imbas Terus e-Asrama', d: 'Peranti berdaftar · boleh luar talian', i: 'lightning', k: 'imbas', w: 'hijau' },
+  { p: '/ea', n: 'Imbas Terus e-Asrama', d: 'Peranti berdaftar · perlu internet', i: 'lightning', k: 'imbas', w: 'hijau' },
   { p: '/hk', n: 'Imbas Terus e-Kehadiran', d: 'Peranti guru berdaftar · QR kelas', i: 'lightning', k: 'imbas', w: 'biru' },
   { p: '/pengimbasomr', n: 'Pengimbas OMR', d: 'Diproses dalam peranti ini', i: 'scan', k: 'imbas', w: 'ungu' },
   // ---- Pentadbir (tab Lagi) ----

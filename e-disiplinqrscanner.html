@@ -6,11 +6,9 @@
 <meta name="theme-color" content="#13213F">
 <title>Imbas QR — e-Disiplin SMK Asajaya</title>
 <link rel="icon" href="/icons/favicon-32.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,450,0..1,0&icon_names=arrow_back,check_circle,close,cloud_done,cloud_off,cloud_upload,error,gavel,how_to_reg,info,location_on,lock_clock,photo_camera,progress_activity,qr_code_scanner,save,schedule,trending_up,warning&display=block" rel="stylesheet">
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<link rel="stylesheet" href="/assets/imbas/imbas.css?v=1">
+<script src="/assets/imbas/html5-qrcode-2.3.8.min.js"></script>
+<script src="/assets/imbas/giliran.js?v=1"></script>
 <style>
   :root{--ink:#13213F;--ink-2:#1C2E57;--blue:#2344B8;--blue-soft:#E7ECFB;--red:#C62828;--red-soft:#FBE9E9;--gold:#F4C430;--gold-soft:#FFF6D6;--green:#1E8E5A;--green-soft:#E3F4EC;--amber:#B87900;--amber-soft:#FFF1D6;--paper:#F3F5F9;--line:#DCE2EC;--line-2:#EBEFF5;--text:#18223A;--muted:#5B6479}
   *{box-sizing:border-box}
@@ -104,7 +102,8 @@
     </div>
 
     <div id="kad" class="card" hidden></div>
-    <div id="luar" class="luar" hidden role="status" aria-live="polite"></div>
+    <div id="luar" hidden role="status" aria-live="polite"></div>
+    <div id="sedia" class="gl-sedia" hidden></div>
     <div id="ringkasan" class="count" hidden><span id="cH"></span><span id="cL"></span></div>
     <div id="senarai"></div>
   </main>
@@ -182,15 +181,53 @@ function onScan(t) {
 
 /* ---------------- Mod KEHADIRAN (dengan sokongan luar talian) */
 let nH = 0, nL = 0, nQ = 0;
-function kehadiran(kod) {
-  if (!navigator.onLine) return simpanLuar(kod);
+const jam = d => d.toLocaleTimeString('en-GB', { hour12: false });
+const elTunggu = {};                                                    // id → baris paparan
+const G = GiliranImbas({
+  kunci: 'edsp_luar_' + EXEC.split('/s/')[1].slice(0, 24),              // ikut pautan sistem, bukan tiket: baki dihantar dari sesi baharu
+  api: (aksi, p, ms) => api(aksi, p, ms),
+  nama: () => NAMA,
+  berjaya: (x, r) => hadirSelesai(x, r, true),
+  ditolak: (x, r) => hadirTolak(x, r),
+  ubah: () => { nQ = G.tertangguh().length; G.papar($('#luar')); bilangan(); }
+});
+const sedia = () => status(G.talianBaik() ? 'qr_code_scanner' : 'cloud_off', G.talianBaik() ? 'Sedia untuk murid seterusnya' : 'Tiada talian. Teruskan mengimbas, imbasan disimpan dalam telefon');
+function hadirSelesai(x, r, lewat) {
+  kira(r); notif(r); r.diSegerak = lewat;
+  elTunggu[x.id] ? tambah(r, elTunggu[x.id]) : tambah(r);
+  delete elTunggu[x.id];
+}
+function hadirTolak(x, r) {
+  const e = { ralat: r.message, sub: 'Kod ' + x.kod + ' · diimbas ' + jam(new Date(x.masa)) };
+  elTunggu[x.id] ? tambah(e, elTunggu[x.id]) : tambah(e);
+  delete elTunggu[x.id];
+}
+// Simpan dahulu, kemudian hantar. Kamera dilepaskan paling lama 4 saat; jawapan yang lambat mengemas kini barisnya sendiri.
+async function kehadiran(kod) {
+  const t = G.tambah(kod), x = t.x;
+  if (t.status === 'ada') { bip(false); tambah({ ralat: 'Murid ini sudah diimbas dan masih menunggu dihantar.', sub: 'Kod …' + kod.slice(-6) }); return; }
+  if (t.status === 'gagal') return tanpaSimpanan(kod);
+  let janji = null;
+  if (G.talianBaik()) {
+    sibuk = true; status('progress_activity', 'Memproses…', true);
+    janji = G.hantar(x);
+    const h = await GiliranImbas.tunggu(janji, 4000);
+    sibuk = false;
+    if (h) {
+      janji = null;
+      if (h.jenis === 'OK') { bip(true); hadirSelesai(x, h.r); G.papar($('#luar')); return sedia(); }
+      if (h.jenis === 'TOLAK') { bip(false); G.buang(x.id); hadirTolak(x, h.r); G.papar($('#luar')); return sedia(); }
+    }
+  }
+  bip(true); elTunggu[x.id] = tambah({ tunggu: true, kod: kod, masa: jam(new Date(x.masa)) });
+  G.papar($('#luar')); sedia();
+  if (janji) janji.then(h => { if (h.jenis === 'OK') hadirSelesai(x, h.r); else if (h.jenis === 'TOLAK') hadirTolak(x, h.r); sedia(); });
+}
+async function tanpaSimpanan(kod) {                                     // storan telefon penuh atau mod Peribadi
   sibuk = true; status('progress_activity', 'Memproses…', true);
-  api('catatKehadiran', { kod }, 12000).then(r => {
-    sibuk = false; status('qr_code_scanner', 'Sedia untuk murid seterusnya');
-    if (!r.success) { bip(false); return tambah({ ralat: r.message }); }
-    bip(true); notif(r); kira(r); tambah(r);
-    if (LQ.baris().length) segerak();                                   // talian ada — hantar baki tertangguh
-  }).catch(() => { sibuk = false; status('qr_code_scanner', 'Sedia untuk murid seterusnya'); simpanLuar(kod); });
+  try { const r = await api('catatKehadiran', { kod }, 15000); bip(!!r.success); if (r.success) { kira(r); notif(r); tambah(r); } else tambah({ ralat: r.message }); }
+  catch (e) { bip(false); tambah({ ralat: 'TIDAK DISIMPAN. Catat murid ini secara manual.', sub: 'Tiada internet dan telefon ini tidak boleh menyimpan imbasan · Kod ' + kod }); }
+  sibuk = false; sedia();
 }
 const kira = r => { if (!r.sudahDicatat) { if (r.status === 'LEWAT') nL++; else nH++; } };
 function tambah(r, el) {
@@ -198,101 +235,32 @@ function tambah(r, el) {
   if (r.ralat) { d.className = 'res ralat'; d.innerHTML = '<span class="ic"><span class="ms">error</span></span><div style="min-width:0"><b>' + esc(r.ralat) + '</b>' + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div>'; }
   else if (r.tunggu) {
     d.className = 'res tunggu';
-    d.innerHTML = '<span class="ic"><span class="ms">cloud_off</span></span><div style="min-width:0"><b>Disimpan luar talian</b><small>Kod …' + esc(String(r.kod).slice(-6)) + ' · ' + esc(r.masa) + ' · akan dihantar bila talian pulih</small></div><span class="st">Tertangguh</span>';
+    d.innerHTML = '<span class="ic"><span class="ms">cloud_off</span></span><div style="min-width:0"><b>Disimpan dalam telefon</b><small>Kod …' + esc(String(r.kod).slice(-6)) + ' · ' + esc(r.masa) + ' · belum disahkan pelayan</small></div><span class="st">Tertangguh</span>';
   } else {
     const cls = r.sudahDicatat ? 'sedia' : r.status === 'LEWAT' ? 'lewat' : 'ok';
     d.className = 'res ' + cls;
     d.innerHTML = '<span class="ic"><span class="ms">' + (r.status === 'LEWAT' ? 'schedule' : 'how_to_reg') + '</span></span><div style="min-width:0"><b>' + esc(r.nama) + '</b><small>' + esc(r.tingkatan + ' ' + r.kelas) + ' · ' + esc(r.masa) + (r.diSegerak ? ' · dihantar selepas talian pulih' : '') + '</small>' +
       (r.lewatKe > 1 ? '<div class="nota" style="color:var(--amber)">Lewat kali ke-' + r.lewatKe + ' bulan ini</div>' : '') +
-      ((r.rekodKesalahanDicipta || r.rekodDemeritDicipta) ? '<div class="nota">⚠ Kesalahan "lewat" direkod secara automatik</div>' : '') + '</div>' +
+      ((r.rekodKesalahanDicipta || r.rekodDemeritDicipta) ? '<div class="nota">⚠ Kesalahan "lewat" direkod secara automatik</div>' : '') +
+      (r.dibetulkan ? '<div class="nota" style="color:var(--green)">Masa dibetulkan kepada imbasan paling awal</div>' : '') +
+      (r.semakRekodLewat ? '<div class="nota">Semak dan padam rekod kesalahan "lewat" automatik murid ini dalam e-Disiplin</div>' : '') +
+      (r.bezaJam ? '<div class="nota" style="color:var(--amber)">Jam telefon berbeza ' + Math.abs(r.bezaJam) + ' minit; masa rekod telah dibetulkan</div>' : '') + '</div>' +
       '<span class="st">' + (r.sudahDicatat ? 'Sudah dicatat' : r.status === 'LEWAT' ? 'Lewat' : 'Hadir') + '</span>';
   }
   if (!el) $('#senarai').prepend(d);
-  $('#ringkasan').hidden = false; $('#cH').textContent = 'Hadir: ' + nH; $('#cL').textContent = 'Lewat: ' + nL + (nQ ? ' · Tertangguh: ' + nQ : '');
+  $('#ringkasan').hidden = false; nQ = G.tertangguh().length; bilangan();
   return d;
 }
+const bilangan = () => { $('#cH').textContent = 'Hadir: ' + nH; $('#cL').textContent = 'Lewat: ' + nL + (nQ ? ' · Tertangguh: ' + nQ : ''); };
 
-/* ---- Baris gilir luar talian: disimpan dalam telefon (localStorage) mengikut pautan sistem,
-        bukan tiket, supaya imbasan tertangguh masih boleh dihantar dari sesi pengimbas baharu. */
-const LQ = (() => {
-  const K = 'edsp_luar_' + EXEC.split('/s/')[1].slice(0, 24);
-  let mem = [];
-  const baca = () => { try { return JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) { return mem; } };
-  const tulis = a => { mem = a; try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) {} };
-  return {
-    baris: () => baca().filter(x => Date.now() - Date.parse(x.masa) < 3 * 86400000),   // pelayan menerima ≤ 3 hari
-    tambah: x => { const a = baca(); a.push(x); tulis(a); },
-    buang: id => tulis(baca().filter(x => x.id !== id)),
-    ada: (kod, hari) => baca().some(x => x.kod === kod && x.hari === hari),
-    luput: () => { const a = baca(), b = a.filter(x => Date.now() - Date.parse(x.masa) < 3 * 86400000); if (b.length !== a.length) tulis(b); return a.length - b.length; }
-  };
-})();
-const hariIni = d => { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
-const jam = d => d.toLocaleTimeString('en-GB', { hour12: false });
-const elTunggu = {};                                                    // id → baris paparan
-let tiketMati = false;
-
-function simpanLuar(kod) {
-  const d = new Date(), hari = hariIni(d);
-  if (LQ.ada(kod, hari)) { bip(false); tambah({ ralat: 'Murid ini sudah diimbas (disimpan luar talian).', sub: 'Kod …' + kod.slice(-6) }); return paparLuar(); }
-  const x = { id: d.getTime().toString(36) + Math.random().toString(36).slice(2, 6), kod: kod, masa: d.toISOString(), hari: hari };
-  LQ.tambah(x); nQ++; bip(true);
-  elTunggu[x.id] = tambah({ tunggu: true, kod: kod, masa: jam(d) });
-  status('cloud_off', 'Tiada talian — imbasan disimpan dalam telefon');
-  paparLuar();
-}
-
-function paparLuar(mesej) {
-  const n = LQ.baris().length, el = $('#luar');
-  if (mesej && mesej.ok) { el.className = 'luar ok'; el.innerHTML = '<span class="ms">cloud_done</span><div class="grow"><b>' + esc(mesej.teks) + '</b></div>'; el.hidden = false; setTimeout(() => { if (!LQ.baris().length) el.hidden = true; }, 5000); return; }
-  if (!n) { el.hidden = true; return; }
-  el.hidden = false;
-  if (tiketMati) {
-    el.className = 'luar bad';
-    el.innerHTML = '<span class="ms">lock_clock</span><div class="grow"><b>' + n + ' imbasan belum dihantar</b>' + (PERANTI ? 'Peranti ini tidak lagi berdaftar. Daftar semula melalui e-Disiplin › <b style="display:inline">Kamera telefon</b>' : 'Tiket pengimbas telah tamat. Tutup halaman ini dan buka semula <b style="display:inline">Mula imbas</b> dari e-Disiplin') + ' — imbasan tertangguh akan dihantar secara automatik.</div>';
-    return;
-  }
-  el.className = 'luar';
-  el.innerHTML = '<span class="ms">' + (navigator.onLine ? 'cloud_upload' : 'cloud_off') + '</span><div class="grow"><b>' + n + ' imbasan tertangguh</b>' +
-    (navigator.onLine ? 'Talian ada — sedang / akan dihantar.' : 'Tiada talian. Disimpan dalam telefon dan dihantar sendiri bila talian pulih.') + '</div>' +
-    '<button type="button" id="luarGo"' + (navigator.onLine && !menyegerak ? '' : ' disabled') + '>' + (menyegerak ? 'Menghantar…' : 'Hantar sekarang') + '</button>';
-  const b = $('#luarGo'); if (b) b.onclick = segerak;
-}
-
-let menyegerak = false;
-async function segerak() {
-  if (menyegerak || tiketMati || !navigator.onLine) return paparLuar();
-  const hilang = LQ.luput();
-  if (hilang) tambah({ ralat: hilang + ' imbasan luar talian melebihi 3 hari dan tidak dapat dihantar.' });
-  const q = LQ.baris(); if (!q.length) return paparLuar();
-  menyegerak = true; paparLuar();
-  let berjaya = 0;
-  for (const x of q) {
-    let r;
-    try { r = await api('catatKehadiran', { kod: x.kod, masa: x.masa }); }
-    catch (e) { break; }                                                // masih tiada talian — cuba lagi kemudian
-    if (!r.success) {
-      if (/TIKET|SESI|LOG MASUK|PERANTI/i.test(r.message || '')) { tiketMati = true; break; }
-      LQ.buang(x.id); nQ = Math.max(0, nQ - 1);                         // ralat kekal (cth. kod tidak sah) — buang
-      const e = { ralat: r.message, sub: 'Imbasan luar talian ' + jam(new Date(x.masa)) };
-      elTunggu[x.id] ? tambah(e, elTunggu[x.id]) : tambah(e);
-      continue;
-    }
-    LQ.buang(x.id); nQ = Math.max(0, nQ - 1); berjaya++;
-    kira(r); notif(r); r.diSegerak = true;
-    elTunggu[x.id] ? tambah(r, elTunggu[x.id]) : tambah(r);
-    delete elTunggu[x.id];
-  }
-  menyegerak = false;
-  if (berjaya && !LQ.baris().length) paparLuar({ ok: true, teks: berjaya + ' imbasan luar talian berjaya dihantar.' });
-  else paparLuar();
-}
 if (MOD === 'KEHADIRAN') {
-  window.addEventListener('online', () => { if (!sibuk) status('qr_code_scanner', 'Talian pulih — sedia untuk murid seterusnya'); paparLuar(); segerak(); });
-  window.addEventListener('offline', () => { paparLuar(); status('cloud_off', 'Tiada talian — imbasan akan disimpan dalam telefon'); });
-  setInterval(() => { if (LQ.baris().length) segerak(); }, 30000);
-  setTimeout(() => { if (LQ.baris().length) { paparLuar(); segerak(); } }, 800);   // baki dari sesi terdahulu
+  window.addEventListener('online', () => { if (!sibuk) sedia(); });
+  window.addEventListener('offline', () => { if (!sibuk) sedia(); });
+  G.mula();
+  const s = () => G.paparSedia($('#sedia')); s();
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', s);
 }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});   // supaya pengimbas boleh dibuka tanpa internet
 
 /* ---------------- Mod REKOD KESALAHAN */
 let katalog = null, muridQR = null, katalogJanji = null;
