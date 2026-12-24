@@ -333,7 +333,8 @@
     } catch (e) { }
     return false;
   }
-  function idGas(u) { var m = /\/s\/([A-Za-z0-9_-]+)\/(?:exec|dev)/.exec(String(u || '')); return m ? m[1] : ''; }
+  // Pusat SSO menghantar alamat sistem dalam bentuk ringkas 'gas:<ID deployment>'; pautan penuh /s/<ID>/exec juga diterima
+  function idGas(u) { var m = /(?:^gas:|\/s\/)([A-Za-z0-9_-]+)(?:$|\/(?:exec|dev))/.exec(String(u || '')); return m ? m[1] : ''; }
   function laluanAlias(u) { var m = /^https:\/\/(?:www\.)?smkasajaya\.my(\/[A-Za-z0-9&._-]+)/.exec(String(u || '')); return m ? m[1].replace(/\.html$/i, '') : ''; }
   function petaSso(a, n) {
     // Padankan sistem SSO dengan katalog (ikon + halaman pembungkus) melalui alias domain atau ID deployment
