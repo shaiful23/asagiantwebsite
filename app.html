@@ -140,6 +140,7 @@
       <div class="ma-seksyen">
         <div class="ma-seksyen-kepala"><h2><i class="ph ph-gear-six"></i>Aplikasi</h2></div>
         <div class="ma-kad ma-menu menu-kad">
+          <button class="ma-menu-item" id="menuTakwimLuar" data-buka="/takwimluar" hidden><i class="ph ph-calendar-dots"></i>Takwim (salinan offline)<i class="ph ph-caret-right anak-panah"></i></button>
           <button class="ma-menu-item" id="btnKemasKini"><i class="ph ph-arrow-clockwise"></i>Muat semula &amp; kemas kini<i class="ph ph-caret-right anak-panah"></i></button>
           <button class="ma-menu-item" id="btnPadamTerkini"><i class="ph ph-clock-counter-clockwise"></i>Kosongkan senarai "baru dibuka"<i class="ph ph-caret-right anak-panah"></i></button>
           <a class="ma-menu-item" href="/?laman=1" target="_blank" rel="noopener"><i class="ph ph-globe-hemisphere-east"></i>Buka laman web dalam pelayar<i class="ph ph-arrow-square-out anak-panah"></i></a>
@@ -193,12 +194,14 @@
   <div class="ma-kosong luar-talian" id="luarTalian" hidden>
     <i class="ph ph-wifi-slash"></i><b>Tiada sambungan internet</b>
     <p>Laman web dan sistem sekolah perlukan internet. Halaman Imbas Terus masih boleh digunakan.</p>
+    <button class="ma-btn ma-btn-utama" type="button" id="btnTakwimLuar" data-buka="/takwimluar" style="margin-top:14px" hidden><i class="ph ph-calendar-dots"></i>Lihat takwim</button>
     <button class="ma-btn ma-btn-utama" type="button" onclick="location.reload()" style="margin-top:14px"><i class="ph ph-arrow-clockwise"></i>Cuba semula</button>
   </div>
 
   <script src="/assets/shell/kit-ui.js?v=1"></script>
+  <script src="/assets/takwim/takwim-luar.js?v=1"></script>
   <script src="/assets/shell/katalog.js?v=11"></script>
-  <script src="/assets/shell/shell.js?v=16"></script>
+  <script src="/assets/shell/shell.js?v=17"></script>
   <!-- Kod log masuk SSO (?code=) untuk laman web + storan "ingat peranti" untuk semua sistem dalam aplikasi -->
   <script src="/sso-wrap.js?v=4"></script>
 </body>

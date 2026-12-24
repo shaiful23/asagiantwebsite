@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1C63">
+<meta name="robots" content="noindex">
+<title>Takwim offline | SMK Asajaya</title>
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/assets/phosphor/regular.css">
+<style>
+  @font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:swap;src:url(/assets/imbas/plus-jakarta-sans-latin.woff2) format('woff2')}
+  :root{--biru:#1A34A8;--tua:#0D1C63;--bg:#F2F4F9;--garis:#E3E7F0;--teks:#0F1733;--teks2:#55607A}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--teks);font-family:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  main{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom))}
+  h1{margin:0;font-size:22px;font-weight:800}
+  h2{margin:22px 2px 8px;font-size:15px;font-weight:700;color:var(--teks2)}
+  .status{display:flex;gap:8px;align-items:flex-start;margin:10px 0 14px;padding:10px 12px;border-radius:12px;background:#E8EDFB;color:#1F2F5C;font-size:13px}
+  .status i{font-size:18px;flex:none;margin-top:1px}
+  .status.lama{background:#FFF7D6;color:#5E4300}
+  .tapis{display:flex;gap:8px}
+  .tapis input,.tapis select{flex:1;min-width:0;height:44px;border:1px solid var(--garis);border-radius:12px;background:#fff;padding:0 12px;font:inherit;font-size:16px;color:inherit}
+  .tapis :focus-visible,.togol input:focus-visible,.btn:focus-visible{outline:3px solid rgba(26,52,168,.35);outline-offset:1px}
+  .togol{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13.5px;color:var(--teks2)}
+  .togol input{width:18px;height:18px;accent-color:var(--biru)}
+  .kad{background:#fff;border:1px solid var(--garis);border-radius:16px;overflow:hidden}
+  .acara{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--garis)}
+  .acara:first-child{border-top:0}
+  .acara.kini{background:#F5F8FF}
+  .hari{flex:none;width:46px;text-align:center}
+  .hari b{display:block;font-size:19px;font-weight:800;line-height:1.15}
+  .hari small{font-size:11.5px;color:var(--teks2)}
+  .isi{flex:1;min-width:0;overflow-wrap:break-word}
+  .isi b{display:block;font-weight:700}
+  .isi small{display:block;font-size:13px;color:var(--teks2)}
+  .jenis{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;font-weight:600;color:var(--teks2)}
+  .jenis i{width:9px;height:9px;border-radius:50%}
+  .kosong{padding:36px 16px;text-align:center;color:var(--teks2)}
+  .kosong i{font-size:38px;display:block;margin-bottom:6px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:18px;border-radius:12px;background:var(--biru);color:#fff;font-weight:700;text-decoration:none}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Takwim sekolah</h1>
+  <div class="status" id="status" role="status"></div>
+  <div id="kandungan" hidden>
+    <div class="tapis">
+      <input id="cari" type="search" placeholder="Cari program" aria-label="Cari program" autocomplete="off">
+      <select id="jenis" aria-label="Tapis kategori"><option value="">Semua</option></select>
+    </div>
+    <label class="togol"><input id="lepas" type="checkbox">Papar program yang sudah lepas</label>
+    <div id="senarai"></div>
+  </div>
+  <a class="btn" id="penuh" href="/takwimsekolah" hidden><i class="ph ph-calendar-dots"></i>Buka takwim penuh</a>
+</main>
+<script src="/assets/takwim/takwim-luar.js?v=1"></script>
+<script>
+/* Takwim baca sahaja daripada salinan terakhir dalam telefon (assets/takwim/takwim-luar.js). */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+  var HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+  var WARNA = { Kurikulum: '#2349c4', HEM: '#1f8a4c', Kokurikulum: '#f0bf1a', Pentadbiran: '#6b2fa3', 'Tingkatan 6': '#475569', PPKI: '#db2777', UBK: '#b45309',
+    'Cuti Umum Persekutuan': '#b91c1c', 'Cuti Umum Sarawak': '#d99a00', 'Cuti Sekolah': '#0369a1', 'Cuti Peristiwa': '#6d28d9' };
+  var dua = function (n) { return String(n).padStart(2, '0'); };
+  var iso = function (d) { return d.getFullYear() + '-' + dua(d.getMonth() + 1) + '-' + dua(d.getDate()); };
+  var keTarikh = function (s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  var pendek = function (s) { var d = keTarikh(s); return d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); };
+  var el = function (tag, kelas, teks) { var e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
+  var acara = [];
+
+  function muat() {
+    var d = TakwimLuar.baca();
+    acara = d ? d.program.map(function (p) { return { nama: p.nama, jenis: p.kategori, mula: p.mula, tamat: p.tamat || p.mula, masa: [p.masaMula, p.masaTamat].filter(Boolean).join(' hingga '), tempat: p.tempat }; })
+      .concat(d.cuti.map(function (c) { return { nama: c.nama, jenis: c.jenis, mula: c.mula, tamat: c.tamat || c.mula, masa: '', tempat: c.catatan }; }))
+      .filter(function (a) { return /^\d{4}-\d{2}-\d{2}$/.test(a.mula) && /^\d{4}-\d{2}-\d{2}$/.test(a.tamat); })
+      .sort(function (a, b) { return a.mula < b.mula ? -1 : a.mula > b.mula ? 1 : 0; }) : [];
+    var s = $('jenis'), pilih = s.value;
+    s.length = 1;
+    acara.map(function (a) { return a.jenis; }).filter(function (j, i, l) { return j && l.indexOf(j) === i; }).sort().forEach(function (j) { s.add(new Option(j, j)); });
+    s.value = pilih; if (s.selectedIndex < 0) s.value = '';
+    $('kandungan').hidden = !d;
+    lukisStatus(d); lukis();
+  }
+  function lukisStatus(d, sedang) {
+    var w = $('status'), t = '', lama = false;
+    if (d) {
+      var m = new Date(d.masa), hari = Math.floor((Date.now() - d.masa) / 86400000);
+      lama = hari >= 7;
+      t = 'Kemas kini terakhir: ' + pendek(iso(m)) + ', ' + dua(m.getHours()) + ':' + dua(m.getMinutes()) + '.' +
+        (lama ? ' Salinan ini berusia ' + hari + ' hari dan mungkin sudah berubah.' : navigator.onLine ? '' : ' Perubahan selepas itu belum dipaparkan.');
+    } else t = navigator.onLine ? (sedang ? 'Mengambil takwim…' : 'Takwim tidak dapat diambil. Cuba lagi sebentar nanti.') : 'Tiada salinan takwim dalam peranti ini. Buka halaman ini sekali dengan internet.';
+    w.className = 'status' + (lama || !d ? ' lama' : ''); w.textContent = '';
+    w.appendChild(el('i', 'ph ph-' + (navigator.onLine ? 'clock-counter-clockwise' : 'wifi-slash'))); w.appendChild(el('span', '', t));
+    $('penuh').hidden = !navigator.onLine;
+  }
+  function lukis() {
+    var q = $('cari').value.trim().toLowerCase(), j = $('jenis').value, lepas = $('lepas').checked, kini = iso(new Date()), w = $('senarai'), bulan = '', kad = null;
+    w.textContent = '';
+    acara.filter(function (a) { return (lepas || a.tamat >= kini) && (!j || a.jenis === j) && (!q || (a.nama + ' ' + a.tempat).toLowerCase().indexOf(q) >= 0); }).forEach(function (a) {
+      if (a.mula.slice(0, 7) !== bulan) {
+        bulan = a.mula.slice(0, 7);
+        w.appendChild(el('h2', '', BULAN[Number(bulan.slice(5)) - 1] + ' ' + bulan.slice(0, 4)));
+        kad = w.appendChild(el('div', 'kad'));
+      }
+      var d = keTarikh(a.mula), r = el('div', 'acara' + (a.mula <= kini && a.tamat >= kini ? ' kini' : '')), h = el('div', 'hari'), i = el('div', 'isi'), c = el('span', 'jenis'), titik = el('i');
+      h.appendChild(el('b', '', d.getDate())); h.appendChild(el('small', '', HARI[d.getDay()]));
+      i.appendChild(el('b', '', a.nama));
+      if (a.tamat !== a.mula) i.appendChild(el('small', '', 'Hingga ' + pendek(a.tamat)));
+      if (a.masa) i.appendChild(el('small', '', a.masa));
+      if (a.tempat) i.appendChild(el('small', '', a.tempat));
+      titik.style.background = WARNA[a.jenis] || '#64748b';
+      c.appendChild(titik); c.appendChild(document.createTextNode(a.jenis + (r.className.indexOf('kini') > 0 ? ' · Hari ini' : '')));
+      i.appendChild(c); r.appendChild(h); r.appendChild(i); kad.appendChild(r);
+    });
+    if (!w.firstChild) { var k = el('div', 'kosong'); k.appendChild(el('i', 'ph ph-calendar-blank')); k.appendChild(el('span', '', q || j ? 'Tiada program sepadan.' : 'Tiada program akan datang.')); w.appendChild(k); }
+  }
+  function segar() {
+    if (!TakwimLuar.baca()) lukisStatus(null, true);
+    TakwimLuar.segar().then(function (baharu) { if (baharu) muat(); else lukisStatus(TakwimLuar.baca()); });
+  }
+  ['cari', 'jenis', 'lepas'].forEach(function (id) { $(id).addEventListener('input', lukis); });
+  window.addEventListener('online', segar);
+  window.addEventListener('offline', function () { lukisStatus(TakwimLuar.baca()); });
+  muat(); segar();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

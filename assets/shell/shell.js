@@ -3,7 +3,7 @@
  * - Sistem dibuka dalam "lapisan" (iframe halaman pembungkus smkasajaya.my/<halaman>). Halaman pembungkus
  *   itu sendiri memuatkan sistem Apps Script dan mengendalikan log masuk SSO seperti biasa.
  * - Shell tidak menyimpan atau membaca sebarang data murid/staf. Storan tempatan hanya menyimpan
- *   senarai laluan halaman yang baru dibuka (contoh "/teachin") dan kumpulan kad mana yang dibuka/ditutup.
+ *   salinan takwim umum (assets/takwim/takwim-luar.js), senarai laluan halaman yang baru dibuka (contoh "/teachin") dan kumpulan kad mana yang dibuka/ditutup.
  */
 (function () {
   'use strict';
@@ -243,7 +243,8 @@
     var it = opsyen.item || (gas ? null : cariItem(laluan));
     // Halaman yang enggan dibenamkan (cth. Konsol SSO): buka dalam tetingkap yang sama, dengan bar kembali ke /app
     if (it && it.atas) { location.href = laluan + (laluan.indexOf('?') < 0 ? '?' : '&') + 'dari=app'; return; }
-    if (!navigator.onLine && !/^\/(ed|hk|ea)(\?|$)/.test(laluan)) { KitUI.toast('Tiada sambungan internet.', 'ralat'); return; }
+    if (!navigator.onLine && /^\/takwimsekolah(\?|$)/.test(laluan)) { laluan = '/takwimluar'; gas = false; }
+    if (!navigator.onLine && !/^\/(ed|hk|ea|takwimluar)(\?|$)/.test(laluan)) { KitUI.toast('Tiada sambungan internet.', 'ralat'); return; }
     if (!gas && !opsyen.item) catatTerkini(laluan.split('?')[0]);
 
     var L = $('lapisan'), badan = L.querySelector('.lapisan-badan');
@@ -372,6 +373,7 @@
   function bukaSso(n) {
     var a = senaraiSso[n], it = sistemSaya.filter(function (s) { return s.sso === n; })[0];
     if (!a || !pintuWin) return KitUI.toast('Sila log masuk dahulu.', 'amaran');
+    if (it && it.p === '/takwimsekolah' && !navigator.onLine) return bukaSistem(it.p, { item: it });   // salinan terakhir
     if (it && it.atas && it.p) return bukaSistem(it.p);      // cth. Konsol SSO: log masuk sendiri, tidak boleh dibenamkan
     var id = Math.random().toString(36).slice(2, 12);
     menunggu[id] = it;
@@ -408,6 +410,7 @@
       senaraiSso = d.masuk && Array.isArray(d.senarai) ? d.senarai.slice(0, 200).filter(function (a) { return a && typeof a.url === 'string'; }) : [];
       sistemSaya = senaraiSso.map(petaSso).filter(function (s) { return !s.sorok; });
       binaSenarai();
+      if (sistemSaya.some(function (s) { return s.p === '/takwimsekolah'; })) setTimeout(function () { TakwimLuar.segar(); }, 3000 + Math.random() * 12000);
       senaraiBot = [];
       if (d.masuk) muatkanBot(); else { keadaanBot = 'luar'; KitUI.tutup('helaianBot'); binaBot(); }
       if (!d.masuk) { menunggu = {}; if ($('lapisan').hidden === false) tutupLapisan(true); if (d.mesej) KitUI.toast(String(d.mesej), 'ok'); }
@@ -468,6 +471,7 @@
   function semakTalian() {
     var luar = !navigator.onLine;
     $('cipLuarTalian').hidden = !luar;
+    $('btnTakwimLuar').hidden = $('menuTakwimLuar').hidden = !TakwimLuar.baca();
     $('luarTalian').hidden = !(luar && document.body.classList.contains('di-utama'));
   }
   window.addEventListener('online', semakTalian);
