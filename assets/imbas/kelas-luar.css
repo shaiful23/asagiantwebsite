@@ -1,0 +1,14 @@
+/* e-Kehadiran kelas luar talian: dikongsi hk.html dan kehadiranqrscanner.html.
+   Muat selepas imbas.css; warna boleh ditindih oleh :root halaman. */
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:swap;src:url(plus-jakarta-sans-latin.woff2) format('woff2')}
+:root{--blue:#17358A;--green:#1E7F4F;--red:#C62828;--amber:#8A5A00;--amber-soft:#FFF4DB;--red-soft:#FCEBEB;--muted:#5B6478;--ink:#141B2E;--line:#D6DAE3;--line-2:#EEF0F5}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;vertical-align:middle;flex:none}
+.luar{display:flex;align-items:center;gap:10px;background:var(--amber-soft);color:#6d4800;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.luar .ms{color:var(--amber)}
+.luar .grow{flex:1;min-width:0;overflow-wrap:break-word}
+.luar b{display:block;font-weight:600}
+.luar.bad{background:var(--red-soft);color:#7a1c1c}
+.luar.bad .ms{color:var(--red)}
+.luar button{all:unset;cursor:pointer;flex:none;min-height:40px;box-sizing:border-box;padding:0 12px;display:inline-flex;align-items:center;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:13px}
+.luar button[disabled]{opacity:.55}
+.gl-sedia{align-items:flex-start}
