@@ -23,6 +23,7 @@ window.SMKA_KATALOG = [
   { p: '/pbppp', g: 'staf', x: 'AKfycbxBfkheY1p_LJVJL90CH7yxMib_EYd5IPUzWw0j8hMws-Wi655LV7bbwX9_tYrE0mpf', n: 'e-PBPPP', d: 'Penilaian bersepadu', i: 'clipboard-text', k: 'guru', w: 'kuning' },
   { p: '/kajiantindakan', g: 'pdp', x: 'AKfycbzJSLtD3G5IS20a1aeLkf_tyHIkkY4CUcW3-6g9BU_qOyrCv50Z_1DfDxuezgBKZzFUjA', n: 'Kajian Tindakan AI', d: 'Penjana kajian tindakan', i: 'robot', k: 'guru', w: 'ungu' },
   { p: '/sabg', g: 'staf', x: 'AKfycbyDiD5JRktdAVs2dCR9XSH3l1OpE9HX1_6vZVS4bqu4D_xZDyEBqNRWofgAhGcRTFX7', n: 'Agihan Beban Guru', d: 'Sistem SABG', i: 'users-three', k: 'guru', w: 'biru' },
+  { p: '/uruswarga', g: 'staf', x: 'AKfycbwQmIl2GPFfkrSbgnwgFxb9TYAmubWJxe5vRL9mMZx_ij2xdUOkanzquATcQBfZwTm9jw', n: 'Urus Warga', d: 'Rekod staf & gambar profil', i: 'user-focus', k: 'guru', w: 'biru' },
   { p: '/takwimsekolah', g: 'urus', x: 'AKfycbw9hx-_uG9wyayDtPkUSkE9OQSsfhI1joN2X8WPfin27m6x92TTdkjrwSxYXvyk2xeQpw', n: 'Takwim Sekolah', d: 'Kalendar aktiviti', i: 'calendar-dots', k: 'guru', w: 'merah' },
   { p: '/epanduan', g: 'urus', x: 'AKfycbwjmhg1apjhL_2R0Jt4drWjHjUSTvr-yXi2w6adCnccZ811b9qdYPsOkxvvIu8-iOJleA', n: 'e-Panduan', d: 'Buku panduan pengurusan', i: 'book-open-text', k: 'guru', w: 'biru' },
   { p: '/smartopr', g: 'urus', x: 'AKfycbw9OUrFxGeo10fda14JF6wmrZ0_x25ybtSbDeyAu1KRMwjEfdU2Yi3Ppz3coCQE7_OLWg', n: 'Penjana Smart OPR', d: 'Laporan satu muka', i: 'files', k: 'guru', w: 'kuning' },
