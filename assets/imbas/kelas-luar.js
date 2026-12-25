@@ -33,7 +33,7 @@ window.KelasLuar = (function () {
   }
   function cari(guru, kod) {
     var v = baca(guru), k = String(kod || '').trim().toUpperCase(); if (!v) return { ada: false };
-    var padan = function (x) { return String(x.kod).toUpperCase() === k || nama(x.kelas) === nama(k); };
+    var padan = function (x) { return String(x.kod).toUpperCase() === k || (!!x.kodLain && x.kodLain === k) || nama(x.kelas) === nama(k); };
     var saya = v.kelas.filter(padan)[0], lain = saya ? null : (v.kelasLain || []).filter(padan)[0];
     return { ada: true, saya: saya, lain: lain, v: v };
   }
@@ -63,7 +63,7 @@ window.KelasLuar = (function () {
       teks: { benda: 'rekod kelas', tolak: 'Baca nota setiap rekod. Buka borang untuk membetulkannya, atau padam jika sudah selesai.', padam: 'Padam rekod kelas ini dari telefon?',
         lama: 'Rekod sesi ini melalui e-Kehadiran jika perlu.', daftar: 'Daftar semula melalui e-Kehadiran › Imbas QR Kelas › Daftar telefon.',
         tajuk: function (x) { var d = x.data; return (x.nama || 'Kod ' + x.kod) + (d ? ' · ' + d.subjek + ' · ' + (d.tidakHadir || []).length + ' tidak hadir' : ''); } },
-      fail: ['/hk', '/kehadiranqrscanner', '/assets/imbas/giliran.js?v=3', '/assets/imbas/kelas-luar.js?v=2', '/assets/imbas/kelas-luar.css?v=1', '/assets/imbas/imbas.css?v=1', '/assets/imbas/html5-qrcode-2.3.8.min.js', '/assets/imbas/ikon.woff2', '/assets/phosphor/fill.css'],
+      fail: ['/hk', '/kehadiranqrscanner', '/assets/imbas/giliran.js?v=3', '/assets/imbas/kelas-luar.js?v=3', '/assets/imbas/kelas-luar.css?v=1', '/assets/imbas/imbas.css?v=1', '/assets/imbas/html5-qrcode-2.3.8.min.js', '/assets/imbas/ikon.woff2', '/assets/phosphor/fill.css'],
       sedia: function () {
         var v = baca(o.nama()); if (!v) return { ya: false, teks: 'Senarai kelas belum disimpan. Biarkan halaman ini terbuka sebentar dengan internet.' };
         var t = function (ms) { return new Date(ms).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' }); };

@@ -4,7 +4,7 @@
  * dari Google Apps Script (tidak dicache) supaya maklumat sentiasa terkini.
  * Naikkan nombor versi bila fail di folder ini diubah.
  */
-const CACHE = 'smka-shell-v18';
+const CACHE = 'smka-shell-v19';
 const SHELL = [
   './',
   './index.html',
@@ -25,7 +25,7 @@ const SHELL = [
   // e-Kehadiran kelas
   './hk',
   './kehadiranqrscanner',
-  './assets/imbas/kelas-luar.js?v=2',
+  './assets/imbas/kelas-luar.js?v=3',
   './assets/imbas/kelas-luar.css?v=1',
   './assets/imbas/plus-jakarta-sans-latin.woff2',
   // e-Asrama
