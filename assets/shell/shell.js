@@ -123,12 +123,14 @@
     var q = normal($('cari').value), w = $('senaraiAplikasi'), ada = 0;
     w.textContent = '';
     var padan = function (it) { return !q || normal(it.n + ' ' + it.d + ' ' + (it.p || '')).indexOf(q) >= 0; };
+    // Murid yang sudah log masuk: kad borang lama bagi sistem yang sudah ada dalam "Sistem anda" tidak diulang
+    var sudahAda = function (it) { return muridMasuk && sistemSaya.some(function (s) { return s.p === it.p; }); };
     var kumpulan = [];
     // Sistem guru & staf: hanya selepas log masuk, mengikut senarai yang dibenarkan Pusat SSO
     if (sistemSaya.length) kumpulan.push({ n: 'Sistem anda', i: 'key', kelas: 'sistem-saya', item: sistemSaya.filter(padan) });
     var kats = KATEGORI.length < 2 ? KATEGORI : KATEGORI.filter(function (c) { return c.k === kategoriAktif; });
     if (q) kats = kats.concat([{ k: 'imbas', n: 'Imbas', i: 'qr-code' }]);     // carian juga merangkumi halaman Imbas
-    kats.forEach(function (c) { kumpulan.push({ k: c.k, n: c.n, i: c.i, item: KATALOG.filter(function (it) { return it.k === c.k && padan(it); }) }); });
+    kats.forEach(function (c) { kumpulan.push({ k: c.k, n: c.n, i: c.i, item: KATALOG.filter(function (it) { return it.k === c.k && padan(it) && !sudahAda(it); }) }); });
     kumpulan.forEach(function (c) {
       if (!c.item.length) return;
       ada += c.item.length;
