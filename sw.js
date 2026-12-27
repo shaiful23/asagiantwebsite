@@ -4,16 +4,16 @@
  * dari Google Apps Script (tidak dicache) supaya maklumat sentiasa terkini.
  * Naikkan nombor versi bila fail di folder ini diubah.
  */
-const CACHE = 'smka-shell-v19';
+const CACHE = 'smka-shell-v20';
 const SHELL = [
   './',
   './index.html',
   './app',
   './assets/shell/kit-ui.css?v=1',
-  './assets/shell/shell.css?v=8',
+  './assets/shell/shell.css?v=9',
   './assets/shell/kit-ui.js?v=1',
   './assets/shell/katalog.js?v=12',
-  './assets/shell/shell.js?v=17',
+  './assets/shell/shell.js?v=18',
   // Imbasan QR e-Disiplin, e-Kehadiran dan e-Asrama: mesti lengkap supaya kamera berfungsi tanpa internet
   './ed',
   './e-disiplinqrscanner',
