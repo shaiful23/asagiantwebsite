@@ -35,7 +35,7 @@
 </main>
 <script>
 (function () {
-    var PINTU = '';   // URL deployment ujian-sso-murid (repo gas-smk-asajaya), bentuk /a/macros/moe-dl.edu.my/
+    var PINTU = 'https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbzR5FjQuCmv9oqK0L8qgXUDWxFgBcvXGSYZCoX4z5viU1CTEIIVTzK3alISGRwwr5an/exec';   // URL deployment ujian-sso-murid (repo gas-smk-asajaya), bentuk /a/macros/moe-dl.edu.my/
     var id = document.getElementById('id'), ralat = document.getElementById('ralat');
     if (/[?&]balik=1(&|$)/.test(location.search)) document.getElementById('balik').hidden = false;
     if (!PINTU) { document.getElementById('mula').disabled = true; ralat.textContent = 'Halaman ujian belum sedia.'; }
