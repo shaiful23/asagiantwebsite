@@ -301,7 +301,8 @@
    * Iframe #pintu = website GAS ?page=aplikasi. Ia menyimpan token SSO dan menghantar ke sini hanya:
    *   apl-sedia / apl-tinggi {h} / apl-sesi {masuk, nama, senarai:[{nama,url,alias}]} / apl-pautan {id, url|tiket|ralat} / apl-toast {teks}
    *   apl-bot {senarai|ralat} (manual bot untuk tab Lagi) / apl-langkah {langkah, ic} / apl-ralat {teks} (log masuk gagal)
-   * Shell meminta: apl-masuk {ic, kl} / apl-lupa {ic} / apl-buka {id, url} / apl-bot-minta / apl-keluar. Mesej diterima hanya dari kotak pasir Apps Script di dalam #pintu. */
+   *   apl-murid {url, rahsia | info | ralat, tukar} (log masuk murid) / apl-rehat (murid tidak aktif 30 minit: masih guna sistem?)
+   * Shell meminta: apl-murid {langkah: mula|selesai|kod|lupa, ...} / apl-masuk {ic, kl} / apl-lupa {ic} / apl-buka {id, url} / apl-bot-minta / apl-keluar. Mesej diterima hanya dari kotak pasir Apps Script di dalam #pintu. */
   var ASAL_GAS = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
   var pintuWin = null, pintuAsal = '', senaraiSso = [], sistemSaya = [], menunggu = {};
   function muatPintu() {
@@ -316,13 +317,15 @@
     var b = $('btnMasuk'); clearTimeout(hadMasuk); b.disabled = on; $('btnLupa').disabled = on;
     b.innerHTML = on ? '<i class="ph ph-circle-notch ma-putar"></i>Sila tunggu…' : btnMasukAsal;
     if (!on) tugasPintu = null;
+    sibukMurid(on);
   }
   function mintaPintu(d) {
-    if (!navigator.onLine) return ralatMasuk('Tiada sambungan internet.');
-    ralatMasuk(''); sibukMasuk(true); muatPintu();
+    var lapor = d.smka === 'apl-murid' ? ralatMurid : ralatMasuk;
+    if (!navigator.onLine) return lapor('Tiada sambungan internet.');
+    lapor(''); sibukMasuk(true); muatPintu();
     if (pintuSedia) pintuWin.postMessage(d, pintuAsal); else tugasPintu = d;
     hadMasuk = setTimeout(function () {
-      sibukMasuk(false); ralatMasuk('Tiada jawapan daripada pelayan. Sila cuba lagi.');
+      sibukMasuk(false); lapor('Tiada jawapan daripada pelayan. Sila cuba lagi.');
       if (!pintuSedia) $('pintu').removeAttribute('src');    // muat semula pada cubaan seterusnya
     }, 45000);
   }
@@ -346,6 +349,83 @@
     mintaPintu({ smka: 'apl-masuk', ic: ic, kl: kl });
   });
   $('btnLupa').addEventListener('click', function () { mintaPintu({ smka: 'apl-lupa', ic: $('masukIc').value }); });
+  /* ----- Murid (Google DELIMa) -----
+   * No. KP -> #pintu meminta alamat Google daripada Pusat SSO (ID DELIMa sudah diisi) -> tetingkap ini pergi ke Google ->
+   * pintu-murid (Apps Script) kembali ke /app#murid=<kod>. 'rahsia' disimpan pada peranti ini sahaja: kod tanpa rahsia
+   * ditolak, jadi pautan yang dihantar oleh orang lain tidak boleh digunakan. Dibuang selepas digunakan atau 15 minit. */
+  var KUNCI_NIAT = 'smka-murid-niat', RE_GOOGLE = /^https:\/\/accounts\.google\.com\/AccountChooser\?[^\s"'<>]+$/;
+  var muridMasuk = false, modKod = false;
+  function bacaNiat() {
+    try {
+      var o = JSON.parse(localStorage.getItem(KUNCI_NIAT) || 'null');
+      if (o && Date.now() - o.t < 15 * 60000 && RE_GOOGLE.test(o.url)) return o;
+      localStorage.removeItem(KUNCI_NIAT);
+    } catch (e) { }
+    return null;
+  }
+  function buangNiat() { try { localStorage.removeItem(KUNCI_NIAT); } catch (e) { } }
+  function pilihSiapa(murid) {
+    $('borangMasuk').hidden = murid; $('borangMurid').hidden = !murid;
+    $('siapaGuru').setAttribute('aria-selected', murid ? 'false' : 'true'); $('siapaMurid').setAttribute('aria-selected', murid ? 'true' : 'false');
+  }
+  function ralatMurid(t) { var e = $('ralatMurid'); e.lastElementChild.textContent = t || ''; e.hidden = !t; if (t) infoMurid(''); }
+  function infoMurid(t, pautanLuar) {
+    var e = $('infoMurid'), s = e.lastElementChild; s.textContent = t || ''; e.hidden = !t;
+    if (t && pautanLuar) { var a = document.createElement('a'); a.href = pautanLuar[0]; a.textContent = pautanLuar[1]; s.appendChild(document.createTextNode(' ')); s.appendChild(a); }
+  }
+  function sibukMurid(on) {
+    var b = $('btnMurid'), i = document.createElement('i'); b.disabled = $('btnLupaMurid').disabled = $('btnKodMurid').disabled = on;
+    b.textContent = on ? 'Sila tunggu…' : modKod ? 'Log masuk' : 'Teruskan ke Google';
+    i.className = on ? 'ph ph-circle-notch ma-putar' : modKod ? 'ph ph-sign-in' : 'ph ph-google-logo'; b.insertBefore(i, b.firstChild);
+  }
+  function tetapModKod(on) {
+    modKod = on; $('medanKodMurid').hidden = !on; $('muridKod').value = '';
+    $('muridTeks').textContent = on ? 'Masukkan No. KP dan kod 8 aksara daripada guru kelas. Kod sah 15 minit dan boleh digunakan sekali.'
+      : 'Masukkan No. KP sahaja. ID DELIMa anda diisi secara automatik, kemudian taip kata laluan DELIMa di laman Google.';
+    $('btnKodMurid').textContent = on ? 'Log masuk dengan DELIMa' : 'Saya ada kod daripada guru';
+    ralatMurid(''); sibukMurid(false);
+  }
+  function icMurid() { var ic = $('muridIc').value.replace(/\D/g, ''); if (ic.length === 12) return ic; ralatMurid('Sila masukkan No. KP 12 digit.'); $('muridIc').focus(); return ''; }
+  $('siapaGuru').addEventListener('click', function () { pilihSiapa(false); });
+  $('siapaMurid').addEventListener('click', function () { pilihSiapa(true); });
+  $('btnKodMurid').addEventListener('click', function () { tetapModKod(!modKod); });
+  $('borangMurid').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('btnMurid').disabled) return;
+    var ic = icMurid(), kod = $('muridKod').value.replace(/[^A-Za-z0-9]/g, ''); if (!ic) return;
+    if (modKod && kod.length !== 8) return ralatMurid('Kod mesti 8 aksara.');
+    infoMurid(''); buangNiat();
+    mintaPintu(modKod ? { smka: 'apl-murid', langkah: 'kod', ic: ic, kod: kod } : { smka: 'apl-murid', langkah: 'mula', ic: ic });
+  });
+  $('btnLupaMurid').addEventListener('click', function () { var ic = icMurid(); if (ic) { infoMurid(''); mintaPintu({ smka: 'apl-murid', langkah: 'lupa', ic: ic }); } });
+  function terimaMurid(d) {
+    sibukMasuk(false);
+    if (d.ralat) {
+      ralatMurid(String(d.ralat));
+      if (d.tukar) infoMurid('Peranti dikongsi?', ['https://accounts.google.com/Logout', 'Log keluar semua akaun Google']);
+      return;
+    }
+    if (d.info) { ralatMurid(''); return infoMurid(String(d.info)); }
+    if (!RE_GOOGLE.test(String(d.url || '')) || !/^[A-Za-z0-9_-]{20,100}$/.test(String(d.rahsia || ''))) return ralatMurid('Gagal. Sila cuba lagi.');
+    try { localStorage.setItem(KUNCI_NIAT, JSON.stringify({ r: d.rahsia, url: d.url, t: Date.now() })); }
+    catch (e) { return ralatMurid('Pelayar ini menyekat storan. Matikan mod peribadi atau minta kod daripada guru kelas.'); }
+    sibukMurid(true); location.href = d.url;
+  }
+  // Kembali dari Google: /app#murid=<kod> atau /app#murid-tukar (akaun Google yang salah). Kod dibuang dari bar alamat serta-merta.
+  function dariGoogle() {
+    var m = /^#murid(?:=([A-Za-z0-9_-]{20,600}\.[A-Za-z0-9_-]{43})|-tukar)$/.exec(location.hash);
+    if (!m) return false;
+    try { history.replaceState(null, '', location.pathname + '#aplikasi'); } catch (e) { }
+    pilihSiapa(true);
+    var niat = bacaNiat();
+    if (!niat) ralatMurid('Log masuk telah tamat masa atau dimulakan di pelayar lain. Sila mula semula.');
+    else if (!m[1]) { sibukMurid(true); location.href = niat.url; }
+    else { buangNiat(); mintaPintu({ smka: 'apl-murid', langkah: 'selesai', kod: m[1], rahsia: niat.r }); }
+    return true;
+  }
+  tetapModKod(false);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) sibukMurid(false); });      // butang Kembali dari Google
+
   function dariPintu(ev) {
     var f = $('pintu'); if (!f.contentWindow || !ev.source) return false;
     // Apps Script membenamkan kod halaman 2 tingkat di bawah iframe (script.google.com -> sandboxFrame -> userHtmlFrame),
@@ -366,8 +446,10 @@
       var id = idGas(a.url), sama = KATALOG.filter(function (k) { return k.x && k.x === id; });
       it = sama.filter(function (k) { return /^(guru|portal|dashboard|pentadbir)$/.test(k.k); })[0] || sama[0] || null;
     }
+    // Murid: guna entri portal murid bagi sistem yang sama (cth. /e-kokomurid, bukan /e-kokoguru)
+    if (muridMasuk && it && it.k !== 'murid') it = KATALOG.filter(function (k) { return k.k === 'murid' && k.x === it.x; })[0] || it;
     // Alias pertama boleh jadi halaman murid (cth. e-Asrama); "Sistem anda" untuk staf, jadi guna penerangan entri stafnya
-    var staf = it && it.k === 'murid' && it.x ? KATALOG.filter(function (k) { return k.x === it.x && k.k === 'guru'; })[0] : null;
+    var staf = !muridMasuk && it && it.k === 'murid' && it.x ? KATALOG.filter(function (k) { return k.x === it.x && k.k === 'guru'; })[0] : null;
     return { sso: n, atas: !!(it && it.atas), n: String(a.nama || (it && it.n) || 'Sistem'), d: it ? (staf || it).d : 'Sistem sekolah', i: it ? it.i : 'squares-four', w: it ? it.w : 'biru', p: it ? it.p : '', x: it ? it.x : idGas(a.url), g: it ? it.g || '' : '', turutan: it ? KATALOG.indexOf(it) : KATALOG.length, sorok: !!(it && it.sorok) };
   }
   function bukaSso(n) {
@@ -387,7 +469,7 @@
     if (typeof d.tiket === 'string' && /^[A-Za-z0-9_-]{20,100}$/.test(d.tiket)) return bukaSistem('/buka?t=' + d.tiket, op);
     var u = String(d.url || ''), m;
     // Pautan sedia Pusat SSO: tukar ke halaman pembungkus supaya kod diserahkan seperti biasa (sso-wrap.js)
-    if ((m = /^https:\/\/(?:www\.)?smkasajaya\.my(\/[A-Za-z0-9&._-]+(?:\?[^#\s]*)?)$/.exec(u))) return bukaSistem(m[1], op);
+    if ((m = /^https:\/\/(?:www\.)?smkasajaya\.my(\/[A-Za-z0-9&._-]+(?:\?[^#\s]*)?)$/.exec(u))) return bukaSistem(muridMasuk && it.p ? it.p + (m[1].indexOf('?') < 0 ? '' : m[1].slice(m[1].indexOf('?'))) : m[1], op);
     if (RE_GAS.test(u)) {
       var kod = /[?&]code=([A-Za-z0-9_-]{20,1600})(?:&|$)/.exec(u);
       if (kod && it.p && it.x && idGas(u) === it.x) return bukaSistem(it.p + '?code=' + kod[1], op);
@@ -405,14 +487,20 @@
     }
     else if (d.smka === 'apl-langkah') langkahPintu(d);
     else if (d.smka === 'apl-ralat') { sibukMasuk(false); ralatMasuk(String(d.teks || 'Log masuk gagal.')); }
+    else if (d.smka === 'apl-murid') terimaMurid(d);
+    else if (d.smka === 'apl-rehat') { if ($('lapisan').hidden) pintuWin.postMessage({ smka: 'apl-keluar', tamat: true }, pintuAsal); }
     else if (d.smka === 'apl-tinggi') { var h = Math.max(0, Math.min(1400, Number(d.h) || 0)); $('pintu').style.height = h + 'px'; }
     else if (d.smka === 'apl-sesi') {
+      muridMasuk = !!(d.masuk && d.murid);
+      if (muridMasuk) { $('muridIc').value = ''; tetapModKod(false); }
       senaraiSso = d.masuk && Array.isArray(d.senarai) ? d.senarai.slice(0, 200).filter(function (a) { return a && typeof a.url === 'string'; }) : [];
       sistemSaya = senaraiSso.map(petaSso).filter(function (s) { return !s.sorok; });
       binaSenarai();
       if (sistemSaya.some(function (s) { return s.p === '/takwimsekolah'; })) setTimeout(function () { TakwimLuar.segar(); }, 3000 + Math.random() * 12000);
       senaraiBot = [];
-      if (d.masuk) muatkanBot(); else { keadaanBot = 'luar'; KitUI.tutup('helaianBot'); binaBot(); }
+      if (muridMasuk) { keadaanBot = 'sedia'; binaBot(); }      // manual bot untuk guru & staf sahaja
+      else if (d.masuk) muatkanBot(); else { keadaanBot = 'luar'; KitUI.tutup('helaianBot'); binaBot(); }
+      if (!d.masuk && d.murid) { pilihSiapa(true); infoMurid('Guna peranti dikongsi? Akaun Google anda masih terbuka.', ['https://accounts.google.com/Logout', 'Log keluar Google']); }
       if (!d.masuk) { menunggu = {}; if ($('lapisan').hidden === false) tutupLapisan(true); if (d.mesej) KitUI.toast(String(d.mesej), 'ok'); }
       else KitUI.toast('Selamat datang, ' + String(d.nama || '').split(' ')[0] + '.', 'ok');
     }
@@ -495,10 +583,10 @@
   /* ================= Mula ================= */
   binaCip(); binaSenarai(); binaImbas(); binaBot(); binaPentadbir(); kemasPasang();
   var SKRIN_HASH = { '#aplikasi': 'skrin-aplikasi', '#imbas': 'skrin-imbas', '#lagi': 'skrin-lagi' };
-  var awal = SKRIN_HASH[location.hash] || 'skrin-utama';
+  var awal = dariGoogle() ? 'skrin-aplikasi' : SKRIN_HASH[location.hash] || 'skrin-utama';
   // Buang ?source=pwa supaya pautan /app#aplikasi dari laman web (tab Utama) hanya menukar skrin, bukan memuat semula aplikasi
   if (/^\?source=(pwa|app)$/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { } }
-  window.addEventListener('hashchange', function () { if ($('lapisan').hidden) tukar(SKRIN_HASH[location.hash] || 'skrin-utama'); });
+  window.addEventListener('hashchange', function () { if (dariGoogle()) return tukar('skrin-aplikasi'); if ($('lapisan').hidden) tukar(SKRIN_HASH[location.hash] || 'skrin-utama'); });
   // Pintasan manifest: /app?skrin=aplikasi
   var mSkrin = /[?&]skrin=(aplikasi|imbas|lagi)(?:&|$)/.exec(location.search);
   if (mSkrin) awal = 'skrin-' + mSkrin[1];

@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/assets/phosphor/regular.css">
   <link rel="stylesheet" href="/assets/phosphor/fill.css">
   <link rel="stylesheet" href="/assets/shell/kit-ui.css?v=1">
-  <link rel="stylesheet" href="/assets/shell/shell.css?v=8">
+  <link rel="stylesheet" href="/assets/shell/shell.css?v=9">
 </head>
 <body class="ma-apl shell di-utama">
 
@@ -57,10 +57,14 @@
     <section class="ma-skrin" id="skrin-aplikasi">
       <div class="ma-tajuk-skrin"><div><h1>Aplikasi</h1><p>Sistem digital SMK Asajaya</p></div></div>
 
-      <!-- Log masuk guru & staf (Pusat SSO). Borang dilukis di sini supaya keluar serentak dengan halaman; butirannya
+      <!-- Log masuk guru, staf dan murid (Pusat SSO). Borang dilukis di sini supaya keluar serentak dengan halaman; butirannya
            diserahkan terus kepada iframe #pintu (website GAS ?page=aplikasi) yang menghubungi Pusat SSO, dan tidak disimpan.
            Token sesi kekal di dalam iframe. Kod Telegram, tukar kata laluan dan kad profil juga dipaparkan oleh iframe. -->
       <div class="zon-pintu" id="zonPintu">
+        <div class="pilih-siapa" id="pilihSiapa" role="tablist" aria-label="Log masuk sebagai">
+          <button type="button" role="tab" id="siapaGuru" aria-selected="true" aria-controls="borangMasuk"><i class="ph ph-chalkboard-teacher"></i>Guru &amp; staf</button>
+          <button type="button" role="tab" id="siapaMurid" aria-selected="false" aria-controls="borangMurid"><i class="ph ph-student"></i>Murid</button>
+        </div>
         <form class="ma-kad kad-log" id="borangMasuk" method="post" onsubmit="return false" autocomplete="on" novalidate>
           <span class="ma-eyebrow"><i class="ph-fill ph-chalkboard-teacher"></i>Guru &amp; staf</span>
           <h2>Log masuk sekali</h2>
@@ -74,7 +78,24 @@
           <button class="ma-btn ma-btn-utama ma-btn-penuh" id="btnMasuk" type="submit"><i class="ph ph-sign-in"></i>Log masuk</button>
           <button type="button" class="pautan-lupa" id="btnLupa">Lupa kata laluan?</button>
         </form>
-        <iframe id="pintu" title="Log masuk guru dan staf" allow="clipboard-write"
+        <!-- Murid: No. KP sahaja. Kata laluan DELIMa hanya ditaip di laman Google, tidak pernah di sini. -->
+        <form class="ma-kad kad-log" id="borangMurid" method="post" onsubmit="return false" autocomplete="off" novalidate hidden>
+          <span class="ma-eyebrow"><i class="ph-fill ph-student"></i>Murid</span>
+          <h2>Log masuk dengan DELIMa</h2>
+          <p id="muridTeks"></p>
+          <div class="kad-log-ralat" id="ralatMurid" role="alert" hidden><i class="ph-fill ph-warning-circle"></i><span></span></div>
+          <div class="kad-log-info" id="infoMurid" role="status" hidden><i class="ph-fill ph-info"></i><span></span></div>
+          <div class="ma-medan"><label for="muridIc">No. Kad Pengenalan</label>
+            <div class="ma-input"><i class="ph ph-identification-card"></i><input id="muridIc" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Tanpa sengkang"></div></div>
+          <div class="ma-medan" id="medanKodMurid" hidden><label for="muridKod">Kod daripada guru kelas</label>
+            <div class="ma-input"><i class="ph ph-ticket"></i><input id="muridKod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD 2345"></div></div>
+          <button class="ma-btn ma-btn-utama ma-btn-penuh" id="btnMurid" type="submit"></button>
+          <div class="pautan-murid">
+            <button type="button" class="pautan-lupa" id="btnLupaMurid">Lupa kata laluan DELIMa?</button>
+            <button type="button" class="pautan-lupa" id="btnKodMurid">Saya ada kod daripada guru</button>
+          </div>
+        </form>
+        <iframe id="pintu" title="Log masuk Pusat SSO" allow="clipboard-write"
           data-src="https://script.google.com/macros/s/AKfycbz2QrxnomP7KdRKV2rYEA1bUI5WZc9vD3wtgGqmSXxaGeKPoR9-_SkZwhbZkFBxB_H2/exec?page=aplikasi"></iframe>
       </div>
 
@@ -201,7 +222,7 @@
   <script src="/assets/shell/kit-ui.js?v=1"></script>
   <script src="/assets/takwim/takwim-luar.js?v=1"></script>
   <script src="/assets/shell/katalog.js?v=12"></script>
-  <script src="/assets/shell/shell.js?v=17"></script>
+  <script src="/assets/shell/shell.js?v=18"></script>
   <!-- Kod log masuk SSO (?code=) untuk laman web + storan "ingat peranti" untuk semua sistem dalam aplikasi -->
   <script src="/sso-wrap.js?v=4"></script>
 </body>
