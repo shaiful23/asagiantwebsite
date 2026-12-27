@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <title>Ujian SSO murid | SMK Asajaya</title>
+    <!-- Halaman sementara: uji log masuk Google akaun DELIMa murid. Padam selepas ujian selesai.
+         ID yang ditaip hanya dihantar ke halaman log masuk Google; tidak disimpan di mana-mana. -->
+    <style>
+        body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: #f3f5f9; color: #14213d; }
+        main { max-width: 420px; margin: 0 auto; padding: 8vh 20px 40px; }
+        h1 { font-size: 24px; margin: 0 0 8px; }
+        label { display: block; font-weight: 600; margin: 24px 0 6px; }
+        input, button { box-sizing: border-box; width: 100%; padding: 14px; border-radius: 12px; font: inherit; }
+        input { border: 1px solid #7a869a; background: #fff; color: inherit; }
+        button { margin-top: 14px; border: 0; background: #12306b; color: #fff; font-weight: 600; cursor: pointer; }
+        button:disabled { opacity: .55; cursor: default; }
+        #ralat { color: #b3261e; min-height: 1.5em; margin: 8px 0 0; }
+        #balik { background: #146c2e; color: #fff; padding: 14px; border-radius: 12px; }
+    </style>
+</head>
+<body>
+<main>
+    <p id="balik" hidden>Perjalanan balik ke smkasajaya.my berjaya. Ujian selesai.</p>
+    <h1>Ujian SSO murid</h1>
+    <p>Buka halaman ini dalam tetingkap inkognito dan gunakan satu akaun DELIMa murid.</p>
+    <form id="borang" novalidate>
+        <label for="id">ID DELIMa murid</label>
+        <input id="id" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="m-12345678@moe-dl.edu.my" aria-describedby="ralat">
+        <p id="ralat" role="alert"></p>
+        <button id="mula">Teruskan ke Google</button>
+    </form>
+</main>
+<script>
+(function () {
+    var PINTU = '';   // URL deployment ujian-sso-murid (repo gas-smk-asajaya), bentuk /a/macros/moe-dl.edu.my/
+    var id = document.getElementById('id'), ralat = document.getElementById('ralat');
+    if (/[?&]balik=1(&|$)/.test(location.search)) document.getElementById('balik').hidden = false;
+    if (!PINTU) { document.getElementById('mula').disabled = true; ralat.textContent = 'Halaman ujian belum sedia.'; }
+    document.getElementById('borang').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = id.value.trim().toLowerCase();
+        if (v && v.indexOf('@') < 0) v += '@moe-dl.edu.my';
+        if (!/^[a-z0-9._-]+@moe-dl\.edu\.my$/.test(v)) { ralat.textContent = 'Taip ID DELIMa yang lengkap, contohnya m-12345678@moe-dl.edu.my.'; id.focus(); return; }
+        if (!PINTU) return;
+        location.href = 'https://accounts.google.com/AccountChooser?Email=' + encodeURIComponent(v) + '&continue=' + encodeURIComponent(PINTU);
+    });
+})();
+</script>
+</body>
+</html>
