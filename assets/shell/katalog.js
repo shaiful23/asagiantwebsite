@@ -10,7 +10,7 @@
  *        Ini susunan paparan semata-mata; siapa boleh buka sistem apa tetap ditentukan oleh Pusat SSO.
  *        Sistem Pusat SSO yang tiada g tetap dipaparkan, dalam "Lain-lain" di hujung senarai.
  *   w  = warna ikon: biru | merah | hijau | kuning | ungu
- *   sorok = true -> tidak dipaparkan dalam "Sistem anda" (portal yang hanya senarai pautan ke sistem lain)
+ *   sorok = true -> tidak dipaparkan sebagai kad di mana-mana senarai (portal yang hanya senarai pautan ke sistem lain)
  *   atas = true -> buka di tetingkap sendiri (halaman yang enggan dibenamkan, cth. Konsol SSO)
  */
 window.SMKA_KATALOG = [
@@ -63,7 +63,7 @@ window.SMKA_KATALOG = [
   { p: '/portalgate', x: 'AKfycbztMPgeP5hrWbIdCoBnrn48vwTWP-4AM9zRQFA6jVMtUSEnFMVPr0-O920WnDFEX8jEWg', n: 'Portal GATE', d: 'Program GATE', i: 'star', k: 'portal', sorok: true, w: 'kuning' },
 
   // ---- Murid ----
-  { p: '/portalakademikpelajar', x: 'AKfycbx8_vFL0_P8ZM769GqMBWEpcBepOMBi89Af9e-yzTdAQoDOxrWONrWO9nMLm7kWO5AcSQ', n: 'Portal Akademik Pelajar', d: 'Keputusan & akademik', i: 'student', k: 'murid', w: 'biru' },
+  { p: '/portalakademikpelajar', x: 'AKfycbx8_vFL0_P8ZM769GqMBWEpcBepOMBi89Af9e-yzTdAQoDOxrWONrWO9nMLm7kWO5AcSQ', n: 'Portal Akademik Pelajar', d: 'Keputusan & akademik', i: 'student', k: 'murid', w: 'biru', sorok: true },
   { p: '/e-disiplinmurid', g: 'hem', x: 'AKfycbyq4Xz2V_J9HRlXJjOOkM_c5LARh1deihup0c7S9XuNrScvTOAIqCH4uHLSsvHdtGfsjg', n: 'e-Disiplin (Murid)', d: 'Rekod disiplin saya', i: 'shield-check', k: 'murid', w: 'merah' },
   { p: '/e-kokomurid', g: 'koko', x: 'AKfycbz--3tJIFj9Tq8D11i5NEVSIIzF6KfhQnO-ARXyb3SIXOZK9cjFIdr_ew4QMFMHzvwV', n: 'e-Kokurikulum (Murid)', d: 'Penglibatan koko saya', i: 'medal', k: 'murid', w: 'kuning' },
   { p: '/e-asramamurid', g: 'hem', x: 'AKfycbyF390k8Vk29iccnGEb6DZyob6eQDCM8qm_lwnH2Wo234cpLS4xqHfELTg5j9V1IjlX9w', n: 'e-Asrama (Penghuni)', d: 'Portal penghuni asrama', i: 'bed', k: 'murid', w: 'biru' },
