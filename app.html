@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/assets/phosphor/regular.css">
   <link rel="stylesheet" href="/assets/phosphor/fill.css">
   <link rel="stylesheet" href="/assets/shell/kit-ui.css?v=1">
-  <link rel="stylesheet" href="/assets/shell/shell.css?v=9">
+  <link rel="stylesheet" href="/assets/shell/shell.css?v=10">
 </head>
 <body class="ma-apl shell di-utama">
 
@@ -93,13 +93,14 @@
           <div class="pautan-murid">
             <button type="button" class="pautan-lupa" id="btnLupaMurid">Lupa kata laluan DELIMa?</button>
             <button type="button" class="pautan-lupa" id="btnKodMurid">Saya ada kod daripada guru</button>
+            <button type="button" class="pautan-lupa" id="btnSistemMurid">Bekas murid atau belum boleh log masuk?</button>
           </div>
         </form>
         <iframe id="pintu" title="Log masuk Pusat SSO" allow="clipboard-write"
           data-src="https://script.google.com/macros/s/AKfycbz2QrxnomP7KdRKV2rYEA1bUI5WZc9vD3wtgGqmSXxaGeKPoR9-_SkZwhbZkFBxB_H2/exec?page=aplikasi"></iframe>
       </div>
 
-      <div class="ma-cari"><i class="ph ph-magnifying-glass"></i>
+      <div class="ma-cari" id="kotakCari" hidden><i class="ph ph-magnifying-glass"></i>
         <input id="cari" type="search" placeholder="Cari sistem…" autocomplete="off" aria-label="Cari sistem"></div>
 
       <div class="ma-cip-baris" id="cipKategori" role="tablist" style="margin-top:12px"></div>
@@ -197,6 +198,15 @@
     <div class="ma-helaian-kaki"><a class="ma-btn ma-btn-utama" id="botBuka" target="_blank" rel="noopener"><i class="ph ph-telegram-logo"></i>Mula Sembang</a></div>
   </div></div>
 
+  <!-- Sistem murid tanpa log masuk DELIMa: kelas yang belum dibuka dan bekas murid (Sijil Berhenti dengan kod akses) -->
+  <div class="ma-helaian" id="helaianMurid" role="dialog" aria-modal="true" aria-labelledby="muridTajuk"><div class="ma-helaian-kotak">
+    <div class="ma-pemegang"></div>
+    <div class="ma-helaian-kepala"><span class="ma-ikon-m"><i class="ph-fill ph-student"></i></span>
+      <div><h3 id="muridTajuk">Sistem murid</h3><p>Untuk bekas murid dan kelas yang belum boleh log masuk dengan DELIMa</p></div>
+      <button class="ma-ikon-btn" id="btnTutupMurid" type="button" aria-label="Tutup"><i class="ph ph-x"></i></button></div>
+    <div class="ma-helaian-badan"><div class="ma-menu menu-kad" id="menuMurid"></div></div>
+  </div></div>
+
   <!-- Lapisan sistem: halaman pembungkus dibuka di dalam aplikasi -->
   <div id="lapisan" class="lapisan" role="dialog" aria-modal="true" aria-labelledby="lapisanTajuk" hidden>
     <div class="lapisan-bar">
@@ -222,7 +232,7 @@
   <script src="/assets/shell/kit-ui.js?v=1"></script>
   <script src="/assets/takwim/takwim-luar.js?v=1"></script>
   <script src="/assets/shell/katalog.js?v=13"></script>
-  <script src="/assets/shell/shell.js?v=20"></script>
+  <script src="/assets/shell/shell.js?v=21"></script>
   <!-- Kod log masuk SSO (?code=) untuk laman web + storan "ingat peranti" untuk semua sistem dalam aplikasi -->
   <script src="/sso-wrap.js?v=4"></script>
 </body>

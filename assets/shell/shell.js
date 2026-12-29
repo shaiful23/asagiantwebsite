@@ -33,7 +33,7 @@
     KitUI.tukarSkrin(id);
     if (SUBTAJUK[id]) $('subtajuk').textContent = SUBTAJUK[id];
     if (id === 'skrin-aplikasi') muatPintu();
-    if (id === 'skrin-aplikasi') $('seksyenTerkini').hidden = !!$('cari').value || !binaTerkini();
+    if (id === 'skrin-aplikasi') paparTerkini();
     semakTalian();
     try { history.replaceState(history.state, '', location.pathname + location.search + HASH[id]); } catch (e) { }
   }
@@ -125,6 +125,10 @@
     var padan = function (it) { return !q || normal(it.n + ' ' + it.d + ' ' + (it.p || '')).indexOf(q) >= 0; };
     // Murid yang sudah log masuk nampak "Sistem anda" sahaja (keputusan cikgu, 28 Dis 2026); kad borang lama kekal untuk yang belum log masuk
     var muridSahaja = muridMasuk && sistemSaya.length > 0;
+    // Halaman log masuk (guru dan murid) memaparkan borang sahaja (keputusan cikgu, 29 Dis 2026). Murid yang belum boleh
+    // guna log masuk DELIMa dan bekas murid masuk melalui pautan kecil pada borang murid (#helaianMurid).
+    $('kotakCari').hidden = !sudahMasuk;
+    if (!sudahMasuk) { $('kosongCari').hidden = true; paparTerkini(); return; }
     var kumpulan = [];
     // Sistem guru & staf: hanya selepas log masuk, mengikut senarai yang dibenarkan Pusat SSO
     if (sistemSaya.length) kumpulan.push({ n: 'Sistem anda', i: 'key', kelas: 'sistem-saya', item: sistemSaya.filter(padan) });
@@ -147,7 +151,17 @@
       w.appendChild(s);
     });
     $('kosongCari').hidden = ada > 0;
-    $('seksyenTerkini').hidden = !!q || muridSahaja || !binaTerkini();
+    paparTerkini();
+  }
+  function paparTerkini() {
+    $('seksyenTerkini').hidden = !sudahMasuk || !!$('cari').value || (muridMasuk && sistemSaya.length > 0) || !binaTerkini();
+  }
+  function binaSistemMurid() {
+    var w = $('menuMurid'); w.textContent = '';
+    KATALOG.filter(function (it) { return it.k === 'murid' && !it.sorok; }).forEach(function (it) {
+      var b = itemBot(it.i, it.w, it.n, it.d, function () { KitUI.tutup('helaianMurid'); bukaSistem(it.p); });
+      b.setAttribute('data-laluan', it.p); w.appendChild(b);
+    });
   }
   $('cari').addEventListener('input', binaSenarai);
 
@@ -279,7 +293,7 @@
     var selesai = function () {
       L.hidden = true; L.classList.remove('masuk', 'keluar');
       var f = L.querySelector('iframe'); if (f) f.remove();
-      binaTerkini(); $('seksyenTerkini').hidden = !!$('cari').value || !bacaTerkini().length;
+      paparTerkini();
     };
     if (segera === true) selesai(); else { L.classList.add('keluar'); setTimeout(selesai, 200); }
   }
@@ -357,7 +371,7 @@
    * pintu-murid (Apps Script) kembali ke /app#murid=<kod>. 'rahsia' disimpan pada peranti ini sahaja: kod tanpa rahsia
    * ditolak, jadi pautan yang dihantar oleh orang lain tidak boleh digunakan. Dibuang selepas digunakan atau 15 minit. */
   var KUNCI_NIAT = 'smka-murid-niat', RE_GOOGLE = /^https:\/\/accounts\.google\.com\/AccountChooser\?[^\s"'<>]+$/;
-  var muridMasuk = false, modKod = false;
+  var muridMasuk = false, sudahMasuk = false, modKod = false;
   function bacaNiat() {
     try {
       var o = JSON.parse(localStorage.getItem(KUNCI_NIAT) || 'null');
@@ -391,6 +405,8 @@
   function icMurid() { var ic = $('muridIc').value.replace(/\D/g, ''); if (ic.length === 12) return ic; ralatMurid('Sila masukkan No. KP 12 digit.'); $('muridIc').focus(); return ''; }
   $('siapaGuru').addEventListener('click', function () { pilihSiapa(false); });
   $('siapaMurid').addEventListener('click', function () { pilihSiapa(true); });
+  $('btnSistemMurid').addEventListener('click', function () { KitUI.buka('helaianMurid'); });
+  $('btnTutupMurid').addEventListener('click', function () { KitUI.tutup('helaianMurid'); });
   $('btnKodMurid').addEventListener('click', function () { tetapModKod(!modKod); });
   $('borangMurid').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -494,7 +510,8 @@
     else if (d.smka === 'apl-rehat') { if ($('lapisan').hidden) pintuWin.postMessage({ smka: 'apl-keluar', tamat: true }, pintuAsal); }
     else if (d.smka === 'apl-tinggi') { var h = Math.max(0, Math.min(1400, Number(d.h) || 0)); $('pintu').style.height = h + 'px'; }
     else if (d.smka === 'apl-sesi') {
-      muridMasuk = !!(d.masuk && d.murid);
+      sudahMasuk = !!d.masuk; muridMasuk = !!(d.masuk && d.murid); $('cari').value = '';
+      KitUI.tutup('helaianMurid');
       if (muridMasuk) { $('muridIc').value = ''; tetapModKod(false); }
       senaraiSso = d.masuk && Array.isArray(d.senarai) ? d.senarai.slice(0, 200).filter(function (a) { return a && typeof a.url === 'string'; }) : [];
       sistemSaya = senaraiSso.map(petaSso).filter(function (s) { return !s.sorok; });
@@ -505,7 +522,7 @@
       else if (d.masuk) muatkanBot(); else { keadaanBot = 'luar'; KitUI.tutup('helaianBot'); binaBot(); }
       if (!d.masuk && d.murid) { pilihSiapa(true); infoMurid('Guna peranti dikongsi? Akaun Google anda masih terbuka.', ['https://accounts.google.com/Logout', 'Log keluar Google']); }
       if (!d.masuk) { menunggu = {}; if ($('lapisan').hidden === false) tutupLapisan(true); if (d.mesej) KitUI.toast(String(d.mesej), 'ok'); }
-      else KitUI.toast('Selamat datang, ' + String(d.nama || '').split(' ')[0] + '.', 'ok');
+      else KitUI.toast('Selamat datang, ' + (String(d.nama || '').replace(/\s+/g, ' ').trim() || 'pengguna') + '.', 'ok');
     }
     else if (d.smka === 'apl-pautan') terimaPautan(d);
     else if (d.smka === 'apl-bot') {
@@ -584,7 +601,7 @@
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () { }); });
 
   /* ================= Mula ================= */
-  binaCip(); binaSenarai(); binaImbas(); binaBot(); binaPentadbir(); kemasPasang();
+  binaCip(); binaSenarai(); binaImbas(); binaBot(); binaSistemMurid(); binaPentadbir(); kemasPasang();
   var SKRIN_HASH = { '#aplikasi': 'skrin-aplikasi', '#imbas': 'skrin-imbas', '#lagi': 'skrin-lagi' };
   var awal = dariGoogle() ? 'skrin-aplikasi' : SKRIN_HASH[location.hash] || 'skrin-utama';
   // Buang ?source=pwa supaya pautan /app#aplikasi dari laman web (tab Utama) hanya menukar skrin, bukan memuat semula aplikasi
