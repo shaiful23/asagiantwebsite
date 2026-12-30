@@ -15,7 +15,7 @@
  */
 window.SMKA_KATALOG = [
   // ---- Guru & Staf ----
-  { p: '/teachin', g: 'staf', x: 'AKfycbzPeZxkpU2Wg1ZJGGnBQNlQ2t5uUfSqxEk7IVShb-6RvaFm_f1J40h4-ilD0_S-hVgg', n: 'e-Teach-In', d: 'Guru tiada & guru ganti', i: 'chalkboard-teacher', k: 'guru', w: 'biru' },
+  { p: '/teachin', g: 'staf', x: 'AKfycbzPeZxkpU2Wg1ZJGGnBQNlQ2t5uUfSqxEk7IVShb-6RvaFm_f1J40h4-ilD0_S-hVgg', n: 'eJadual Waktu & Teach-In', d: 'Jadual guru, jadual kelas & guru ganti', i: 'chalkboard-teacher', k: 'guru', w: 'biru' },
   { p: '/dashboardbilik', g: 'urus', x: 'AKfycbyJY6vcHuQyHLRtQuiiyvhoyJxrKHw47knSNu5dHNLk6kYsNaWp35qDwSbJCACs2kHa', n: 'Tempahan Bilik Khas', d: 'Tempah makmal & bilik khas', i: 'door-open', k: 'guru', w: 'hijau' },
   { p: '/erph', g: 'pdp', x: 'AKfycbzHxyIHMhM_ZHzYVgCxOV4Caqysqc5oA2i_uQ1nYRrAQn_zmzPJdCA7E75G_7HdEMQ', n: 'e-RPH', d: 'Rancangan pengajaran harian', i: 'notebook', k: 'guru', w: 'biru' },
   { p: '/epbd', g: 'taksir', x: 'AKfycbwHllBZ-y2rwpqpyMJO4qfpgj0tOhv2-lpQVZGtlcaI_rcvkXnuionQJM2lZcU8zTqLMQ', n: 'e-PBD', d: 'Pentaksiran bilik darjah', i: 'check-square-offset', k: 'guru', w: 'hijau' },
