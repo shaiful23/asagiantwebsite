@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#17358A">
 <meta name="robots" content="noindex">
-<title>Imbas Terus — e-Asrama SMK Asajaya</title>
+<title>Imbas Terus — eAsrama SMK Asajaya</title>
 <link rel="icon" href="/icons/favicon-32.png">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
@@ -82,8 +82,8 @@
 <body>
   <header class="hd">
     <img src="/icons/icon-192.png" alt="Logo SMK Asajaya">
-    <div class="t"><b>e-Asrama · Imbas Terus</b><span id="siapa">SMK Asajaya</span></div>
-    <button class="tutup" type="button" id="tutup" aria-label="Tutup dan kembali ke e-Asrama"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Tutup</button>
+    <div class="t"><b>eAsrama · Imbas Terus</b><span id="siapa">SMK Asajaya</span></div>
+    <button class="tutup" type="button" id="tutup" aria-label="Tutup dan kembali ke eAsrama"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Tutup</button>
   </header>
   <main class="wrap">
     <div id="isi"></div>
@@ -95,10 +95,10 @@
 <script src="/assets/imbas/asrama-luar.js?v=1"></script>
 <script>
 /* =========================================================================
-   Imbas Terus e-Asrama — dibuka oleh KAMERA ASAL telefon warden apabila kod QR
+   Imbas Terus eAsrama — dibuka oleh KAMERA ASAL telefon warden apabila kod QR
    penghuni (https://smkasajaya.my/ea?k=KOD) diimbas. Warden dikenal pasti melalui
-   token peranti dalam pelayar (didaftar sekali melalui e-Asrama › Imbas QR).
-   Corak & pembetulan iPhone diambil daripada Imbas Terus e-Disiplin (/ed):
+   token peranti dalam pelayar (didaftar sekali melalui eAsrama › Imbas QR).
+   Corak & pembetulan iPhone diambil daripada Imbas Terus eDisiplin (/ed):
     • Kamera iPhone membuka pautan dalam paparan pengimbas yang MELUPAKAN data
       bila ditutup -> halaman dipindah ke Safari (x-safari-), ?s=1 elak ulangan.
     • Pendaftaran terus dengan kod 6 digit di mana-mana paparan.
@@ -190,7 +190,7 @@ function baruDihantar(x, r, tolak) {
   el.insertBefore(d, el.children[1] || null);
 }
 
-/* ---------------- 1. Pendaftaran peranti (pautan dari e-Asrama) */
+/* ---------------- 1. Pendaftaran peranti (pautan dari eAsrama) */
 async function daftar() {
   muat('Mendaftarkan telefon ini…');
   const lama = P;
@@ -206,7 +206,7 @@ async function daftar() {
   } catch (e) {
     bip(false);
     isi('<div class="hasil bad">' + ik(e.digunakan ? 'info' : 'amaran') + '<b>' + (e.digunakan ? 'Kod sudah digunakan' : 'Pendaftaran gagal') + '</b><small>' + esc(e.message) + '</small></div>' +
-      '<div class="tip">' + ik('info') + '<div>' + (e.digunakan ? 'Peranti yang disebut di atas <b>sudah berdaftar</b>. Hanya jika anda mahu mendaftar <b>pelayar ini juga</b>, tekan <b>Kod baharu</b> dalam e-Asrama › Imbas QR › Daftar telefon.' : 'Buka e-Asrama › <b>Imbas QR</b> › <b>Daftar telefon / tablet</b> dan cuba dengan kod baharu.') + '</div></div>' +
+      '<div class="tip">' + ik('info') + '<div>' + (e.digunakan ? 'Peranti yang disebut di atas <b>sudah berdaftar</b>. Hanya jika anda mahu mendaftar <b>pelayar ini juga</b>, tekan <b>Kod baharu</b> dalam eAsrama › Imbas QR › Daftar telefon.' : 'Buka eAsrama › <b>Imbas QR</b> › <b>Daftar telefon / tablet</b> dan cuba dengan kod baharu.') + '</div></div>' +
       (IOS ? '<div class="tip warn">' + ik('telefon') + '<div><b>iPhone:</b> Kamera membuka kad penghuni dalam <b>Safari</b>. Halaman yang dibuka dari ikon skrin utama atau aplikasi lain menyimpan data berasingan — daftar dalam Safari biasa (bukan mod Peribadi).</div></div>' : '') + butangSelesai());
   }
 }
@@ -222,22 +222,22 @@ function berjayaDaftar(r, lama) {
     '<div class="card"><h2>Cara guna</h2><div class="langkah">' +
     '<div><i>1</i><span>Buka aplikasi <b>Kamera</b> telefon (atau pengimbas QR terbina) dan halakan ke kad QR penghuni.</span></div>' +
     '<div><i>2</i><span>Tekan pautan <b>smkasajaya.my</b> yang muncul.</span></div>' +
-    '<div><i>3</i><span>Status semasa dipaparkan — rekod <b>pulang ke rumah</b> atau <b>kembali ke asrama</b>. Tak perlu log masuk e-Asrama.</span></div></div>' + pilihMod() + '</div>' +
-    '<div class="tip warn">' + ik('kunci') + '<div>Jangan serahkan telefon ini kepada pelajar semasa ia didaftarkan. Jika hilang, batalkan peranti di e-Asrama › <b>Imbas QR</b>.</div></div>' + butangSelesai());
+    '<div><i>3</i><span>Status semasa dipaparkan — rekod <b>pulang ke rumah</b> atau <b>kembali ke asrama</b>. Tak perlu log masuk eAsrama.</span></div></div>' + pilihMod() + '</div>' +
+    '<div class="tip warn">' + ik('kunci') + '<div>Jangan serahkan telefon ini kepada pelajar semasa ia didaftarkan. Jika hilang, batalkan peranti di eAsrama › <b>Imbas QR</b>.</div></div>' + butangSelesai());
   ikatMod();
 }
 
 /* ---------------- 2. Belum berdaftar — kod 6 digit */
 function belumDaftar(adaKod) {
   isi('<div class="card center">' + ik(adaKod ? 'qr' : 'telefon', 'big') +
-    '<h2 style="margin-top:6px">' + (adaKod ? 'Kod QR penghuni asrama SMK Asajaya' : 'e-Asrama · Imbas Terus') + '</h2>' +
+    '<h2 style="margin-top:6px">' + (adaKod ? 'Kod QR penghuni asrama SMK Asajaya' : 'eAsrama · Imbas Terus') + '</h2>' +
     '<p class="muted sm" style="margin:0">' + (adaKod ? 'Hanya telefon warden yang berdaftar boleh merekod pulang / kembali melalui kod ini.' : 'Pelayar ini belum didaftarkan sebagai peranti warden.') + '</p></div>' +
     '<div class="card"><h2>Warden: daftar dengan kod 6 digit</h2>' +
-    '<p class="sm muted" style="margin:0 0 12px">Buka e-Asrama › <b>Imbas QR</b> › <b>Daftar telefon / tablet</b> (di komputer atau telefon) untuk melihat kod. Sekali sahaja untuk pengimbas ini.</p>' +
+    '<p class="sm muted" style="margin:0 0 12px">Buka eAsrama › <b>Imbas QR</b> › <b>Daftar telefon / tablet</b> (di komputer atau telefon) untuk melihat kod. Sekali sahaja untuk pengimbas ini.</p>' +
     '<div class="row"><input class="input" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" style="flex:1;min-width:0"><button class="btn primary" type="button" id="pinGo" style="width:auto;flex:none">Daftar</button></div>' +
     '<p class="sm" id="pinMsg" style="margin:8px 0 0;color:var(--bad)"></p></div>' +
     (IOS && adaKod ? '<div class="tip">' + ik('info') + '<div><b>Sudah daftar dalam Safari?</b> Halaman ini mungkin dibuka dalam paparan pengimbas yang menyimpan data berasingan dan melupakan pendaftaran setiap kali ditutup. Tekan ikon <b>Safari</b> (kompas) untuk buka dalam Safari, atau daftar terus di sini dengan kod 6 digit.</div></div>' : '') +
-    (adaKod ? '' : '<a class="btn" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka e-Asrama</a>'));
+    (adaKod ? '' : '<a class="btn" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka eAsrama</a>'));
   const go = async () => {
     const pin = $('#pin').value.replace(/\D/g, ''), b = $('#pinGo'), msg = $('#pinMsg');
     if (b.disabled) return;
@@ -264,7 +264,7 @@ function gagal(r) {
   const m = (r && r.message) || String(r || 'Ralat tidak diketahui.');
   if (perantiMati(r)) {
     P = null; simpan(KP, null); kepala();
-    return isi('<div class="hasil bad">' + ik('putus') + '<b>Peranti tidak lagi berdaftar</b><small>' + esc(m) + '</small></div><a class="btn primary" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka e-Asrama untuk daftar semula</a>');
+    return isi('<div class="hasil bad">' + ik('putus') + '<b>Peranti tidak lagi berdaftar</b><small>' + esc(m) + '</small></div><a class="btn primary" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka eAsrama untuk daftar semula</a>');
   }
   isi('<div class="hasil bad">' + ik('amaran') + '<b>' + esc((r && r.nama) || 'Tidak berjaya') + '</b><small>' + esc(m) + '</small></div>' + bawah());
 }
@@ -357,7 +357,7 @@ function utama() {
   $('#nyah').onclick = () => {
     const baki = G.tertangguh().length;
     if (baki && !confirm('Ada ' + baki + ' imbasan yang belum dihantar. Jika diteruskan, imbasan kekal dalam telefon tetapi hanya dihantar selepas telefon ini didaftarkan semula. Teruskan?')) return;
-    if (!confirm('Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui e-Asrama untuk merekod lagi.')) return;
+    if (!confirm('Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui eAsrama untuk merekod lagi.')) return;
     const d = P.d; P = null; simpan(KP, null); kepala();
     jsonp(EXEC + '?apiAction=nyahdaftarPeranti&d=' + d, 10000).catch(() => {});
     belumDaftar(false);
@@ -365,7 +365,7 @@ function utama() {
   api('statusPeranti', {}, 15000).then(r => { if (!r.success && perantiMati(r)) gagal(r); }).catch(() => {});
 }
 
-/* ---------------- Tutup: tutup tab (jika dibuka dari e-Asrama) atau kembali ke Portal Warden */
+/* ---------------- Tutup: tutup tab (jika dibuka dari eAsrama) atau kembali ke Portal Warden */
 function tutup() {
   try { window.close(); } catch (e) {}
   setTimeout(() => { if (!window.closed) location.href = KEMBALI_KE; }, 250);
