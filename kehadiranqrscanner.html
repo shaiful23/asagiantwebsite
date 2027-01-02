@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0B1D6B">
-<title>Imbas QR Kelas — e-Kehadiran SMK Asajaya</title>
+<title>Imbas QR Kelas — eHadir Pelajar SMK Asajaya</title>
 <!-- Semua fail dihos sendiri supaya halaman terbuka tanpa internet (lihat SHELL dalam sw.js) -->
 <link rel="stylesheet" href="/assets/phosphor/regular.css">
 <link rel="stylesheet" href="/assets/phosphor/fill.css">
@@ -86,7 +86,7 @@
   <div id="aksesTidakSah" class="kad hidden" style="text-align:center">
     <i class="ph-fill ph-warning-octagon" style="font-size:44px;color:var(--merah)"></i>
     <h2 style="justify-content:center">Akses Tidak Sah</h2>
-    <p class="sub">Buka pengimbas ini melalui butang <b>“Buka Pengimbas Kamera”</b> di menu <b>Imbas QR Kelas</b> dalam portal e-Kehadiran.</p>
+    <p class="sub">Buka pengimbas ini melalui butang <b>“Buka Pengimbas Kamera”</b> di menu <b>Imbas QR Kelas</b> dalam portal eHadir Pelajar.</p>
     <br><button type="button" class="btn" onclick="tutupPengimbas()"><i class="ph ph-arrow-left"></i>Kembali ke Sistem</button>
   </div>
 
@@ -109,7 +109,7 @@
 
 <script>
 /* =========================================================================
-   Pengimbas QR e-Kehadiran — SENGAJA dihoskan di luar Apps Script (GitHub
+   Pengimbas QR eHadir Pelajar — SENGAJA dihoskan di luar Apps Script (GitHub
    Pages) kerana HtmlService menyekat getUserMedia() (kamera). Dibuka dari
    portal dengan ?token=…&nama=…&exec=… dan bercakap dengan backend melalui
    JSONP (doGet apiAction) — tiada isu CORS. Murid lalai HADIR; hanya murid
@@ -339,7 +339,7 @@ const LOGO_SEKOLAH = [
 ].join('');
 const P = new URLSearchParams(location.search);
 /* Dua cara dibuka:
-   1) dari e-Kehadiran — ?token&nama&exec (sesi guru);
+   1) dari eHadir Pelajar — ?token&nama&exec (sesi guru);
    2) imbas terus dari /hk — ?terus=1&k=KOD, guru dikenal pasti melalui token peranti berdaftar
       (localStorage 'hk_peranti'). Alamat pelayan TETAP dalam cara ini; ?exec diabaikan supaya
       token peranti tidak boleh dihantar ke alamat lain. */
@@ -359,7 +359,7 @@ function toast(m) { const t = document.createElement('div'); t.className = 'toas
 /* ------------------------------ TUTUP / KEMBALI ------------------------------
    1) Tetingkap dibuka oleh skrip portal (window.open) → window.close() menutup tab ini.
    2) Jika pelayar enggan (iPhone Safari / apl skrin utama, tab dibuka melalui pautan) →
-      halaman ini digantikan dengan sistem e-Kehadiran (sesi log masuk dikekalkan).
+      halaman ini digantikan dengan sistem eHadir Pelajar (sesi log masuk dikekalkan).
    Hanya alamat smkasajaya.my atau script.google.com diterima (elak lencongan ke laman lain). */
 const ALAMAT_SAH = /^https:\/\/((www\.)?smkasajaya\.my|script\.google\.com)(\/|$)/i;
 const KEMBALI = TERUS ? '/hk' : [P.get('kembali'), EXEC, 'https://smkasajaya.my/ehadirpelajar'].find(u => u && ALAMAT_SAH.test(u));
@@ -484,7 +484,7 @@ function kodKelas(teks) {
 function diimbas(teks, entri) {
   if (sibuk) return;
   const kod = kodKelas(teks);
-  if (!kod) { $('#statusTeks').innerHTML = '<b style="color:var(--merah)">Kod QR ini bukan kod QR kelas e-Kehadiran.</b>'; return; }
+  if (!kod) { $('#statusTeks').innerHTML = '<b style="color:var(--merah)">Kod QR ini bukan kod QR kelas eHadir Pelajar.</b>'; return; }
   sibuk = true; hentiKamera();
   $('#statusTeks').innerHTML = '<span class="putar" style="border-color:rgba(30,59,209,.2);border-top-color:var(--biru)"></span> Mengesahkan kelas…';
   const pendek = kod.replace(/^KELAS:/i, '').split('|')[0].trim();
@@ -540,13 +540,13 @@ function lukisBorang() {
   const ti = d.teachInKelas || d.teachIn;
   if (d.situasi === 'GURU ASAL KEMBALI') info = '<div class="info biru"><i class="ph-fill ph-arrow-u-down-left"></i><div><b>Guru asal masuk semula</b> — ' + esc(d.makluman || '') + '</div></div>';
   else if (d.situasi === 'AMBIL ALIH') info = '<div class="info kuning"><i class="ph-fill ph-hand-grabbing"></i><div><b>Ambil alih kelas</b> — ' + esc(d.makluman || '') + '</div></div>';
-  else if (d.teachIn) info = '<div class="info ungu"><i class="ph-fill ph-swap"></i><div><b>Kelas teach-in dikesan</b> (e-Teach-In) — menggantikan ' + esc(d.teachIn.guruAsal || 'guru asal') + '.</div></div>';
+  else if (d.teachIn) info = '<div class="info ungu"><i class="ph-fill ph-swap"></i><div><b>Kelas teach-in dikesan</b> (eJadual Waktu & Teach-In) — menggantikan ' + esc(d.teachIn.guruAsal || 'guru asal') + '.</div></div>';
   else if (d.jadual && d.jadual.milikSaya) info = '<div class="info biru"><i class="ph-fill ph-calendar-check"></i><div>Sepadan dengan jadual anda: <b>' + esc(d.jadual.subjek) + '</b>.</div></div>';
   else if (d.jadual) info = '<div class="info kuning"><i class="ph-fill ph-warning"></i><div>Jadual asal slot ini: <b>' + esc(d.jadual.subjek) + '</b> oleh ' + esc(d.jadual.guru) + '. Sahkan jenis kehadiran anda.</div></div>';
   else info = '<div class="info kuning"><i class="ph-fill ph-info"></i><div>' + (d.slot ? 'Tiada jadual untuk kelas ini pada slot semasa.' : 'Di luar waktu P&P berjadual.') + ' Sila lengkapkan borang secara manual.</div></div>';
   if (d.luar) info = '<div class="info kuning"><i class="ph-fill ph-cloud-slash"></i><div><b>Borang dari simpanan telefon</b> (tiada internet). ' + (d.jadual ? 'Sepadan dengan jadual anda: <b>' + esc(d.jadual.subjek) + '</b>.' : 'Tiada kelas ini dalam jadual anda pada waktu ini. Semak subjek dan jenis kehadiran.') + ' Rekod Guru Tingkatan dan teach-in tidak dapat disemak sekarang.</div></div>';
   if (ENTRI) { const j = new Date(ENTRI.masa); info = '<div class="info biru"><i class="ph-fill ph-clock"></i><div>Rekod bagi imbasan <b>' + j.getDate() + '/' + (j.getMonth() + 1) + ', ' + ('0' + j.getHours()).slice(-2) + ':' + ('0' + j.getMinutes()).slice(-2) + '</b>, bukan waktu sekarang.</div></div>' + info; }
-  if (d.tiadaPdP) info = '<div class="info ungu"><i class="ph-fill ph-calendar-x"></i><div><b>Tiada P&amp;P menurut e-Teach-In</b> — ' + esc(d.tiadaPdP) + '. Sesi ini tidak dikira dalam pematuhan guru; rekod hanya jika kelas benar-benar berlangsung.</div></div>' + info;
+  if (d.tiadaPdP) info = '<div class="info ungu"><i class="ph-fill ph-calendar-x"></i><div><b>Tiada P&amp;P menurut eJadual Waktu & Teach-In</b> — ' + esc(d.tiadaPdP) + '. Sesi ini tidak dikira dalam pematuhan guru; rekod hanya jika kelas benar-benar berlangsung.</div></div>' + info;
   if (d.direkodGuruLain && d.direkodGuruLain.length && !d.sudahDirekod) info += '<div class="info ungu"><i class="ph-fill ph-users"></i><div>Kelas ini sudah direkod oleh <b>' + esc(d.direkodGuruLain.map(x => x.nama).join(', ')) + '</b> pada waktu ini. Senarai tidak hadir mereka dijadikan cadangan (boleh diubah).</div></div>';
   if (d.sudahDirekod) info += '<div class="info biru"><i class="ph-fill ph-arrows-clockwise"></i><div>Sesi ini telah direkod pada ' + esc(d.sudahDirekod.masa) + '. Menyimpan semula akan <b>mengemas kini</b> rekod tersebut.</div></div>';
   const bilPagi = d.murid.filter(m => m.tidakHadirPagi).length;
@@ -622,7 +622,7 @@ function simpanTelefon(btn, isi, tidakHadir) {
   const kira = [DATA.murid.length - tidakHadir.length, tidakHadir.length], data = DATA;
   const disimpan = () => { if (lama) G.buang(lama.id); G.papar($('#giliran')); siapSimpan(btn); SUDAH_SIMPAN = true;
     paparHasil('<i class="ph-fill ph-check-circle besar" style="color:#B45309"></i><h3>Disimpan dalam telefon</h3><p class="sub">' + esc(data.kelas) + ' · ' + esc(isi.subjek) + '</p><br><span class="cip c-hijau"><i class="ph-fill ph-check"></i>' + kira[0] + ' hadir</span><span class="cip c-merah"><i class="ph-fill ph-x"></i>' + kira[1] + ' tidak hadir</span>' +
-      '<p class="sub" style="margin-top:10px">Belum sampai ke pelayan. Rekod dihantar sendiri bila ada internet dan halaman ini atau <b>Imbas Terus e-Kehadiran</b> dibuka.</p><br>'); };
+      '<p class="sub" style="margin-top:10px">Belum sampai ke pelayan. Rekod dihantar sendiri bila ada internet dan halaman ini atau <b>Imbas Terus eHadir Pelajar</b> dibuka.</p><br>'); };
   if (!G.talianBaik()) { disimpan(); return true; }
   GiliranImbas.tunggu(G.hantar(st.x), 12000).then(h => {
     if (h && h.jenis === 'OK') { if (lama) G.buang(lama.id); G.papar($('#giliran')); siapSimpan(btn); hasilSimpan(h.r, isi.subjek); return; }

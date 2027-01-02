@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#17358A">
 <meta name="robots" content="noindex">
-<title>Imbas Terus — e-Kehadiran SMK Asajaya</title>
+<title>Imbas Terus — eHadir Pelajar SMK Asajaya</title>
 <link rel="icon" href="/icons/favicon-32.png">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
@@ -63,17 +63,17 @@
 <body>
   <header class="hd">
     <img src="/icons/icon-192.png" alt="Logo SMK Asajaya">
-    <div class="t"><b>e-Kehadiran · Imbas Terus</b><span id="siapa">SMK Asajaya</span></div>
-    <button class="tutup" type="button" id="tutup" aria-label="Tutup dan kembali ke e-Kehadiran"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Tutup</button>
+    <div class="t"><b>eHadir Pelajar · Imbas Terus</b><span id="siapa">SMK Asajaya</span></div>
+    <button class="tutup" type="button" id="tutup" aria-label="Tutup dan kembali ke eHadir Pelajar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Tutup</button>
   </header>
   <main class="wrap"><div id="isi"></div><div id="giliran" hidden></div><div id="sedia" class="gl-sedia" hidden></div></main>
 <script src="/assets/imbas/giliran.js?v=3"></script>
 <script src="/assets/imbas/kelas-luar.js?v=3"></script>
 <script>
 /* =========================================================================
-   Imbas Terus e-Kehadiran — dibuka oleh KAMERA ASAL telefon guru apabila kod QR
+   Imbas Terus eHadir Pelajar — dibuka oleh KAMERA ASAL telefon guru apabila kod QR
    kelas (https://smkasajaya.my/hk?k=KOD) diimbas. Guru dikenal pasti melalui token
-   peranti dalam pelayar (didaftar sekali: e-Kehadiran › Imbas QR Kelas › Daftar telefon).
+   peranti dalam pelayar (didaftar sekali: eHadir Pelajar › Imbas QR Kelas › Daftar telefon).
    Halaman ini hanya mengurus PERANTI. Borang kehadiran ialah halaman pengimbas sedia
    ada, dibuka dengan /kehadiranqrscanner?terus=1&k=KOD (ia membaca token peranti
    daripada localStorage 'hk_peranti'; token tidak pernah diletakkan dalam URL halaman).
@@ -146,7 +146,7 @@ const G = KelasLuar.giliran({
 const paparLuar = () => { G.papar($('#giliran')); if (P) G.paparSedia($('#sedia')); else $('#sedia').hidden = true; };
 const segarKelas = paksa => { paparLuar(); if (P) KelasLuar.segar(api, P.nama, paksa).then(r => { if (r && r.kod === 'PERANTI') KelasLuar.buang(); paparLuar(); }); };
 
-/* ---------------- 1. Pendaftaran peranti (pautan dari e-Kehadiran) */
+/* ---------------- 1. Pendaftaran peranti (pautan dari eHadir Pelajar) */
 async function daftar() {
   muat('Mendaftarkan telefon ini…');
   const lama = P;
@@ -162,7 +162,7 @@ async function daftar() {
   } catch (e) {
     bip(false);
     isi('<div class="hasil bad">' + ik(e.digunakan ? 'info' : 'amaran') + '<b>' + (e.digunakan ? 'Kod sudah digunakan' : 'Pendaftaran gagal') + '</b><small>' + esc(e.message) + '</small></div>' +
-      '<div class="tip">' + ik('info') + '<div>' + (e.digunakan ? 'Peranti yang disebut di atas <b>sudah berdaftar</b>. Hanya jika anda mahu mendaftar <b>pelayar ini juga</b>, tekan <b>Kod baharu</b> dalam e-Kehadiran › Imbas QR Kelas › Daftar telefon.' : 'Buka e-Kehadiran › <b>Imbas QR Kelas</b> › <b>Daftar telefon / tablet</b> dan cuba dengan kod baharu.') + '</div></div>' +
+      '<div class="tip">' + ik('info') + '<div>' + (e.digunakan ? 'Peranti yang disebut di atas <b>sudah berdaftar</b>. Hanya jika anda mahu mendaftar <b>pelayar ini juga</b>, tekan <b>Kod baharu</b> dalam eHadir Pelajar › Imbas QR Kelas › Daftar telefon.' : 'Buka eHadir Pelajar › <b>Imbas QR Kelas</b> › <b>Daftar telefon / tablet</b> dan cuba dengan kod baharu.') + '</div></div>' +
       (IOS ? '<div class="tip warn">' + ik('telefon') + '<div><b>iPhone:</b> Kamera membuka kod kelas dalam <b>Safari</b>. Halaman yang dibuka dari ikon skrin utama atau aplikasi lain menyimpan data berasingan — daftar dalam Safari biasa (bukan mod Peribadi).</div></div>' : '') + butangSelesai());
   }
 }
@@ -179,21 +179,21 @@ function berjayaDaftar(r, lama) {
     '<div class="card"><h2>Cara guna</h2><div class="langkah">' +
     '<div><i>1</i><span>Buka aplikasi <b>Kamera</b> telefon (atau pengimbas QR terbina) dan halakan ke kod QR kelas.</span></div>' +
     '<div><i>2</i><span>Tekan pautan <b>smkasajaya.my</b> yang muncul.</span></div>' +
-    '<div><i>3</i><span>Borang kehadiran kelas terus dibuka — tandakan murid yang tidak hadir dan simpan. Tak perlu log masuk e-Kehadiran.</span></div></div></div>' +
-    '<div class="tip warn">' + ik('kunci') + '<div>Jangan serahkan telefon ini kepada murid semasa ia didaftarkan. Jika hilang, batalkan peranti di e-Kehadiran › <b>Imbas QR Kelas</b>.</div></div>' + butangSelesai());
+    '<div><i>3</i><span>Borang kehadiran kelas terus dibuka — tandakan murid yang tidak hadir dan simpan. Tak perlu log masuk eHadir Pelajar.</span></div></div></div>' +
+    '<div class="tip warn">' + ik('kunci') + '<div>Jangan serahkan telefon ini kepada murid semasa ia didaftarkan. Jika hilang, batalkan peranti di eHadir Pelajar › <b>Imbas QR Kelas</b>.</div></div>' + butangSelesai());
 }
 
 /* ---------------- 2. Belum berdaftar — kod 6 digit */
 function belumDaftar(adaKod) {
   isi('<div class="card center">' + ik(adaKod ? 'qr' : 'telefon', 'big') +
-    '<h2 style="margin-top:6px">' + (adaKod ? 'Kod QR kelas SMK Asajaya' : 'e-Kehadiran · Imbas Terus') + '</h2>' +
+    '<h2 style="margin-top:6px">' + (adaKod ? 'Kod QR kelas SMK Asajaya' : 'eHadir Pelajar · Imbas Terus') + '</h2>' +
     '<p class="muted sm" style="margin:0">' + (adaKod ? 'Hanya telefon guru yang berdaftar boleh merekod kehadiran melalui kod ini.' : 'Pelayar ini belum didaftarkan sebagai peranti guru.') + '</p></div>' +
     '<div class="card"><h2>Guru: daftar dengan kod 6 digit</h2>' +
-    '<p class="sm muted" style="margin:0 0 12px">Buka e-Kehadiran › <b>Imbas QR Kelas</b> › <b>Daftar telefon / tablet</b> (di komputer atau telefon) untuk melihat kod. Sekali sahaja untuk pengimbas ini.</p>' +
+    '<p class="sm muted" style="margin:0 0 12px">Buka eHadir Pelajar › <b>Imbas QR Kelas</b> › <b>Daftar telefon / tablet</b> (di komputer atau telefon) untuk melihat kod. Sekali sahaja untuk pengimbas ini.</p>' +
     '<div class="row"><input class="input" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" style="flex:1;min-width:0"><button class="btn primary" type="button" id="pinGo" style="width:auto;flex:none">Daftar</button></div>' +
     '<p class="sm" id="pinMsg" style="margin:8px 0 0;color:var(--bad)"></p></div>' +
     (IOS && adaKod ? '<div class="tip">' + ik('info') + '<div><b>Sudah daftar dalam Safari?</b> Halaman ini mungkin dibuka dalam paparan pengimbas yang menyimpan data berasingan dan melupakan pendaftaran setiap kali ditutup. Tekan ikon <b>Safari</b> (kompas) untuk buka dalam Safari, atau daftar terus di sini dengan kod 6 digit.</div></div>' : '') +
-    (adaKod ? '' : '<a class="btn" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka e-Kehadiran</a>'));
+    (adaKod ? '' : '<a class="btn" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka eHadir Pelajar</a>'));
   const go = async () => {
     const pin = $('#pin').value.replace(/\D/g, ''), b = $('#pinGo'), msg = $('#pinMsg');
     if (b.disabled) return;
@@ -216,7 +216,7 @@ function belumDaftar(adaKod) {
 /* ---------------- 3. Peranti dibatalkan / tamat */
 function gagal(r) {
   bip(false); P = null; simpan(KP, null); KelasLuar.buang(); kepala(); paparLuar();
-  isi('<div class="hasil bad">' + ik('putus') + '<b>Peranti tidak lagi berdaftar</b><small>' + esc(r.message) + '</small></div><a class="btn primary" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka e-Kehadiran untuk daftar semula</a>');
+  isi('<div class="hasil bad">' + ik('putus') + '<b>Peranti tidak lagi berdaftar</b><small>' + esc(r.message) + '</small></div><a class="btn primary" href="' + KEMBALI_KE + '">' + ik('qr') + 'Buka eHadir Pelajar untuk daftar semula</a>');
 }
 
 /* ---------------- 4. Laman utama peranti (tiada kod) */
@@ -228,7 +228,7 @@ function utama() {
   $('#imbas').onclick = () => bukaBorang('');
   $('#nyah').onclick = () => {
     const n = G.semua().length;
-    if (!confirm((n ? n + ' rekod kelas dalam telefon ini belum selesai. Ia kekal di sini, tetapi hanya boleh dihantar selepas telefon didaftarkan semula. ' : '') + 'Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui e-Kehadiran untuk merekod lagi.')) return;
+    if (!confirm((n ? n + ' rekod kelas dalam telefon ini belum selesai. Ia kekal di sini, tetapi hanya boleh dihantar selepas telefon didaftarkan semula. ' : '') + 'Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui eHadir Pelajar untuk merekod lagi.')) return;
     const d = P.d; P = null; simpan(KP, null); KelasLuar.buang(); kepala(); paparLuar();
     jsonp(EXEC + '?apiAction=nyahdaftarPeranti&d=' + d, 10000).catch(() => {});
     belumDaftar(false);
@@ -237,7 +237,7 @@ function utama() {
   api('statusPeranti', {}, 15000).then(r => { if (!r.success && perantiMati(r)) gagal(r); }).catch(() => {});
 }
 
-/* ---------------- Tutup: tutup tab (jika dibuka dari e-Kehadiran) atau kembali ke sistem */
+/* ---------------- Tutup: tutup tab (jika dibuka dari eHadir Pelajar) atau kembali ke sistem */
 function tutup() {
   try { window.close(); } catch (e) {}
   setTimeout(() => { if (!window.closed) location.href = KEMBALI_KE; }, 250);

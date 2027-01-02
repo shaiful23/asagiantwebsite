@@ -56,7 +56,7 @@
 </head>
 <body>
 <header><div class="hd">
-  <div class="t"><b>Imbas QR — Pulang &amp; Kembali</b><span id="modeInfo">E-Asrama SMK Asajaya</span></div>
+  <div class="t"><b>Imbas QR — Pulang &amp; Kembali</b><span id="modeInfo">eAsrama SMK Asajaya</span></div>
   <button type="button" id="btnTutup" class="btn-tutup" aria-label="Tutup pengimbas" onclick="tutupPengimbas()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Tutup</span></button>
 </div></header>
 <main id="utama">
@@ -98,7 +98,7 @@ function tutupPengimbas() {
 }
 
 if (!TIKET && !PERANTI) {
-  document.getElementById('utama').innerHTML = '<div class="tak-sah"><h2 style="color:#C62828;margin:0 0 8px">Akses tidak sah</h2><p>Sila buka pengimbas ini melalui butang "Buka Pengimbas QR" dalam Portal Warden, atau daftar telefon ini melalui e-Asrama › Imbas QR › Daftar telefon.</p></div>';
+  document.getElementById('utama').innerHTML = '<div class="tak-sah"><h2 style="color:#C62828;margin:0 0 8px">Akses tidak sah</h2><p>Sila buka pengimbas ini melalui butang "Buka Pengimbas QR" dalam eAsrama, atau daftar telefon ini melalui eAsrama › Imbas QR › Daftar telefon.</p></div>';
   throw new Error('Tiada tiket atau peranti berdaftar');
 }
 document.getElementById('modeInfo').innerText = 'Warden: ' + (NAMA_WARDEN || 'Warden');

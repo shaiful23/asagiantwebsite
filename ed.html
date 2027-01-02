@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#13213F">
 <meta name="robots" content="noindex">
-<title>Imbas Terus — e-Disiplin SMK Asajaya</title>
+<title>Imbas Terus — eDisiplin SMK Asajaya</title>
 <link rel="icon" href="/icons/favicon-32.png">
 <link rel="stylesheet" href="/assets/imbas/imbas.css?v=1">
 <style>
@@ -116,9 +116,9 @@
 <body>
   <header class="hd">
     <img src="/icons/icon-192.png" alt="Logo SMK Asajaya">
-    <div style="min-width:0"><b id="tajuk">e-Disiplin · Imbas Terus</b><span id="siapa">SMK Asajaya</span></div>
+    <div style="min-width:0"><b id="tajuk">eDisiplin · Imbas Terus</b><span id="siapa">SMK Asajaya</span></div>
     <span class="pill" id="modPill" hidden></span>
-    <button class="tutup" type="button" id="tutup" aria-label="Tutup dan kembali ke e-Disiplin" title="Tutup"><span class="ms">close</span></button>
+    <button class="tutup" type="button" id="tutup" aria-label="Tutup dan kembali ke eDisiplin" title="Tutup"><span class="ms">close</span></button>
   </header>
   <main class="wrap">
     <div id="isi">
@@ -130,9 +130,9 @@
 <script src="/assets/imbas/giliran.js?v=3"></script>
 <script>
 /* =========================================================================
-   Imbas Terus e-Disiplin — dibuka oleh KAMERA ASAL telefon guru apabila kod QR
+   Imbas Terus eDisiplin — dibuka oleh KAMERA ASAL telefon guru apabila kod QR
    murid (https://smkasajaya.my/ed?k=KOD) diimbas. Guru dikenal pasti melalui
-   token peranti dalam pelayar (didaftar sekali melalui e-Disiplin › Kamera telefon).
+   token peranti dalam pelayar (didaftar sekali melalui eDisiplin › Kamera telefon).
    ========================================================================= */
 const EXEC = 'https://script.google.com/macros/s/AKfycbyq4Xz2V_J9HRlXJjOOkM_c5LARh1deihup0c7S9XuNrScvTOAIqCH4uHLSsvHdtGfsjg/exec';
 const KP = 'ed_peranti', KM = 'ed_mod', KK = 'ed_katalog';
@@ -210,16 +210,16 @@ async function daftar() {
       '<div class="card"><h2 style="margin:0 0 10px;font-size:16px">Cara guna</h2><div class="langkah">' +
       '<div><i>1</i><span>Buka aplikasi <b>Kamera</b> telefon (atau pengimbas QR terbina) dan halakan ke kad QR murid.</span></div>' +
       '<div><i>2</i><span>Tekan pautan <b>smkasajaya.my</b> yang muncul.</span></div>' +
-      '<div><i>3</i><span>Rekod dibuat terus — tak perlu log masuk e-Disiplin.</span></div></div>' + pilihMod() + '<p class="sm muted" id="modTerang" style="margin:0">' + terangMod() + '</p></div>' +
-      '<div class="tip warn"><span class="ms">lock</span><div>Jangan kongsi telefon ini dengan murid semasa ia didaftarkan. Jika hilang, batalkan peranti di e-Disiplin › <b>Kamera telefon</b>.</div></div>' + butangSelesai());
+      '<div><i>3</i><span>Rekod dibuat terus — tak perlu log masuk eDisiplin.</span></div></div>' + pilihMod() + '<p class="sm muted" id="modTerang" style="margin:0">' + terangMod() + '</p></div>' +
+      '<div class="tip warn"><span class="ms">lock</span><div>Jangan kongsi telefon ini dengan murid semasa ia didaftarkan. Jika hilang, batalkan peranti di eDisiplin › <b>Kamera telefon</b>.</div></div>' + butangSelesai());
     ikatMod(() => { $('#modTerang').innerHTML = terangMod(); });
   } catch (e) {
     bip(false);
     const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document);
     isi('<div class="hasil bad"><span class="ms">' + (e.digunakan ? 'info' : 'error') + '</span><b>' + (e.digunakan ? 'Kod sudah digunakan' : 'Pendaftaran gagal') + '</b><small>' + esc(e.message) + '</small></div>' +
       '<div class="tip"><span class="ms">info</span><div>' + (e.digunakan
-        ? 'Peranti yang disebut di atas <b>sudah berdaftar</b> — tiada tindakan diperlukan untuknya. Hanya jika anda mahu mendaftar <b>pelayar ini juga</b>, tekan <b>Kod baharu</b> dalam e-Disiplin › Kamera telefon.'
-        : 'Buka e-Disiplin › <b>Kamera telefon</b> dan imbas kod pendaftaran yang baharu.') + '</div></div>' +
+        ? 'Peranti yang disebut di atas <b>sudah berdaftar</b> — tiada tindakan diperlukan untuknya. Hanya jika anda mahu mendaftar <b>pelayar ini juga</b>, tekan <b>Kod baharu</b> dalam eDisiplin › Kamera telefon.'
+        : 'Buka eDisiplin › <b>Kamera telefon</b> dan imbas kod pendaftaran yang baharu.') + '</div></div>' +
       (iOS ? '<div class="tip warn"><span class="ms">smartphone</span><div><b>iPhone:</b> Kamera sentiasa membuka kad murid dalam <b>Safari</b>. Halaman yang dibuka dari ikon skrin utama atau aplikasi lain (ada butang ✕ di atas kiri) menyimpan data berasingan — jadi daftar dalam Safari sahaja.</div></div>' : '') + butangSelesai());
   }
 }
@@ -228,14 +228,14 @@ async function daftar() {
 function belumDaftar(adaKod) {
   const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document);
   isi('<div class="card center"><span class="ms big" style="color:var(--blue)">' + (adaKod ? 'badge' : 'smartphone') + '</span>' +
-    '<h2 style="margin:6px 0;font-size:18px">' + (adaKod ? 'Kod QR murid e-Disiplin SMK Asajaya' : 'e-Disiplin · Imbas Terus') + '</h2>' +
+    '<h2 style="margin:6px 0;font-size:18px">' + (adaKod ? 'Kod QR murid eDisiplin SMK Asajaya' : 'eDisiplin · Imbas Terus') + '</h2>' +
     '<p class="muted" style="margin:0 0 4px">' + (adaKod ? 'Hanya telefon guru yang berdaftar boleh merekod kehadiran atau kesalahan melalui kod ini.' : 'Pelayar ini belum didaftarkan sebagai peranti guru.') + '</p></div>' +
     '<div class="card"><h2 style="margin:0 0 4px;font-size:16px">Guru: daftar dengan kod 6 digit</h2>' +
-    '<p class="sm muted" style="margin:0 0 12px">Buka e-Disiplin › <b>Kamera telefon</b> (di komputer atau telefon) untuk melihat kod. Sekali sahaja untuk pengimbas ini.</p>' +
+    '<p class="sm muted" style="margin:0 0 12px">Buka eDisiplin › <b>Kamera telefon</b> (di komputer atau telefon) untuk melihat kod. Sekali sahaja untuk pengimbas ini.</p>' +
     '<div class="row"><input class="input" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" style="flex:1;min-width:0;font-size:20px;letter-spacing:.12em;text-align:center"><button class="btn primary" type="button" id="pinGo" style="width:auto;flex:none"><span class="ms">verified_user</span>Daftar</button></div>' +
     '<p class="sm" id="pinMsg" style="margin:8px 0 0;color:var(--red)"></p></div>' +
     (iOS && adaKod ? '<div class="tip"><span class="ms">info</span><div><b>Sudah daftar dalam Safari?</b> Halaman ini mungkin dibuka dalam paparan pengimbas yang menyimpan data berasingan. Paparan ini melupakan pendaftaran setiap kali ditutup — buka dalam Safari yang sudah berdaftar.<a class="btn primary" style="margin-top:10px" href="x-safari-https://' + location.host + '/ed?k=' + encodeURIComponent(KOD) + '&s=1"><span class="ms">open_in_new</span>Buka dalam Safari</a></div></div>' : '') +
-    '<a class="btn" href="/e-disiplin"><span class="ms">qr_code_scanner</span>Buka e-Disiplin</a>');
+    '<a class="btn" href="/e-disiplin"><span class="ms">qr_code_scanner</span>Buka eDisiplin</a>');
   const go = async () => {
     const pin = $('#pin').value.replace(/\D/g, ''), b = $('#pinGo'), msg = $('#pinMsg');
     if (b.disabled) return;
@@ -262,7 +262,7 @@ const muatKatalog = () => (katalog && Date.now() - katalog.t < 12 * 3600000) ? P
 
 function gagal(m) {
   bip(false);
-  if (perantiMati(m)) { P = null; simpan(KP, null); kepala(); return isi('<div class="hasil bad"><span class="ms">link_off</span><b>Peranti tidak lagi berdaftar</b><small>' + esc(m) + '</small></div><a class="btn primary" href="/e-disiplin"><span class="ms">qr_code_scanner</span>Daftar semula melalui e-Disiplin</a>'); }
+  if (perantiMati(m)) { P = null; simpan(KP, null); kepala(); return isi('<div class="hasil bad"><span class="ms">link_off</span><b>Peranti tidak lagi berdaftar</b><small>' + esc(m) + '</small></div><a class="btn primary" href="/e-disiplin"><span class="ms">qr_code_scanner</span>Daftar semula melalui eDisiplin</a>'); }
   isi('<div class="hasil bad"><span class="ms">error</span><b>Tidak berjaya</b><small>' + esc(m) + '</small></div>' + bawah());
 }
 
@@ -289,7 +289,7 @@ async function hadir(kod) {
   bip(true);
   const d = new Date(x.masa);
   isi('<div class="hasil tunggu" id="simpanan"><span class="ms">' + (janji ? 'cloud_upload' : 'cloud_off') + '</span><b>Disimpan dalam telefon</b><small>Kod …' + esc(kod.slice(-6)) + ' · ' + esc(d.toLocaleTimeString('en-GB', { hour12: false })) + (t.status === 'ada' ? ' · sudah diimbas tadi' : '') + '</small><span class="st">Belum disahkan pelayan</span></div>' +
-    '<div class="tip warn"><span class="ms">info</span><div>' + (janji ? 'Talian perlahan. Imbasan masih dihantar; cikgu boleh terus imbas murid seterusnya.' : 'Pelayan tidak dapat dihubungi. Imbasan dihantar sendiri bila halaman ini atau pengimbas e-Disiplin dibuka dengan internet.') + ' Masa sebenar imbasan dikekalkan.</div></div>' + bawah());
+    '<div class="tip warn"><span class="ms">info</span><div>' + (janji ? 'Talian perlahan. Imbasan masih dihantar; cikgu boleh terus imbas murid seterusnya.' : 'Pelayan tidak dapat dihubungi. Imbasan dihantar sendiri bila halaman ini atau pengimbas eDisiplin dibuka dengan internet.') + ' Masa sebenar imbasan dikekalkan.</div></div>' + bawah());
   if (janji) janji.then(h => { if ($('#simpanan') && h.jenis !== 'PUTUS') siap(h); });
 }
 function paparHadir(r) {
@@ -297,7 +297,7 @@ function paparHadir(r) {
   isi('<div class="hasil ' + cls + '"><span class="ms">' + (r.sudahDicatat ? 'check_circle' : r.status === 'LEWAT' ? 'schedule' : 'how_to_reg') + '</span><b>' + esc(r.nama) + '</b><small>' + esc(r.tingkatan + ' ' + r.kelas) + ' · ' + esc(r.masa) + '</small><span class="st">' + (r.dibetulkan ? 'Masa dibetulkan · ' + (r.status === 'LEWAT' ? 'LEWAT' : 'HADIR') : r.sudahDicatat ? 'Sudah dicatat hari ini' : r.status === 'LEWAT' ? 'LEWAT' : 'HADIR') + '</span></div>' +
     (r.lewatKe > 1 ? '<div class="tip warn"><span class="ms">trending_up</span><div>Lewat kali ke-<b>' + r.lewatKe + '</b> bulan ini.</div></div>' : '') +
     ((r.rekodKesalahanDicipta || r.rekodDemeritDicipta) ? '<div class="tip warn"><span class="ms">gavel</span><div>Kesalahan "lewat" telah direkod secara automatik.</div></div>' : '') +
-    (r.semakRekodLewat ? '<div class="tip warn"><span class="ms">warning</span><div>Murid ini sebenarnya hadir awal, tetapi rekod kesalahan "lewat" automatik sudah wujud. Sila semak dan padam dalam e-Disiplin.</div></div>' : '') +
+    (r.semakRekodLewat ? '<div class="tip warn"><span class="ms">warning</span><div>Murid ini sebenarnya hadir awal, tetapi rekod kesalahan "lewat" automatik sudah wujud. Sila semak dan padam dalam eDisiplin.</div></div>' : '') +
     (r.bezaJam ? '<div class="tip warn"><span class="ms">schedule</span><div>Jam telefon ini berbeza ' + Math.abs(r.bezaJam) + ' minit. Masa rekod telah dibetulkan; sila tetapkan jam telefon kepada automatik.</div></div>' : '') +
     '<div class="card">' + pilihMod() + '<button class="btn" type="button" id="keK"><span class="ms">gavel</span>Rekod kesalahan untuk murid ini</button></div>' + bawah());
   ikatMod();
@@ -346,7 +346,7 @@ function borang() {
     '<div class="field"><span class="flabel">Tahap kesalahan</span><div id="fTW"><span style="color:var(--muted);font-size:13px">Pilih kesalahan dahulu</span></div></div>' +
     '<div class="field"><label for="fP">Tempat kejadian</label><input class="input up" id="fP" maxlength="120" placeholder="Contoh: Kantin"></div>' +
     '<div class="field"><label for="fC">Catatan (pilihan)</label><textarea class="input up" id="fC" maxlength="1000"></textarea></div>' +
-    '<div class="tip"><span class="ms">gavel</span><div>Hukuman akan direkodkan oleh Guru Disiplin / Pentadbir HEM dalam e-Disiplin.</div></div>' +
+    '<div class="tip"><span class="ms">gavel</span><div>Hukuman akan direkodkan oleh Guru Disiplin / Pentadbir HEM dalam eDisiplin.</div></div>' +
     '<div class="row"><button class="btn" type="button" id="batal"><span class="ms">arrow_back</span>Kembali</button><button class="btn primary" type="button" id="simpan"><span class="ms">save</span>Simpan</button></div></div>');
   let tahap = '';
   $('#fK').onchange = () => {
@@ -384,7 +384,7 @@ function utama() {
   $('#nyah').onclick = () => {
     const baki = G.tertangguh().length;
     if (baki && !confirm('Ada ' + baki + ' imbasan yang belum dihantar. Jika diteruskan, imbasan kekal dalam telefon tetapi hanya dihantar selepas telefon ini didaftarkan semula. Teruskan?')) return;
-    if (!confirm('Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui e-Disiplin untuk merekod lagi.')) return;
+    if (!confirm('Nyahdaftar telefon ini? Anda perlu mendaftar semula melalui eDisiplin untuk merekod lagi.')) return;
     const d = P.d; P = null; simpan(KP, null); kepala();
     jsonp(EXEC + '?apiAction=nyahdaftarPeranti&d=' + d, 10000).catch(() => {});
     belumDaftar(false);
@@ -392,13 +392,13 @@ function utama() {
   api('statusPeranti', {}, 15000).then(r => { if (!r.success && perantiMati(r.message)) gagal(r.message); }).catch(() => {});
 }
 
-/* ---------------- Tutup: tutup tab (jika dibuka dari e-Disiplin) atau kembali ke e-Disiplin */
+/* ---------------- Tutup: tutup tab (jika dibuka dari eDisiplin) atau kembali ke eDisiplin */
 function tutup() {
   try { window.close(); } catch (e) {}
   setTimeout(() => { if (!window.closed) location.href = '/e-disiplin'; }, 250);
 }
 document.getElementById('tutup').onclick = tutup;
-const butangSelesai = () => '<button class="btn primary" type="button" data-selesai><span class="ms">check_circle</span>Selesai — kembali ke e-Disiplin</button>';
+const butangSelesai = () => '<button class="btn primary" type="button" data-selesai><span class="ms">check_circle</span>Selesai — kembali ke eDisiplin</button>';
 document.addEventListener('click', e => { if (e.target.closest('[data-selesai]')) tutup(); });
 
 /* ---------------- Mula */
