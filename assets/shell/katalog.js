@@ -10,6 +10,7 @@
  *        Ini susunan paparan semata-mata; siapa boleh buka sistem apa tetap ditentukan oleh Pusat SSO.
  *        Sistem Pusat SSO yang tiada g tetap dipaparkan, dalam "Lain-lain" di hujung senarai.
  *   w  = warna ikon: biru | merah | hijau | kuning | ungu
+ *   lama = nama dahulu dalam Pusat SSO yang dipaparkan sebagai n (selagi nama di Konsol SSO belum ditukar)
  *   sorok = true -> tidak dipaparkan sebagai kad di mana-mana senarai (portal yang hanya senarai pautan ke sistem lain)
  *   atas = true -> buka di tetingkap sendiri (halaman yang enggan dibenamkan, cth. Konsol SSO)
  */
@@ -19,10 +20,10 @@ window.SMKA_KATALOG = [
   { p: '/dashboardbilik', g: 'urus', x: 'AKfycbyJY6vcHuQyHLRtQuiiyvhoyJxrKHw47knSNu5dHNLk6kYsNaWp35qDwSbJCACs2kHa', n: 'Tempahan Bilik Khas', d: 'Tempah makmal & bilik khas', i: 'door-open', k: 'guru', w: 'hijau' },
   { p: '/erph', g: 'pdp', x: 'AKfycbzHxyIHMhM_ZHzYVgCxOV4Caqysqc5oA2i_uQ1nYRrAQn_zmzPJdCA7E75G_7HdEMQ', n: 'e-RPH', d: 'Rancangan pengajaran harian', i: 'notebook', k: 'guru', w: 'biru' },
   { p: '/epbd', g: 'taksir', x: 'AKfycbwHllBZ-y2rwpqpyMJO4qfpgj0tOhv2-lpQVZGtlcaI_rcvkXnuionQJM2lZcU8zTqLMQ', n: 'e-PBD', d: 'Pentaksiran bilik darjah', i: 'check-square-offset', k: 'guru', w: 'hijau' },
-  { p: '/ekbat', g: 'pdp', x: 'AKfycbwfjBvxygUkqgi1b2mZhfYBCDDbjmhbd-lSb5oO-cZS2Esdat0bY9O98YFQSyqNFVWG', n: 'e-KBAT', d: 'Bank soalan KBAT', i: 'brain', k: 'guru', w: 'ungu' },
+  { p: '/ekbat', g: 'pdp', x: 'AKfycbwfjBvxygUkqgi1b2mZhfYBCDDbjmhbd-lSb5oO-cZS2Esdat0bY9O98YFQSyqNFVWG', n: 'eKBAT PdP', lama: ['ISSPK KBAT PdP (eKBAT)'], d: 'Instrumen Standard Penilaian Pembudayaan Kemahiran Berfikir Aras Tinggi', i: 'brain', k: 'guru', w: 'ungu' },
   { p: '/pbppp', g: 'staf', x: 'AKfycbxBfkheY1p_LJVJL90CH7yxMib_EYd5IPUzWw0j8hMws-Wi655LV7bbwX9_tYrE0mpf', n: 'e-PBPPP', d: 'Penilaian bersepadu', i: 'clipboard-text', k: 'guru', w: 'kuning' },
-  { p: '/kajiantindakan', g: 'pdp', x: 'AKfycbzJSLtD3G5IS20a1aeLkf_tyHIkkY4CUcW3-6g9BU_qOyrCv50Z_1DfDxuezgBKZzFUjA', n: 'Kajian Tindakan AI', d: 'Penjana kajian tindakan', i: 'robot', k: 'guru', w: 'ungu' },
-  { p: '/sabg', g: 'staf', x: 'AKfycbyDiD5JRktdAVs2dCR9XSH3l1OpE9HX1_6vZVS4bqu4D_xZDyEBqNRWofgAhGcRTFX7', n: 'Agihan Beban Guru', d: 'Sistem SABG', i: 'users-three', k: 'guru', w: 'biru' },
+  { p: '/kajiantindakan', g: 'pdp', x: 'AKfycbzJSLtD3G5IS20a1aeLkf_tyHIkkY4CUcW3-6g9BU_qOyrCv50Z_1DfDxuezgBKZzFUjA', n: 'eKajian Tindakan', lama: ['eLaporan KT'], d: 'Penjana laporan kajian tindakan menggunakan AI', i: 'robot', k: 'guru', w: 'ungu' },
+  { p: '/sabg', g: 'staf', x: 'AKfycbyDiD5JRktdAVs2dCR9XSH3l1OpE9HX1_6vZVS4bqu4D_xZDyEBqNRWofgAhGcRTFX7', n: 'eAgihan Beban Guru', d: 'Sistem Agihan Beban Guru (SABG)', i: 'users-three', k: 'guru', w: 'biru' },
   { p: '/uruswarga', g: 'staf', x: 'AKfycbwQmIl2GPFfkrSbgnwgFxb9TYAmubWJxe5vRL9mMZx_ij2xdUOkanzquATcQBfZwTm9jw', n: 'Urus Warga', d: 'Rekod staf & gambar profil', i: 'user-focus', k: 'guru', w: 'biru' },
   { p: '/takwimsekolah', g: 'urus', x: 'AKfycbw9hx-_uG9wyayDtPkUSkE9OQSsfhI1joN2X8WPfin27m6x92TTdkjrwSxYXvyk2xeQpw', n: 'Takwim Sekolah', d: 'Kalendar aktiviti', i: 'calendar-dots', k: 'guru', w: 'merah' },
   { p: '/epanduan', g: 'urus', x: 'AKfycbwjmhg1apjhL_2R0Jt4drWjHjUSTvr-yXi2w6adCnccZ811b9qdYPsOkxvvIu8-iOJleA', n: 'e-Panduan', d: 'Buku panduan pengurusan', i: 'book-open-text', k: 'guru', w: 'biru' },
@@ -31,7 +32,7 @@ window.SMKA_KATALOG = [
   { p: '/rekodkehadiranprogram', g: 'urus', x: 'AKfycby1gKgxsKNOK08nI5T8sOTC6X8-eYOWsscqRIWT5u4NVuwquGdt9e90ZYEHNqR_5hCy', n: 'Kehadiran Program', d: 'Rekod hadir program', i: 'user-check', k: 'guru', w: 'hijau' },
   { p: '/ehadirpelajar', g: 'hem', x: 'AKfycbyAZ1w461wI9FaNEMTc8gXGCgMHI65B6GuLUwWQHAG8Oqkbbb72gnPLRfWgZ1twAzWG', n: 'e-Hadir Pelajar', d: 'Kehadiran harian murid', i: 'calendar-check', k: 'guru', w: 'biru' },
   { p: '/edata', g: 'hem', x: 'AKfycbwQfZgh8PKlhOqouL-buWprcjQyy5CGTB06N7cAc3g4gT1OUuWhJznhC99cpzAU6La3mg', n: 'e-Data & Enrolmen', d: 'Data murid & kelas', i: 'address-book', k: 'guru', w: 'ungu' },
-  { p: '/e-disiplin', g: 'hem', x: 'AKfycbyq4Xz2V_J9HRlXJjOOkM_c5LARh1deihup0c7S9XuNrScvTOAIqCH4uHLSsvHdtGfsjg', n: 'e-Disiplin (Staf)', d: 'Rekod & merit disiplin', i: 'shield-check', k: 'guru', w: 'merah' },
+  { p: '/e-disiplin', g: 'hem', x: 'AKfycbyq4Xz2V_J9HRlXJjOOkM_c5LARh1deihup0c7S9XuNrScvTOAIqCH4uHLSsvHdtGfsjg', n: 'eDisiplin', d: 'Rekod kesalahan disiplin beserta tindakan hukuman', i: 'shield-check', k: 'guru', w: 'merah' },
   { p: '/e-kokoguru', g: 'koko', x: 'AKfycbz--3tJIFj9Tq8D11i5NEVSIIzF6KfhQnO-ARXyb3SIXOZK9cjFIdr_ew4QMFMHzvwV', n: 'e-Kokurikulum (Guru)', d: 'Unit beruniform, kelab, sukan', i: 'medal', k: 'guru', w: 'kuning' },
   { p: '/epajsk', g: 'koko', x: 'AKfycbyffyeM1rWznJHt9Xzw8JYqxY9XIOxtSFa9UsVm_f1O33PHk-dF-y5_qJb7GV4C09MZKw', n: 'e-PAJSK', d: 'Markah PAJSK', i: 'trophy', k: 'guru', w: 'kuning' },
   { p: '/rumahsukan', g: 'koko', x: 'AKfycbwgVtF5_wIVukW2TaZVeBAm9MMhJq9HN1ujID-cf9NU6s9rM7fn2f931JFG1jNlyHgMDQ', n: 'Rumah Sukan', d: 'Pengurusan rumah sukan', i: 'soccer-ball', k: 'guru', w: 'hijau' },
@@ -57,7 +58,7 @@ window.SMKA_KATALOG = [
   { p: '/bidangbahasa', g: 'pdp', x: 'AKfycby-qz5gppYQs1HwIevqGnhYjJ3XAuWlZDIRdvfNCfxa9XK4xyyKXqXSYkOQSI84TXZClg', n: 'Bidang Bahasa', d: 'Portal bidang', i: 'globe-hemisphere-east', k: 'portal', w: 'merah' },
   { p: '/bidangsains&matematik', g: 'pdp', x: 'AKfycbxd1mZag4HrdlmpQkh_2ERUB6NbRXNuspYRAl0iokYLOn_UNejG1mRMNA86u5c3OZ3-', n: 'Bidang Sains & Matematik', d: 'Portal bidang', i: 'atom', k: 'portal', w: 'hijau' },
   { p: '/bidangkemanusiaan', g: 'pdp', x: 'AKfycbxifwp2H5Euzb0c-FB_fXY4HN5t7mo0-Y2tcW-9qx6ktLuXWDRyU842WrkL5Fq-vpBq', n: 'Bidang Kemanusiaan', d: 'Portal bidang', i: 'users', k: 'portal', w: 'kuning' },
-  { p: '/bidangteknik&vokasional', g: 'pdp', x: 'AKfycbz100sp_J9jIwT0u-M6_XZVtRK0j7IG9YmVbk4ExVBPeaxKmVE8un8jWJS95DyfOKkV', n: 'Bidang Teknik & Vokasional', d: 'Portal VOTEK', i: 'lightning', k: 'portal', w: 'biru' },
+  { p: '/bidangteknik&vokasional', g: 'pdp', x: 'AKfycbz100sp_J9jIwT0u-M6_XZVtRK0j7IG9YmVbk4ExVBPeaxKmVE8un8jWJS95DyfOKkV', n: 'eBidang Teknik & Vokasional', d: 'Portal bidang', i: 'lightning', k: 'portal', w: 'biru' },
   { p: '/portalguru-perdana', x: 'AKfycbzz5-DklNCYThbtprKMBbOBoNVOwfxd53U4Ut2mhDNwe1BFVIwMLJgix0noEbd8OqfjTw', n: 'Portal Guru Perdana', d: 'Guru perdana', i: 'chalkboard', k: 'portal', sorok: true, w: 'biru' },
   { p: '/portalppki', x: 'AKfycbwHZd6PeGcDtC1o66uwdL9YPip8ftlsjnRGznRQc8FCAZD_zL4ZLfxIuR5aQX7uufdb', n: 'Portal PPKI', d: 'Program pendidikan khas', i: 'heart', k: 'portal', sorok: true, w: 'merah' },
   { p: '/portalgate', x: 'AKfycbztMPgeP5hrWbIdCoBnrn48vwTWP-4AM9zRQFA6jVMtUSEnFMVPr0-O920WnDFEX8jEWg', n: 'Portal GATE', d: 'Program GATE', i: 'star', k: 'portal', sorok: true, w: 'kuning' },
@@ -88,7 +89,7 @@ window.SMKA_KATALOG = [
   { p: '/pengimbasomr', n: 'Pengimbas OMR', d: 'Diproses dalam peranti ini', i: 'scan', k: 'imbas', w: 'ungu' },
   // ---- Pentadbir (tab Lagi) ----
   { p: '/konsolsso', n: 'Konsol Pentadbir SSO', d: 'Akaun, akses & audit', i: 'shield-star', k: 'pentadbir', w: 'biru', atas: true },
-  { p: '/adminsmart', g: 'urus', x: 'AKfycbwDySz0lbumdrYb9HZ5Y2d6sKrowGFF5UIravnTmcSbG3hIdZPNBFj4K_d9AniwnZaMNA', n: 'Portal Admin SMART', d: 'Pentadbir Sistem SMART', i: 'user-circle-gear', k: 'pentadbir', w: 'ungu' },
+  { p: '/adminsmart', g: 'urus', x: 'AKfycbwDySz0lbumdrYb9HZ5Y2d6sKrowGFF5UIravnTmcSbG3hIdZPNBFj4K_d9AniwnZaMNA', n: 'eHebahan', lama: ['SMART'], d: 'Sistem hebahan & rekod respon', i: 'user-circle-gear', k: 'pentadbir', w: 'ungu' },
   { p: '/dashboardpejabat-admin', g: 'staf', x: 'AKfycbwUARtipsxt-D-v8NQkJdC90sij-t23LXwovkj_bVmM3SnS_FkcFODvyymqo1RIrTtW', n: 'Admin Keberadaan Pengurusan', d: 'Kemas kini keberadaan', i: 'user-circle-gear', k: 'pentadbir', w: 'kuning' }
 ];
 

@@ -457,6 +457,11 @@
   // Pusat SSO menghantar alamat sistem dalam bentuk ringkas 'gas:<ID deployment>'; pautan penuh /s/<ID>/exec juga diterima
   function idGas(u) { var m = /(?:^gas:|\/s\/)([A-Za-z0-9_-]+)(?:$|\/(?:exec|dev))/.exec(String(u || '')); return m ? m[1] : ''; }
   function laluanAlias(u) { var m = /^https:\/\/(?:www\.)?smkasajaya\.my(\/[A-Za-z0-9&._-]+)/.exec(String(u || '')); return m ? m[1].replace(/\.html$/i, '') : ''; }
+  // Nama kad ialah nama dalam Pusat SSO, kecuali nama itu nama lama yang disenaraikan dalam katalog (medan lama)
+  function namaKad(nama, it) {
+    nama = String(nama || '').trim();
+    return it && (!nama || (it.lama || []).indexOf(nama) >= 0) ? it.n : nama || 'Sistem';
+  }
   function petaSso(a, n) {
     // Padankan sistem SSO dengan katalog (ikon + halaman pembungkus) melalui alias domain atau ID deployment
     var calon = [a.url].concat(a.alias || []), it = null;
@@ -469,7 +474,7 @@
     if (muridMasuk && it && it.k !== 'murid') it = KATALOG.filter(function (k) { return k.k === 'murid' && k.x === it.x; })[0] || it;
     // Alias pertama boleh jadi halaman murid (cth. e-Asrama); "Sistem anda" untuk staf, jadi guna penerangan entri stafnya
     var staf = !muridMasuk && it && it.k === 'murid' && it.x ? KATALOG.filter(function (k) { return k.x === it.x && k.k === 'guru'; })[0] : null;
-    return { sso: n, atas: !!(it && it.atas), n: String(a.nama || (it && it.n) || 'Sistem'), d: it ? (staf || it).d : 'Sistem sekolah', i: it ? it.i : 'squares-four', w: it ? it.w : 'biru', p: it ? it.p : '', x: it ? it.x : idGas(a.url), g: it ? it.g || '' : '', turutan: it ? KATALOG.indexOf(it) : KATALOG.length, sorok: !!(it && it.sorok) };
+    return { sso: n, atas: !!(it && it.atas), n: namaKad(a.nama, staf || it), d: it ? (staf || it).d : 'Sistem sekolah', i: it ? it.i : 'squares-four', w: it ? it.w : 'biru', p: it ? it.p : '', x: it ? it.x : idGas(a.url), g: it ? it.g || '' : '', turutan: it ? KATALOG.indexOf(it) : KATALOG.length, sorok: !!(it && it.sorok) };
   }
   function bukaSso(n) {
     var a = senaraiSso[n], it = sistemSaya.filter(function (s) { return s.sso === n; })[0];
